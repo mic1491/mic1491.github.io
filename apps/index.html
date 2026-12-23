@@ -448,6 +448,20 @@
     color: var(--ink);
   }
 
+  .story {
+    margin: 8px 0 0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: #f2f8f2;
+    color: #1f4d2b;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  .story b {
+    font-weight: 700;
+  }
+
   .audience {
     margin: 16px 0 10px;
     padding: 10px 14px;
@@ -698,10 +712,17 @@
             </div>
           </div>
           <p class="tagline">${esc(app.tagline)}</p>
+          ${renderStory(app)}
           <div class="actions">${pickCardActions(app)}</div>
         </article>
       `;
     }).join('');
+  }
+
+  function renderStory(app) {
+    const s = app.story;
+    if (!s || (!s.problem && !s.users)) return '';
+    return `<div class="story">${s.problem ? `<div><b>解決：</b>${esc(s.problem)}</div>` : ''}${s.users ? `<div><b>誰在用：</b>${esc(s.users)}</div>` : ''}</div>`;
   }
 
   function openModal(repoName) {
@@ -742,6 +763,7 @@
         <button class="modal-close" type="button" id="modalCloseBtn" aria-label="關閉">×</button>
       </div>
       <p style="margin:14px 0 0;color:#3a3a3c;font-size:15px;">${esc(app.tagline)}</p>
+      ${renderStory(app)}
       ${app.audience ? `<div class="audience">💡 ${esc(app.audience)}</div>` : ''}
       ${highlights ? `<ul class="highlights">${highlights}</ul>` : ''}
       <div class="dl-list">${dlRows}${webRow}</div>

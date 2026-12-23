@@ -142,7 +142,11 @@
       ],
       "websiteUrl": "./demo/portal/",
       "liveUrl": "https://kfsh-cloud.vercel.app",
-      "liveNote": "需學校帳號"
+      "liveNote": "需學校帳號",
+      "story": {
+        "problem": "教學和行政檔案散落在各處雲端硬碟，老師常找不到",
+        "users": "全校教職員用學校帳號找檔案，處室管理者負責上傳"
+      }
     },
     {
       "id": "demo-gallery",
@@ -163,7 +167,11 @@
       ],
       "websiteUrl": "./demo/gallery/",
       "liveUrl": "https://kfsh-album.vercel.app",
-      "liveNote": ""
+      "liveNote": "",
+      "story": {
+        "problem": "活動照片又多又散，難找也難管理",
+        "users": "學生、教職員和家長看活動相簿，老師分帳號上傳"
+      }
     },
     {
       "id": "sunny-classbook",
@@ -201,7 +209,11 @@
         "學生電腦全螢幕顯示狀態與剩餘時間，鐘響、放學自動鎖定",
         "使用統計依週、月、學期分析；展示版管理密碼：demo"
       ],
-      "websiteUrl": "./demo/kiosk/"
+      "websiteUrl": "./demo/kiosk/",
+      "story": {
+        "problem": "取代手抄簽到表，也管住下課一直來玩電腦的學生",
+        "users": "學校圖書館櫃台館員，管理 6 台給學生借用的電腦"
+      }
     },
     {
       "id": "demo-booking",
@@ -220,7 +232,11 @@
         "憑編號和取消碼自己查詢、取消，館員專區看月曆與來訪統計",
         "展示版試查詢：編號 T000、取消碼 2468；館員密碼 demo1234"
       ],
-      "websiteUrl": "./demo/booking/"
+      "websiteUrl": "./demo/booking/",
+      "story": {
+        "problem": "紙本登記看不到還剩幾組名額，常常撞期",
+        "users": "全校老師用手機預約圖書館空堂，館員在後台管理"
+      }
     }
   ],
   "overrides": {
@@ -333,7 +349,11 @@
         "線上展示版用 34 台假電腦，可以試按每個功能"
       ],
       "websiteUrl": "./demo/pcwatch/",
-      "demo": true
+      "demo": true,
+      "story": {
+        "problem": "不用一台台走去看，整間電腦教室的狀態和遠端控制在一頁完成",
+        "users": "測試版，還沒在真的教室上線"
+      }
     },
     "word-equation-editor-3": {
       "displayName": "Word 方程式編輯器 3.0",

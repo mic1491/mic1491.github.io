@@ -1,6 +1,6 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2026-12-23T15:58:28Z",
+  "syncedAt": "2026-12-23T16:03:02Z",
   "count": 26,
   "apps": [
     {
@@ -61,7 +61,8 @@
       "demo": false,
       "liveUrl": null,
       "liveLabel": "",
-      "liveNote": ""
+      "liveNote": "",
+      "story": null
     },
     {
       "repo": "MacPulse-Releases",
@@ -101,7 +102,8 @@
       "demo": false,
       "liveUrl": null,
       "liveLabel": "",
-      "liveNote": ""
+      "liveNote": "",
+      "story": null
     },
     {
       "repo": "homedrop",
@@ -143,7 +145,8 @@
       "demo": false,
       "liveUrl": "https://micronaut4.gumroad.com/l/homedrop-pro",
       "liveLabel": "購買 Pro",
-      "liveNote": "US$9.99"
+      "liveNote": "US$9.99",
+      "story": null
     },
     {
       "repo": "ITDoctorTurboControl",
@@ -182,7 +185,8 @@
       "demo": false,
       "liveUrl": null,
       "liveLabel": "",
-      "liveNote": ""
+      "liveNote": "",
+      "story": null
     },
     {
       "repo": "Battery-Logger-macOS",
@@ -221,7 +225,8 @@
       "demo": false,
       "liveUrl": null,
       "liveLabel": "",
-      "liveNote": ""
+      "liveNote": "",
+      "story": null
     },
     {
       "repo": "PCWatch",
@@ -251,7 +256,11 @@
       "demo": true,
       "liveUrl": null,
       "liveLabel": "",
-      "liveNote": ""
+      "liveNote": "",
+      "story": {
+        "problem": "不用一台台走去看，整間電腦教室的狀態和遠端控制在一頁完成",
+        "users": "測試版，還沒在真的教室上線"
+      }
     },
     {
       "repo": "word-equation-editor-3",
@@ -282,7 +291,8 @@
       "demo": false,
       "liveUrl": null,
       "liveLabel": "",
-      "liveNote": ""
+      "liveNote": "",
+      "story": null
     },
     {
       "repo": "macos-sequoia-guide",
@@ -311,7 +321,8 @@
       "demo": false,
       "liveUrl": null,
       "liveLabel": "",
-      "liveNote": ""
+      "liveNote": "",
+      "story": null
     },
     {
       "repo": "dog-gatekeeper",
@@ -349,7 +360,8 @@
       "liveNote": "",
       "releaseUrl": null,
       "repoUrl": null,
-      "isNew": false
+      "isNew": false,
+      "story": null
     },
     {
       "repo": "star-adventure",
@@ -388,7 +400,8 @@
       "demo": false,
       "liveUrl": null,
       "liveLabel": "",
-      "liveNote": ""
+      "liveNote": "",
+      "story": null
     },
     {
       "repo": "kart-racing-3d",
@@ -417,7 +430,8 @@
       "demo": false,
       "liveUrl": null,
       "liveLabel": "",
-      "liveNote": ""
+      "liveNote": "",
+      "story": null
     },
     {
       "repo": "kart-monopoly-3d",
@@ -446,7 +460,8 @@
       "demo": false,
       "liveUrl": null,
       "liveLabel": "",
-      "liveNote": ""
+      "liveNote": "",
+      "story": null
     },
     {
       "repo": "floating-isles",
@@ -475,7 +490,8 @@
       "demo": false,
       "liveUrl": null,
       "liveLabel": "",
-      "liveNote": ""
+      "liveNote": "",
+      "story": null
     },
     {
       "repo": "cozy-meadow",
@@ -504,7 +520,8 @@
       "demo": false,
       "liveUrl": null,
       "liveLabel": "",
-      "liveNote": ""
+      "liveNote": "",
+      "story": null
     },
     {
       "repo": "camper-trails",
@@ -533,7 +550,8 @@
       "demo": false,
       "liveUrl": null,
       "liveLabel": "",
-      "liveNote": ""
+      "liveNote": "",
+      "story": null
     },
     {
       "repo": "office-boss",
@@ -562,7 +580,8 @@
       "demo": false,
       "liveUrl": null,
       "liveLabel": "",
-      "liveNote": ""
+      "liveNote": "",
+      "story": null
     },
     {
       "repo": "sakurami-jrpg",
@@ -589,7 +608,8 @@
       "liveNote": "",
       "releaseUrl": null,
       "repoUrl": null,
-      "isNew": false
+      "isNew": false,
+      "story": null
     },
     {
       "repo": "eagle-flight-game",
@@ -616,7 +636,8 @@
       "liveNote": "",
       "releaseUrl": null,
       "repoUrl": null,
-      "isNew": false
+      "isNew": false,
+      "story": null
     },
     {
       "repo": "seaplane-flight",
@@ -643,7 +664,8 @@
       "liveNote": "",
       "releaseUrl": null,
       "repoUrl": null,
-      "isNew": false
+      "isNew": false,
+      "story": null
     },
     {
       "repo": "iso-sketch-city",
@@ -670,7 +692,8 @@
       "liveNote": "",
       "releaseUrl": null,
       "repoUrl": null,
-      "isNew": false
+      "isNew": false,
+      "story": null
     },
     {
       "repo": "pixel-life",
@@ -697,7 +720,8 @@
       "liveNote": "",
       "releaseUrl": null,
       "repoUrl": null,
-      "isNew": false
+      "isNew": false,
+      "story": null
     },
     {
       "repo": "demo-portal",
@@ -726,7 +750,11 @@
       "liveNote": "需學校帳號",
       "releaseUrl": null,
       "repoUrl": null,
-      "isNew": false
+      "isNew": false,
+      "story": {
+        "problem": "教學和行政檔案散落在各處雲端硬碟，老師常找不到",
+        "users": "全校教職員用學校帳號找檔案，處室管理者負責上傳"
+      }
     },
     {
       "repo": "demo-gallery",
@@ -755,7 +783,11 @@
       "liveNote": "",
       "releaseUrl": null,
       "repoUrl": null,
-      "isNew": false
+      "isNew": false,
+      "story": {
+        "problem": "活動照片又多又散，難找也難管理",
+        "users": "學生、教職員和家長看活動相簿，老師分帳號上傳"
+      }
     },
     {
       "repo": "sunny-classbook",
@@ -784,7 +816,8 @@
       "liveNote": "",
       "releaseUrl": null,
       "repoUrl": null,
-      "isNew": false
+      "isNew": false,
+      "story": null
     },
     {
       "repo": "demo-kiosk",
@@ -813,7 +846,11 @@
       "liveNote": "",
       "releaseUrl": null,
       "repoUrl": null,
-      "isNew": false
+      "isNew": false,
+      "story": {
+        "problem": "取代手抄簽到表，也管住下課一直來玩電腦的學生",
+        "users": "學校圖書館櫃台館員，管理 6 台給學生借用的電腦"
+      }
     },
     {
       "repo": "demo-booking",
@@ -842,7 +879,11 @@
       "liveNote": "",
       "releaseUrl": null,
       "repoUrl": null,
-      "isNew": false
+      "isNew": false,
+      "story": {
+        "problem": "紙本登記看不到還剩幾組名額，常常撞期",
+        "users": "全校老師用手機預約圖書館空堂，館員在後台管理"
+      }
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2026-12-23T02:16:33Z",
+  "syncedAt": "2026-12-23T02:28:58Z",
   "count": 24,
   "apps": [
     {
@@ -57,7 +57,8 @@
       "websiteUrl": null,
       "releaseUrl": "https://github.com/mic1491/LightView/releases/tag/v3.6.0",
       "repoUrl": "https://github.com/mic1491/LightView",
-      "isNew": false
+      "isNew": false,
+      "demo": false
     },
     {
       "repo": "MacPulse-Releases",
@@ -93,7 +94,8 @@
       "websiteUrl": null,
       "releaseUrl": "https://github.com/mic1491/MacPulse-Releases/releases/tag/v3.0.1",
       "repoUrl": "https://github.com/mic1491/MacPulse-Releases",
-      "isNew": false
+      "isNew": false,
+      "demo": false
     },
     {
       "repo": "homedrop",
@@ -130,7 +132,8 @@
       "websiteUrl": "https://mic1491.github.io/homedrop/",
       "releaseUrl": "https://github.com/mic1491/homedrop/releases/tag/1.0.1",
       "repoUrl": "https://github.com/mic1491/homedrop",
-      "isNew": false
+      "isNew": false,
+      "demo": false
     },
     {
       "repo": "ITDoctorTurboControl",
@@ -165,7 +168,8 @@
       "websiteUrl": null,
       "releaseUrl": "https://github.com/mic1491/ITDoctorTurboControl/releases/tag/v0.7.4",
       "repoUrl": "https://github.com/mic1491/ITDoctorTurboControl",
-      "isNew": false
+      "isNew": false,
+      "demo": false
     },
     {
       "repo": "Battery-Logger-macOS",
@@ -200,7 +204,8 @@
       "websiteUrl": null,
       "releaseUrl": "https://github.com/mic1491/Battery-Logger-macOS/releases/tag/v2.0.1",
       "repoUrl": "https://github.com/mic1491/Battery-Logger-macOS",
-      "isNew": false
+      "isNew": false,
+      "demo": false
     },
     {
       "repo": "PCWatch",
@@ -254,7 +259,8 @@
       "websiteUrl": "https://mic1491.github.io/word-equation-editor-3/",
       "releaseUrl": null,
       "repoUrl": "https://github.com/mic1491/word-equation-editor-3",
-      "isNew": false
+      "isNew": false,
+      "demo": false
     },
     {
       "repo": "macos-sequoia-guide",
@@ -279,7 +285,8 @@
       "websiteUrl": "https://mic1491.github.io/macos-sequoia-guide/",
       "releaseUrl": null,
       "repoUrl": "https://github.com/mic1491/macos-sequoia-guide",
-      "isNew": false
+      "isNew": false,
+      "demo": false
     },
     {
       "repo": "dog-gatekeeper",
@@ -352,7 +359,8 @@
       "websiteUrl": "https://mic1491.github.io/star-adventure/",
       "releaseUrl": "https://github.com/mic1491/star-adventure/releases/tag/v1.12",
       "repoUrl": "https://github.com/mic1491/star-adventure",
-      "isNew": false
+      "isNew": false,
+      "demo": false
     },
     {
       "repo": "kart-racing-3d",
@@ -377,7 +385,8 @@
       "websiteUrl": "https://mic1491.github.io/kart-racing-3d/",
       "releaseUrl": null,
       "repoUrl": "https://github.com/mic1491/kart-racing-3d",
-      "isNew": false
+      "isNew": false,
+      "demo": false
     },
     {
       "repo": "kart-monopoly-3d",
@@ -402,7 +411,8 @@
       "websiteUrl": "https://mic1491.github.io/kart-monopoly-3d/",
       "releaseUrl": null,
       "repoUrl": "https://github.com/mic1491/kart-monopoly-3d",
-      "isNew": false
+      "isNew": false,
+      "demo": false
     },
     {
       "repo": "floating-isles",
@@ -427,7 +437,8 @@
       "websiteUrl": "https://mic1491.github.io/floating-isles/",
       "releaseUrl": null,
       "repoUrl": "https://github.com/mic1491/floating-isles",
-      "isNew": false
+      "isNew": false,
+      "demo": false
     },
     {
       "repo": "cozy-meadow",
@@ -452,7 +463,8 @@
       "websiteUrl": "https://mic1491.github.io/cozy-meadow/",
       "releaseUrl": null,
       "repoUrl": "https://github.com/mic1491/cozy-meadow",
-      "isNew": false
+      "isNew": false,
+      "demo": false
     },
     {
       "repo": "camper-trails",
@@ -477,7 +489,8 @@
       "websiteUrl": null,
       "releaseUrl": null,
       "repoUrl": "https://github.com/mic1491/camper-trails",
-      "isNew": false
+      "isNew": false,
+      "demo": false
     },
     {
       "repo": "office-boss",
@@ -502,7 +515,8 @@
       "websiteUrl": null,
       "releaseUrl": null,
       "repoUrl": "https://github.com/mic1491/office-boss",
-      "isNew": false
+      "isNew": false,
+      "demo": false
     },
     {
       "repo": "sakurami-jrpg",

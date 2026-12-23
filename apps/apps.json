@@ -1,6 +1,6 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2026-12-23T13:16:45Z",
+  "syncedAt": "2026-12-23T14:48:36Z",
   "count": 24,
   "apps": [
     {
@@ -58,7 +58,10 @@
       "releaseUrl": "https://github.com/mic1491/LightView/releases/tag/v3.6.0",
       "repoUrl": "https://github.com/mic1491/LightView",
       "isNew": false,
-      "demo": false
+      "demo": false,
+      "liveUrl": null,
+      "liveLabel": "",
+      "liveNote": ""
     },
     {
       "repo": "MacPulse-Releases",
@@ -95,7 +98,10 @@
       "releaseUrl": "https://github.com/mic1491/MacPulse-Releases/releases/tag/v3.0.1",
       "repoUrl": "https://github.com/mic1491/MacPulse-Releases",
       "isNew": false,
-      "demo": false
+      "demo": false,
+      "liveUrl": null,
+      "liveLabel": "",
+      "liveNote": ""
     },
     {
       "repo": "homedrop",
@@ -173,7 +179,10 @@
       "releaseUrl": "https://github.com/mic1491/ITDoctorTurboControl/releases/tag/v0.7.4",
       "repoUrl": "https://github.com/mic1491/ITDoctorTurboControl",
       "isNew": false,
-      "demo": false
+      "demo": false,
+      "liveUrl": null,
+      "liveLabel": "",
+      "liveNote": ""
     },
     {
       "repo": "Battery-Logger-macOS",
@@ -209,7 +218,10 @@
       "releaseUrl": "https://github.com/mic1491/Battery-Logger-macOS/releases/tag/v2.0.1",
       "repoUrl": "https://github.com/mic1491/Battery-Logger-macOS",
       "isNew": false,
-      "demo": false
+      "demo": false,
+      "liveUrl": null,
+      "liveLabel": "",
+      "liveNote": ""
     },
     {
       "repo": "PCWatch",
@@ -236,7 +248,10 @@
       "releaseUrl": null,
       "repoUrl": "https://github.com/mic1491/PCWatch",
       "isNew": false,
-      "demo": true
+      "demo": true,
+      "liveUrl": null,
+      "liveLabel": "",
+      "liveNote": ""
     },
     {
       "repo": "word-equation-editor-3",
@@ -264,7 +279,10 @@
       "releaseUrl": null,
       "repoUrl": "https://github.com/mic1491/word-equation-editor-3",
       "isNew": false,
-      "demo": false
+      "demo": false,
+      "liveUrl": null,
+      "liveLabel": "",
+      "liveNote": ""
     },
     {
       "repo": "macos-sequoia-guide",
@@ -290,7 +308,10 @@
       "releaseUrl": null,
       "repoUrl": "https://github.com/mic1491/macos-sequoia-guide",
       "isNew": false,
-      "demo": false
+      "demo": false,
+      "liveUrl": null,
+      "liveLabel": "",
+      "liveNote": ""
     },
     {
       "repo": "dog-gatekeeper",
@@ -364,7 +385,10 @@
       "releaseUrl": "https://github.com/mic1491/star-adventure/releases/tag/v1.12",
       "repoUrl": "https://github.com/mic1491/star-adventure",
       "isNew": false,
-      "demo": false
+      "demo": false,
+      "liveUrl": null,
+      "liveLabel": "",
+      "liveNote": ""
     },
     {
       "repo": "kart-racing-3d",
@@ -390,7 +414,10 @@
       "releaseUrl": null,
       "repoUrl": "https://github.com/mic1491/kart-racing-3d",
       "isNew": false,
-      "demo": false
+      "demo": false,
+      "liveUrl": null,
+      "liveLabel": "",
+      "liveNote": ""
     },
     {
       "repo": "kart-monopoly-3d",
@@ -416,7 +443,10 @@
       "releaseUrl": null,
       "repoUrl": "https://github.com/mic1491/kart-monopoly-3d",
       "isNew": false,
-      "demo": false
+      "demo": false,
+      "liveUrl": null,
+      "liveLabel": "",
+      "liveNote": ""
     },
     {
       "repo": "floating-isles",
@@ -442,7 +472,10 @@
       "releaseUrl": null,
       "repoUrl": "https://github.com/mic1491/floating-isles",
       "isNew": false,
-      "demo": false
+      "demo": false,
+      "liveUrl": null,
+      "liveLabel": "",
+      "liveNote": ""
     },
     {
       "repo": "cozy-meadow",
@@ -468,7 +501,10 @@
       "releaseUrl": null,
       "repoUrl": "https://github.com/mic1491/cozy-meadow",
       "isNew": false,
-      "demo": false
+      "demo": false,
+      "liveUrl": null,
+      "liveLabel": "",
+      "liveNote": ""
     },
     {
       "repo": "camper-trails",
@@ -494,7 +530,10 @@
       "releaseUrl": null,
       "repoUrl": "https://github.com/mic1491/camper-trails",
       "isNew": false,
-      "demo": false
+      "demo": false,
+      "liveUrl": null,
+      "liveLabel": "",
+      "liveNote": ""
     },
     {
       "repo": "office-boss",
@@ -520,7 +559,10 @@
       "releaseUrl": null,
       "repoUrl": "https://github.com/mic1491/office-boss",
       "isNew": false,
-      "demo": false
+      "demo": false,
+      "liveUrl": null,
+      "liveLabel": "",
+      "liveNote": ""
     },
     {
       "repo": "sakurami-jrpg",

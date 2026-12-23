@@ -1,7 +1,7 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2026-12-23T16:04:40Z",
-  "count": 26,
+  "syncedAt": "2026-12-23T16:08:47Z",
+  "count": 27,
   "apps": [
     {
       "repo": "LightView",
@@ -722,6 +722,39 @@
       "repoUrl": null,
       "isNew": false,
       "story": null
+    },
+    {
+      "repo": "demo-school-portal",
+      "name": "校務系統入口",
+      "emoji": "🧭",
+      "icon": null,
+      "category": "cloud",
+      "featured": false,
+      "order": 39,
+      "tagline": "把學校好幾套系統集中在一頁，點卡片就到，還能查分機、看操作說明。",
+      "audience": "適合系統很多、老師常找不到入口的學校或單位",
+      "highlights": [
+        "卡片可以拖移排序、換配色、複製網址，⌘K 搜尋系統和分機",
+        "附校內分機、各系統操作說明、我該用哪一套、常見問題",
+        "管理者模式可改卡片與公告；展示版密碼：demo"
+      ],
+      "platforms": [
+        "網頁",
+        "假資料展示"
+      ],
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "./demo/school-portal/",
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false,
+      "story": {
+        "problem": "好幾套校務系統各有各的網址，集中到一頁直接點",
+        "users": "全校師生的系統入口，由學務處維護"
+      }
     },
     {
       "repo": "demo-portal",

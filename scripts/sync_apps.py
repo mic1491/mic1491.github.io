@@ -1,0 +1,297 @@
+#!/usr/bin/env python3
+"""
+Sync public GitHub repositories & latest releases for mic1491
+into apps/apps.json for the simple software showcase page.
+Uses Python standard library only (zero external dependencies).
+"""
+
+from __future__ import annotations
+
+import base64
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CATALOG_PATH = ROOT / "apps" / "catalog.json"
+OUT_PATH = ROOT / "apps" / "apps.json"
+
+
+def api_get(url: str, token: str | None = None):
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "mic1491-apps-showcase-sync",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        if e.code in (404, 403):
+            return None
+        raise
+
+
+def clean_markdown_line(line: str) -> str:
+    line = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", line)
+    line = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", line)
+    line = re.sub(r"[*_`>#]", "", line)
+    line = re.sub(r"<[^>]+>", "", line)
+    return line.strip()
+
+
+def extract_readme_summary(owner: str, repo_name: str, token: str | None) -> str:
+    data = api_get(f"https://api.github.com/repos/{owner}/{repo_name}/readme", token)
+    if not data or "content" not in data:
+        return ""
+    try:
+        text = base64.b64decode(data["content"]).decode("utf-8", "ignore")
+    except Exception:
+        return ""
+    for raw in text.splitlines():
+        s = raw.strip()
+        if not s or s.startswith("#") or s.startswith("<") or s.startswith("![") or s.startswith("---"):
+            continue
+        cleaned = clean_markdown_line(s)
+        if len(cleaned) >= 8:
+            return cleaned[:110] + ("…" if len(cleaned) > 110 else "")
+    return ""
+
+
+def pick_downloads(assets: list[dict], repo_name: str, default_platforms: list[str] | None = None) -> list[dict]:
+    """Turn GitHub release assets into simple, friendly download buttons."""
+    downloads: list[dict] = []
+    if not assets:
+        return downloads
+
+    def size_str(n: int) -> str:
+        if n >= 1024 * 1024:
+            return f"{n / (1024 * 1024):.1f} MB"
+        if n >= 1024:
+            return f"{round(n / 1024)} KB"
+        return f"{n} B"
+
+    # Prefer Universal DMG for macOS, then arm64 DMG, then x86_64 DMG, then Universal ZIP, then any macOS ZIP
+    mac_uni_dmg = next((a for a in assets if a["name"].lower().endswith(".dmg") and "universal" in a["name"].lower()), None)
+    mac_arm_dmg = next((a for a in assets if a["name"].lower().endswith(".dmg") and ("arm64" in a["name"].lower() or "silicon" in a["name"].lower())), None)
+    mac_x64_dmg = next((a for a in assets if a["name"].lower().endswith(".dmg") and ("x86_64" in a["name"].lower() or "intel" in a["name"].lower())), None)
+    mac_any_dmg = next((a for a in assets if a["name"].lower().endswith(".dmg")), None)
+    mac_uni_zip = next((a for a in assets if a["name"].lower().endswith(".zip") and "universal" in a["name"].lower()), None)
+    mac_any_zip = next((a for a in assets if a["name"].lower().endswith(".zip") and "macos" in a["name"].lower()), None)
+    win_exe = next((a for a in assets if a["name"].lower().endswith(".exe") and "apple" in a["name"].lower()), None)
+    if not win_exe:
+        win_exe = next((a for a in assets if a["name"].lower().endswith(".exe")), None)
+    win_msi = next((a for a in assets if a["name"].lower().endswith(".msi")), None)
+    any_zip = next((a for a in assets if a["name"].lower().endswith(".zip") and "sha" not in a["name"].lower()), None)
+
+    if mac_uni_dmg:
+        downloads.append({
+            "label": "下載 Mac 版（通用）",
+            "hint": "M 系列與 Intel 都能用",
+            "os": "mac",
+            "primary": True,
+            "file": mac_uni_dmg["name"],
+            "size": size_str(mac_uni_dmg.get("size", 0)),
+            "url": mac_uni_dmg["browser_download_url"],
+        })
+    elif mac_any_dmg:
+        downloads.append({
+            "label": "下載 Mac 版",
+            "hint": "打開拖進「應用程式」即可",
+            "os": "mac",
+            "primary": True,
+            "file": mac_any_dmg["name"],
+            "size": size_str(mac_any_dmg.get("size", 0)),
+            "url": mac_any_dmg["browser_download_url"],
+        })
+    elif mac_uni_zip:
+        downloads.append({
+            "label": "下載 Mac 版（通用）",
+            "hint": "解壓後打開即可",
+            "os": "mac",
+            "primary": True,
+            "file": mac_uni_zip["name"],
+            "size": size_str(mac_uni_zip.get("size", 0)),
+            "url": mac_uni_zip["browser_download_url"],
+        })
+    elif mac_any_zip:
+        downloads.append({
+            "label": "下載 Mac 版",
+            "hint": "解壓後打開即可",
+            "os": "mac",
+            "primary": True,
+            "file": mac_any_zip["name"],
+            "size": size_str(mac_any_zip.get("size", 0)),
+            "url": mac_any_zip["browser_download_url"],
+        })
+
+    if mac_arm_dmg and mac_arm_dmg != mac_uni_dmg and mac_arm_dmg != mac_any_dmg:
+        downloads.append({
+            "label": "Mac (M1–M4)",
+            "hint": "Apple Silicon 專用",
+            "os": "mac",
+            "primary": False,
+            "file": mac_arm_dmg["name"],
+            "size": size_str(mac_arm_dmg.get("size", 0)),
+            "url": mac_arm_dmg["browser_download_url"],
+        })
+    if mac_x64_dmg and mac_x64_dmg != mac_uni_dmg and mac_x64_dmg != mac_any_dmg:
+        downloads.append({
+            "label": "Mac (Intel)",
+            "hint": "舊款 Intel Mac 專用",
+            "os": "mac",
+            "primary": False,
+            "file": mac_x64_dmg["name"],
+            "size": size_str(mac_x64_dmg.get("size", 0)),
+            "url": mac_x64_dmg["browser_download_url"],
+        })
+
+    if win_exe:
+        downloads.append({
+            "label": "下載 Windows 版",
+            "hint": "免安裝，點兩下直接開",
+            "os": "win",
+            "primary": True,
+            "file": win_exe["name"],
+            "size": size_str(win_exe.get("size", 0)),
+            "url": win_exe["browser_download_url"],
+        })
+    elif win_msi:
+        downloads.append({
+            "label": "下載 Windows 版",
+            "hint": "點兩下安裝",
+            "os": "win",
+            "primary": True,
+            "file": win_msi["name"],
+            "size": size_str(win_msi.get("size", 0)),
+            "url": win_msi["browser_download_url"],
+        })
+
+    if not downloads and any_zip:
+        is_mac_only = default_platforms == ["macOS"]
+        downloads.append({
+            "label": "下載 Mac 版" if is_mac_only else "下載壓縮檔",
+            "hint": "解壓後打開即可" if is_mac_only else "解壓縮即可使用",
+            "os": "mac" if is_mac_only else "zip",
+            "primary": True,
+            "file": any_zip["name"],
+            "size": size_str(any_zip.get("size", 0)),
+            "url": any_zip["browser_download_url"],
+        })
+
+    return downloads
+
+
+def guess_category(repo: dict, has_downloads: bool) -> str:
+    text = f"{repo.get('name', '')} {repo.get('description') or ''}".lower()
+    if any(k in text for k in ("game", "遊戲", "kart", "adventure", "rpg", "meadow", "isles", "monopoly")):
+        return "game"
+    if has_downloads:
+        return "desktop"
+    if repo.get("has_pages"):
+        return "web"
+    return "desktop"
+
+
+def main():
+    catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+    owner = catalog.get("owner", "mic1491")
+    hidden = set(catalog.get("hidden", []))
+    overrides = catalog.get("overrides", {})
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+
+    repos = api_get(f"https://api.github.com/users/{owner}/repos?per_page=100&type=public&sort=pushed", token)
+    if not isinstance(repos, list):
+        print("Failed to fetch repos list", file=sys.stderr)
+        sys.exit(1)
+
+    apps = []
+    for repo in repos:
+        name = repo["name"]
+        if repo.get("fork") or repo.get("archived") or repo.get("private"):
+            continue
+        if name in hidden:
+            continue
+
+        ov = overrides.get(name, {})
+        if ov.get("hidden"):
+            continue
+
+        rel = api_get(f"https://api.github.com/repos/{owner}/{name}/releases/latest", token)
+        version = None
+        release_url = None
+        published_at = None
+        downloads = []
+
+        if rel and isinstance(rel, dict) and rel.get("tag_name"):
+            version = rel["tag_name"]
+            release_url = rel.get("html_url")
+            published_at = rel.get("published_at")
+            downloads = pick_downloads(rel.get("assets") or [], name, ov.get("platforms"))
+
+        tagline = ov.get("tagline") or (repo.get("description") or "").strip()
+        if not tagline:
+            tagline = extract_readme_summary(owner, name, token) or "由 Matt 開發的實用免費工具。"
+
+        website_url = ov.get("websiteUrl") or (repo.get("homepage") or "").strip() or None
+        if not website_url and repo.get("has_pages"):
+            website_url = f"https://{owner}.github.io/{name}/"
+
+        category = ov.get("category") or guess_category(repo, bool(downloads))
+
+        platforms = ov.get("platforms")
+        if not platforms:
+            platforms = []
+            if any(d["os"] == "mac" for d in downloads):
+                platforms.append("macOS")
+            if any(d["os"] == "win" for d in downloads):
+                platforms.append("Windows")
+            if not platforms and website_url:
+                platforms.append("網頁遊戲" if category == "game" else "網頁工具")
+
+        updated_date = (published_at or repo.get("pushed_at") or "")[:10]
+
+        apps.append({
+            "repo": name,
+            "name": ov.get("displayName", name),
+            "emoji": ov.get("emoji", "📦" if category == "desktop" else ("🎮" if category == "game" else "🌐")),
+            "icon": ov.get("icon"),
+            "category": category,
+            "featured": bool(ov.get("featured", False)),
+            "order": ov.get("order", 100),
+            "tagline": tagline,
+            "audience": ov.get("audience", ""),
+            "highlights": ov.get("highlights", []),
+            "platforms": platforms,
+            "version": version,
+            "updatedAt": updated_date,
+            "downloads": downloads,
+            "websiteUrl": website_url,
+            "releaseUrl": release_url,
+            "repoUrl": repo["html_url"],
+            "isNew": name not in overrides,
+        })
+
+    apps.sort(key=lambda a: (a["order"], a["updatedAt"] == "", a["name"].lower()))
+
+    payload = {
+        "owner": owner,
+        "syncedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "count": len(apps),
+        "apps": apps,
+    }
+
+    OUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Wrote {len(apps)} apps to {OUT_PATH}")
+
+
+if __name__ == "__main__":
+    main()

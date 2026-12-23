@@ -1,0 +1,227 @@
+{
+  "owner": "mic1491",
+  "hidden": [
+    "mic1491.github.io",
+    "share",
+    "shares",
+    "camera-monitor-server",
+    "matt-tools-box",
+    "my-vault"
+  ],
+  "overrides": {
+    "LightView": {
+      "displayName": "LightView 全能影音看圖",
+      "category": "desktop",
+      "emoji": "🌸",
+      "icon": "./icons/lightview.png",
+      "order": 1,
+      "featured": true,
+      "platforms": ["macOS", "Windows"],
+      "tagline": "一個視窗搞定看圖、看簡報、播影片、批次轉檔與打馬賽克。",
+      "audience": "適合行銷、行政、小編、天天整理照片與簡報的你",
+      "highlights": [
+        "照片、影片、MP3、PDF、Word、PPT、Excel 直接看縮圖，不用開一堆軟體",
+        "滑鼠移到影片、PDF、MP3 上會自動預覽或試聽，不用一直點開關掉",
+        "一鍵批次改圖片大小（800 / 1080 / 1280 / 1920）與轉檔，還能幫影片轉 MP4、GIF、MP3",
+        "內建畫紅框、箭頭、打馬賽克、做桌布與截圖，完全免費無廣告"
+      ]
+    },
+    "MacPulse-Releases": {
+      "displayName": "MacPulse 健康管家",
+      "category": "desktop",
+      "emoji": "💓",
+      "order": 2,
+      "featured": true,
+      "platforms": ["macOS"],
+      "tagline": "幫 Mac 一鍵清空間、乾淨刪軟體，順便檢查硬碟與記憶卡是不是假貨。",
+      "audience": "適合覺得 Mac 越來越慢、空間總是不夠用的使用者",
+      "highlights": [
+        "一鍵體檢與安全清理垃圾檔案，馬上清出空間",
+        "完整移除不用的軟體與殘留檔，不留垃圾",
+        "即時查看電腦狀態與 SSD 壽命，還能抓出買到的擴容假記憶卡"
+      ]
+    },
+    "homedrop": {
+      "displayName": "HomeDrop 區網傳檔",
+      "category": "desktop",
+      "emoji": "📲",
+      "icon": "./icons/homedrop.png",
+      "order": 3,
+      "featured": true,
+      "platforms": ["macOS", "Windows"],
+      "tagline": "手機掃個 QR Code 就能跟電腦互傳大檔案，不用裝 App、不經雲端。",
+      "audience": "適合常常要把手機照片傳到電腦、或電腦傳大檔給同事的人",
+      "highlights": [
+        "同一個 Wi-Fi 下掃 QR Code 就連線，免登入帳號、免插線",
+        "原檔直傳不壓縮畫質，也支援打包成 ZIP 下載",
+        "檔案只在自己家／公司網路傳，隱私最安心"
+      ],
+      "websiteUrl": "https://mic1491.github.io/homedrop/"
+    },
+    "ITDoctorTurboControl": {
+      "displayName": "IT Doctor 電腦降溫",
+      "category": "desktop",
+      "emoji": "❄️",
+      "icon": "./icons/itdoctor.png",
+      "order": 4,
+      "platforms": ["macOS"],
+      "tagline": "讓容易發燙、風扇狂轉的 Mac 變安靜、變省電。",
+      "audience": "適合覺得筆電常發燙、開會怕風扇很吵的人",
+      "highlights": [
+        "一鍵調整效能與降溫模式，減少過熱掉速",
+        "即時掌握溫度與運作狀態，介面簡單好懂"
+      ]
+    },
+    "Battery-Logger-macOS": {
+      "displayName": "Battery Logger 電池紀錄",
+      "category": "desktop",
+      "emoji": "🔋",
+      "icon": "./icons/batterylogger.png",
+      "order": 5,
+      "platforms": ["macOS"],
+      "tagline": "幫你記錄 Mac 睡覺時到底有沒有偷偷耗電。",
+      "audience": "適合覺得筆電合上蓋子隔天卻掉很多電的人",
+      "highlights": [
+        "自動追蹤睡眠耗電與半夜被喚醒的原因",
+        "幫你抓出偷吃電的兇手，延長外出續航"
+      ]
+    },
+    "PCWatch": {
+      "displayName": "PCWatch 電腦監控",
+      "category": "desktop",
+      "emoji": "🖥️",
+      "order": 6,
+      "platforms": ["Windows"],
+      "tagline": "適合教室或辦公室一次掌握多台電腦的狀態。（測試版）",
+      "audience": "適合學校資訊組、網管或電腦教室管理員",
+      "highlights": [
+        "統一看板查看多台 Windows 電腦連線與運作狀態",
+        "目前為 beta 測試版，建議先用單機試跑"
+      ]
+    },
+    "word-equation-editor-3": {
+      "displayName": "Word 方程式編輯器 3.0",
+      "category": "web",
+      "emoji": "∑",
+      "order": 10,
+      "platforms": ["網頁工具", "macOS", "Windows"],
+      "tagline": "找回超好用的經典兩排式數學公式編輯器，打開網頁或 Word 就能用。",
+      "audience": "適合老師、學生、需要常打數學考卷或報告的人",
+      "highlights": [
+        "經典 Equation Editor 3.0 操作介面，點一下就插入分數、根號、積分",
+        "支援 Word for Mac、Windows 與網頁版，免裝複雜環境"
+      ],
+      "websiteUrl": "https://mic1491.github.io/word-equation-editor-3/"
+    },
+    "macos-sequoia-guide": {
+      "displayName": "macOS Sequoia 安裝小幫手",
+      "category": "web",
+      "emoji": "🧭",
+      "order": 11,
+      "platforms": ["網頁工具"],
+      "tagline": "一步一步帶你照著做的 macOS 升級操作指南。",
+      "audience": "適合想幫舊 Mac 升級系統但怕做錯的人",
+      "highlights": [
+        "圖文步驟清楚好懂，不用死背終端機指令",
+        "打開瀏覽器就能邊看邊操作"
+      ],
+      "websiteUrl": "https://mic1491.github.io/macos-sequoia-guide/"
+    },
+    "star-adventure": {
+      "displayName": "星星大冒險",
+      "category": "game",
+      "emoji": "⭐",
+      "order": 20,
+      "platforms": ["網頁遊戲"],
+      "tagline": "免下載！點開瀏覽器就能玩的可愛 2.5D 跳躍冒險遊戲。",
+      "audience": "適合想放鬆一下的大小朋友",
+      "highlights": [
+        "免安裝，手機電腦點開就玩",
+        "收集星星、挑戰關卡，操作超簡單"
+      ],
+      "websiteUrl": "https://mic1491.github.io/star-adventure/"
+    },
+    "kart-racing-3d": {
+      "displayName": "跑跑積木卡丁車 3D",
+      "category": "game",
+      "emoji": "🏎️",
+      "order": 21,
+      "platforms": ["網頁遊戲"],
+      "tagline": "免安裝的樂高風 3D 卡丁車賽車，還能揪朋友一起飆車！",
+      "audience": "適合喜歡可愛賽車、想跟朋友或小孩對戰的人",
+      "highlights": [
+        "內建 3D 畫面、音效與音樂，不用裝遊戲主程式",
+        "支援 4 人區網連線一起比賽"
+      ],
+      "websiteUrl": "https://mic1491.github.io/kart-racing-3d/"
+    },
+    "kart-monopoly-3d": {
+      "displayName": "積木卡丁大富翁 3D",
+      "category": "game",
+      "emoji": "🎲",
+      "order": 22,
+      "platforms": ["網頁遊戲"],
+      "tagline": "打開網頁就能玩的 3D 大富翁桌遊。",
+      "audience": "適合聚會、下班後輕鬆玩一局",
+      "highlights": [
+        "免下載安裝，點開就能開局",
+        "立體積木棋盤風格，輕鬆好上手"
+      ],
+      "websiteUrl": "https://mic1491.github.io/kart-monopoly-3d/"
+    },
+    "floating-isles": {
+      "displayName": "浮光群島",
+      "category": "game",
+      "emoji": "🏝️",
+      "order": 23,
+      "platforms": ["網頁遊戲"],
+      "tagline": "在漂浮的島嶼之間自由探索的 3D 冒險遊戲（開發中）。",
+      "audience": "適合喜歡奇幻風景與探索感的人",
+      "highlights": [
+        "電腦與手機瀏覽器都能直接試玩",
+        "免安裝，目前持續更新中"
+      ],
+      "websiteUrl": "https://mic1491.github.io/floating-isles/"
+    },
+    "cozy-meadow": {
+      "displayName": "小草原日記",
+      "category": "game",
+      "emoji": "🌿",
+      "order": 24,
+      "platforms": ["網頁遊戲"],
+      "tagline": "療癒可愛的草原散步探索小遊戲（開發中）。",
+      "audience": "適合想安靜放空幾分鐘的人",
+      "highlights": [
+        "Q 版可愛畫風，操作非常直覺",
+        "瀏覽器點開即可散步體驗"
+      ],
+      "websiteUrl": "https://mic1491.github.io/cozy-meadow/"
+    },
+    "camper-trails": {
+      "displayName": "露營車旅行",
+      "category": "game",
+      "emoji": "🚐",
+      "order": 25,
+      "platforms": ["網頁遊戲"],
+      "tagline": "開著露營車去山林或海邊旅行、紮營、釣魚，還有寵物陪你。",
+      "audience": "適合喜歡露營與慢活旅行感的人",
+      "highlights": [
+        "單一網頁檔免安裝，選台喜歡的露營車就出發",
+        "可以找營地車露、釣魚，帶著毛孩一起探險"
+      ]
+    },
+    "office-boss": {
+      "displayName": "動物老闆待辦遊戲",
+      "category": "game",
+      "emoji": "🐱",
+      "order": 26,
+      "platforms": ["網頁遊戲"],
+      "tagline": "把你的真實待辦清單變成可愛的動物員工辦公室，做完事情公司就賺錢！",
+      "audience": "適合想讓日常工作變有趣一點的人",
+      "highlights": [
+        "把待辦派給動物員工，現實中做完就按下完成",
+        "邊完成工作邊升級辦公室，療癒又有成就感"
+      ]
+    }
+  }
+}

@@ -539,7 +539,7 @@
 <body>
   <div class="wrap">
     <header>
-      <div class="badge-top">✨ 全部免費 · 無廣告 · 自動同步最新版</div>
+      <div class="badge-top">✨ 免費使用 · 無廣告 · 自動同步最新版</div>
       <h1>Matt 的免費小工具</h1>
       <p class="subtitle">選一個你需要的小工具，點一下就能下載或直接打開使用。<br>只要有新軟體或新版本發佈，這一頁會自動更新。</p>
       <div class="sync-line" id="syncStatus">正在載入軟體清單…</div>
@@ -651,7 +651,7 @@
       btns.push(`<a class="btn btn-soft" href="${esc(app.repoUrl)}" target="_blank" rel="noopener">查看說明</a>`);
     }
 
-    if (app.liveUrl) btns.push(`<a class="btn btn-soft" href="${esc(app.liveUrl)}" target="_blank" rel="noopener">正式版${app.liveNote ? '（' + esc(app.liveNote) + '）' : ''}</a>`);
+    if (app.liveUrl) btns.push(`<a class="btn btn-soft" href="${esc(app.liveUrl)}" target="_blank" rel="noopener">${esc(app.liveLabel || '正式版')}${app.liveNote ? '（' + esc(app.liveNote) + '）' : ''}</a>`);
 
     btns.push(`<button class="btn btn-link" type="button" data-open="${esc(app.repo)}">看介紹 ›</button>`);
     return btns.join('');

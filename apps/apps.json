@@ -110,7 +110,8 @@
       "highlights": [
         "同一個 Wi-Fi 下掃 QR Code 就連線，免登入帳號、免插線",
         "原檔直傳不壓縮畫質，也支援打包成 ZIP 下載",
-        "檔案只在自己家／公司網路傳，隱私最安心"
+        "檔案只在自己家／公司網路傳，隱私最安心",
+        "進階版 Pro（US$9.99 一次買斷）：多台電腦資料夾同步、外接硬碟自動備份、收件連結、分享連結加密碼等"
       ],
       "platforms": [
         "macOS",
@@ -133,7 +134,10 @@
       "releaseUrl": "https://github.com/mic1491/homedrop/releases/tag/1.0.1",
       "repoUrl": "https://github.com/mic1491/homedrop",
       "isNew": false,
-      "demo": false
+      "demo": false,
+      "liveUrl": "https://micronaut4.gumroad.com/l/homedrop-pro",
+      "liveLabel": "購買 Pro",
+      "liveNote": "US$9.99"
     },
     {
       "repo": "ITDoctorTurboControl",

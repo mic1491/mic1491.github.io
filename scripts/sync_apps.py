@@ -290,6 +290,9 @@ def main():
             "repoUrl": repo["html_url"],
             "isNew": name not in overrides,
             "demo": bool(ov.get("demo")),
+            "liveUrl": ov.get("liveUrl"),
+            "liveLabel": ov.get("liveLabel", ""),
+            "liveNote": ov.get("liveNote", ""),
         })
 
     # 沒有公開 repo 的雲端 / GAS 系統：直接用 catalog.json 的 extras

@@ -239,9 +239,13 @@
       "highlights": [
         "同一個 Wi-Fi 下掃 QR Code 就連線，免登入帳號、免插線",
         "原檔直傳不壓縮畫質，也支援打包成 ZIP 下載",
-        "檔案只在自己家／公司網路傳，隱私最安心"
+        "檔案只在自己家／公司網路傳，隱私最安心",
+        "進階版 Pro（US$9.99 一次買斷）：多台電腦資料夾同步、外接硬碟自動備份、收件連結、分享連結加密碼等"
       ],
-      "websiteUrl": "https://mic1491.github.io/homedrop/"
+      "websiteUrl": "https://mic1491.github.io/homedrop/",
+      "liveUrl": "https://micronaut4.gumroad.com/l/homedrop-pro",
+      "liveLabel": "購買 Pro",
+      "liveNote": "US$9.99"
     },
     "ITDoctorTurboControl": {
       "displayName": "IT Doctor 電腦降溫",
@@ -435,6 +439,71 @@
       "highlights": [
         "把待辦派給動物員工，現實中做完就按下完成",
         "邊完成工作邊升級辦公室，療癒又有成就感"
+      ]
+    },
+    "disk-inspector": {
+      "displayName": "Disk Inspector 硬碟健檢",
+      "category": "desktop",
+      "emoji": "🔍",
+      "order": 7,
+      "platforms": [
+        "macOS",
+        "Windows"
+      ],
+      "tagline": "免拆機檢查硬碟的健康、真實速度，還能抓出擴容假卡。（開發版）",
+      "audience": "適合買了 SSD、隨身碟或記憶卡，怕買到假貨的人",
+      "highlights": [
+        "查看主控晶片、顆粒種類與剩餘壽命，並標明是實測還是推測",
+        "快速抽樣檢查隨身碟、記憶卡是不是虛標容量",
+        "測速會繞過快取，並畫出持續寫入的掉速曲線"
+      ]
+    },
+    "ITDoctorTurboLite": {
+      "displayName": "IT Doctor Lite 輕量降溫",
+      "category": "desktop",
+      "emoji": "🍃",
+      "order": 8,
+      "platforms": [
+        "macOS"
+      ],
+      "tagline": "用 Mac 內建的低耗電模式降溫，不用安裝核心延伸。",
+      "audience": "適合想讓 Mac 安靜一點，又不想改系統安全設定的人",
+      "highlights": [
+        "Intel 與 Apple 晶片都適用",
+        "依溫度自動切換，拔掉電源自動省電",
+        "尚未經 Apple 公證，第一次要到「隱私權與安全性」允許打開"
+      ]
+    },
+    "FastSignalHunter": {
+      "displayName": "FastSignalHunter Wi-Fi 獵手",
+      "category": "desktop",
+      "emoji": "📶",
+      "order": 9,
+      "platforms": [
+        "macOS"
+      ],
+      "tagline": "掃描附近 Wi-Fi，告訴你連哪一個最順，網路慢也找得出卡在哪。",
+      "audience": "適合常遇到 Wi-Fi 很慢、想知道原因的人",
+      "highlights": [
+        "依訊號、頻段與干擾評分，推薦最適合的已記憶網路",
+        "測速、路由器到外網逐段檢查、路徑追蹤",
+        "列出同一個網路裡有哪些裝置，需要 macOS 13 以上"
+      ]
+    },
+    "NTFSBridge": {
+      "displayName": "NTFS Bridge 外接碟讀寫",
+      "category": "desktop",
+      "emoji": "🌉",
+      "order": 10,
+      "platforms": [
+        "macOS"
+      ],
+      "tagline": "讓 Mac 可以直接讀寫 Windows 的 NTFS 外接硬碟。（測試版）",
+      "audience": "適合 Mac 和 Windows 共用外接硬碟的人",
+      "highlights": [
+        "插入自動掛載，在 Finder 直接存取",
+        "需要 macOS 26 以上，並另外安裝 macFUSE",
+        "測試版：重要資料請先備份"
       ]
     }
   }

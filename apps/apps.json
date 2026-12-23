@@ -1,7 +1,7 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2026-12-23T15:04:20Z",
-  "count": 24,
+  "syncedAt": "2026-12-23T15:58:28Z",
+  "count": 26,
   "apps": [
     {
       "repo": "LightView",
@@ -780,6 +780,64 @@
       "updatedAt": "",
       "downloads": [],
       "websiteUrl": "https://sunny-classbook-alpha.vercel.app/demo.html",
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false
+    },
+    {
+      "repo": "demo-kiosk",
+      "name": "圖書館電腦借用系統",
+      "emoji": "🖥️",
+      "icon": null,
+      "category": "cloud",
+      "featured": false,
+      "order": 43,
+      "tagline": "櫃台登記一下，學生電腦就解鎖開始計時，鐘響自動鎖回去。",
+      "audience": "適合有公用電腦、想取代手抄登記表的圖書館或電腦教室",
+      "highlights": [
+        "櫃台看板一頁掌握每台電腦：登記開放、簽退、鎖定、一鍵全部處理",
+        "學生電腦全螢幕顯示狀態與剩餘時間，鐘響、放學自動鎖定",
+        "使用統計依週、月、學期分析；展示版管理密碼：demo"
+      ],
+      "platforms": [
+        "GAS",
+        "假資料展示"
+      ],
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "./demo/kiosk/",
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false
+    },
+    {
+      "repo": "demo-booking",
+      "name": "圖書館空堂預約",
+      "emoji": "📅",
+      "icon": null,
+      "category": "cloud",
+      "featured": false,
+      "order": 44,
+      "tagline": "老師用手機選日期和節次就能預約圖書館，名額即時更新。",
+      "audience": "適合需要開放空間或設備讓老師預約的學校",
+      "highlights": [
+        "每節名額即時顯示，額滿自動擋下，也能整學期每週固定預約",
+        "憑編號和取消碼自己查詢、取消，館員專區看月曆與來訪統計",
+        "展示版試查詢：編號 T000、取消碼 2468；館員密碼 demo1234"
+      ],
+      "platforms": [
+        "GAS",
+        "假資料展示"
+      ],
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "./demo/booking/",
       "liveUrl": null,
       "liveNote": "",
       "releaseUrl": null,

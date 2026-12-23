@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>像素生活模擬器</title>
+  <style>
+    :root {
+      --bg: #1e1b4b;
+      --panel: rgba(15, 23, 42, 0.92);
+      --accent: #10b981;
+      --accent-glow: rgba(16, 185, 129, 0.5);
+      --coin: #f59e0b;
+      --text: #f8fafc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: radial-gradient(circle at center, #1e1b4b, #0f172a, #030712);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-x: hidden;
+    }
+    .game-wrapper {
+      width: 100%;
+      max-width: 860px;
+      background: var(--panel);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 25px rgba(16, 185, 129, 0.2);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      background: rgba(30, 41, 59, 0.8);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 14px;
+    }
+    .sim-info { display: flex; align-items: center; gap: 10px; }
+    .sim-avatar-head {
+      width: 38px;
+      height: 38px;
+      background: #3b82f6;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      border: 2px solid #60a5fa;
+    }
+    .sim-details { display: flex; flex-direction: column; }
+    .sim-name { font-weight: bold; font-size: 16px; color: #38bdf8; }
+    .sim-job { font-size: 12px; color: #94a3b8; }
+    .top-stats { display: flex; gap: 18px; align-items: center; }
+    .stat-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 6px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      font-weight: bold;
+    }
+    .stat-money { color: var(--coin); }
+
+    /* Canvas Viewport */
+    .viewport {
+      position: relative;
+      width: 100%;
+      height: 420px;
+      background: #0f172a;
+      overflow: hidden;
+      cursor: crosshair;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    /* Floating speech bubbles */
+    .bubble {
+      position: absolute;
+      background: white;
+      color: #0f172a;
+      padding: 6px 12px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: bold;
+      pointer-events: none;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      transform: translate(-50%, -100%);
+      transition: opacity 0.3s;
+      white-space: nowrap;
+      z-index: 50;
+    }
+    .bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 6px 6px 0;
+      border-style: solid;
+      border-color: white transparent transparent;
+    }
+
+    /* Needs & Control Deck */
+    .control-deck {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      padding: 16px;
+      gap: 16px;
+      background: rgba(15, 23, 42, 0.95);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    @media (max-width: 700px) {
+      .control-deck { grid-template-columns: 1fr; }
+    }
+    .needs-list { display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+    .need-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+    .need-name { width: 75px; color: #cbd5e1; display: flex; align-items: center; gap: 4px; }
+    .bar-bg {
+      flex: 1;
+      height: 8px;
+      background: #334155;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-left: 8px;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 80%;
+      border-radius: 4px;
+      transition: width 0.3s ease, background 0.3s;
+    }
+
+    /* Furniture Action Cards */
+    .interaction-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .interaction-title {
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+    }
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 500px) {
+      .quick-actions { grid-template-columns: repeat(2, 1fr); }
+    }
+    .act-btn {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 8px 6px;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+    .act-btn:hover {
+      background: linear-gradient(145deg, #334155, #1e293b);
+      border-color: #38bdf8;
+      transform: translateY(-2px);
+    }
+    .act-btn:active { transform: scale(0.97); }
+    .act-icon { font-size: 18px; }
+
+    /* Drama & Event Notifications */
+    .event-toast {
+      position: absolute;
+      top: 60px;
+      right: 20px;
+      max-width: 320px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-left: 4px solid #38bdf8;
+      border-radius: 8px;
+      padding: 10px 14px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      font-size: 12px;
+      line-height: 1.4;
+      pointer-events: none;
+      animation: slideIn 0.3s ease;
+      z-index: 100;
+    }
+    @keyframes slideIn {
+      from { transform: translateX(50px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* Modal for Shop / Promotion */
+    .shop-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+    }
+    .shop-box {
+      width: 90%;
+      max-width: 500px;
+      background: #1e293b;
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .shop-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .shop-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .buy-btn {
+      background: #10b981;
+      color: white;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .buy-btn:disabled { background: #475569; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+<div class="game-wrapper">
+  <!-- Top Status Bar -->
+  <div class="top-bar">
+    <div class="sim-info">
+      <div class="sim-avatar-head">🧑‍🦰</div>
+      <div class="sim-details">
+        <span class="sim-name">脆友小沈</span>
+        <span class="sim-job" id="simJob">職業: 初階社畜 (升遷進度: 0/3)</span>
+      </div>
+    </div>
+    <div class="top-stats">
+      <div class="stat-badge"><span id="gameClock">☀️ 12:00</span></div>
+      <div class="stat-badge stat-money">§ <span id="moneyText">650</span></div>
+      <button class="act-btn" style="padding: 4px 10px; flex-direction: row;" onclick="openShop()">
+        🛍️ 商店
+      </button>
+    </div>
+  </div>
+
+  <!-- Interactive 2D Visual Viewport -->
+  <div class="viewport" id="viewport">
+    <canvas id="gameCanvas" width="860" height="420"></canvas>
+    <div id="speechBubble" class="bubble" style="display: none;">Sul Sul!</div>
+    <div id="toastContainer"></div>
+  </div>
+
+  <!-- Lower Deck: Needs & Direct Control -->
+  <div class="control-deck">
+    <div class="needs-list">
+      <div class="need-row">
+        <span class="need-name">🍔 飽食</span>
+        <div class="bar-bg"><div class="bar-fill" id="bar-hunger"></div></div>
+      </div>
+      <div class="need-row">
+        <span class="need-name">⚡ 精力</span>
+        <div class="bar-bg"><div class="bar-fill" id="bar-energy"></div></div>
+      </div>
+      <div class="need-row">
+        <span class="need-name">🚿 衛生</span>
+        <div class="bar-bg"><div class="bar-fill" id="bar-hygiene"></div></div>
+      </div>
+      <div class="need-row">
+        <span class="need-name">🎮 娛樂</span>
+        <div class="bar-bg"><div class="bar-fill" id="bar-fun"></div></div>
+      </div>
+      <div class="need-row">
+        <span class="need-name">💬 社交</span>
+        <div class="bar-bg"><div class="bar-fill" id="bar-social"></div></div>
+      </div>
+    </div>
+
+    <!-- Quick commands to walk & interact -->
+    <div class="interaction-panel">
+      <div class="interaction-title">
+        <span>點擊房間家具 或 直接點擊下方指令：</span>
+        <span style="color: #38bdf8;">小人會自動走過去互動！</span>
+      </div>
+      <div class="quick-actions">
+        <button class="act-btn" onclick="sendSimTo('fridge')">
+          <span class="act-icon">🍳</span>
+          <span>做飯吃</span>
+        </button>
+        <button class="act-btn" onclick="sendSimTo('bed')">
+          <span class="act-icon">🛏️</span>
+          <span>上床睡覺</span>
+        </button>
+        <button class="act-btn" onclick="sendSimTo('shower')">
+          <span class="act-icon">🚿</span>
+          <span>舒服洗澡</span>
+        </button>
+        <button class="act-btn" onclick="sendSimTo('pc')">
+          <span class="act-icon">💻</span>
+          <span>打電腦/兼差</span>
+        </button>
+        <button class="act-btn" onclick="sendSimTo('stereo')">
+          <span class="act-icon">📻</span>
+          <span>聽歌尬舞</span>
+        </button>
+        <button class="act-btn" onclick="sendSimTo('toilet')">
+          <span class="act-icon">🚽</span>
+          <span>上廁所</span>
+        </button>
+        <button class="act-btn" onclick="goToWork()">
+          <span class="act-icon">💼</span>
+          <span>出門上班</span>
+        </button>
+        <button class="act-btn" onclick="inviteNeighbor()">
+          <span class="act-icon">🚪</span>
+          <span>按門鈴招鄰居</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shop Modal -->
+  <div class="shop-modal" id="shopModal">
+    <div class="shop-box">
+      <div class="shop-header">
+        <h3 style="color: #f59e0b;">🛍️ 家具與升級商城</h3>
+        <button class="act-btn" style="padding: 4px 10px;" onclick="closeShop()">✕ 關閉</button>
+      </div>
+      <div id="shopList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Sound Synthesis with Web Audio API (No external assets required!)
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playBeep(type) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    const now = audioCtx.currentTime;
+    if (type === 'money') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(587.33, now); // D5
+      osc.frequency.setValueAtTime(880, now + 0.1); // A5
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    } else if (type === 'sul') {
+      // Simlish "Sul Sul" melodic chirp
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.linearRampToValueAtTime(659, now + 0.12);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    } else if (type === 'fire') {
+      // Alarm
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(800, now);
+      osc.frequency.linearRampToValueAtTime(400, now + 0.15);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+      osc.start(now);
+      osc.stop(now + 0.2);
+    } else if (type === 'action') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(350, now);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    }
+  }
+
+  // Game State
+  const sim = {
+    x: 430,
+    y: 280,
+    targetX: 430,
+    targetY: 280,
+    targetAction: null,
+    currentAction: 'idle',
+    actionTimer: 0,
+    actionDuration: 0,
+    money: 650,
+    hunger: 75,
+    energy: 80,
+    hygiene: 70,
+    fun: 60,
+    social: 50,
+    bladder: 80,
+    jobLvl: 1,
+    jobExp: 0,
+    speed: 3.5,
+    facing: 1, // 1: right, -1: left
+    isDancing: false,
+    sleepingInBed: false
+  };
+
+  const jobs = [
+    { title: "無業游民", salary: 0, expNeeded: 0 },
+    { title: "便利商店實習生", salary: 120, expNeeded: 3 },
+    { title: "資深爆肝社畜", salary: 280, expNeeded: 6 },
+    { title: "專案總監", salary: 550, expNeeded: 10 },
+    { title: "科技公司 CEO", salary: 1200, expNeeded: 999 }
+  ];
+
+  const upgrades = [
+    { id: "espresso", name: "☕ 義式濃縮咖啡機", cost: 300, desc: "喝咖啡能瞬間回滿 50% 精力", bought: false },
+    { id: "rtx_pc", name: "🖥️ 電競水冷頂級主機", cost: 600, desc: "娛樂恢復 +100%，兼差賺雙倍", bought: false },
+    { id: "king_bed", name: "👑 奢華天鵝絨大床", cost: 800, desc: "睡眠效率翻倍，不再腰酸背痛", bought: false },
+    { id: "robot", name: "🤖 掃地機器人", cost: 500, desc: "自動保持衛生，偶爾跟小人聊天", bought: false }
+  ];
+
+  // Room Furniture Locations (Canvas: 860 x 420)
+  const furniture = {
+    bed: { name: "舒適床鋪", x: 100, y: 130, w: 110, h: 140, color: "#6366f1", icon: "🛏️" },
+    fridge: { name: "雙門冰箱", x: 260, y: 110, w: 70, h: 90, color: "#94a3b8", icon: "🧊" },
+    stove: { name: "大廚瓦斯爐", x: 350, y: 110, w: 80, h: 80, color: "#475569", icon: "🍳" },
+    toilet: { name: "馬桶", x: 490, y: 110, w: 60, h: 70, color: "#e2e8f0", icon: "🚽" },
+    shower: { name: "玻璃淋浴間", x: 580, y: 110, w: 80, h: 90, color: "#38bdf8", icon: "🚿" },
+    pc: { name: "電腦桌", x: 730, y: 130, w: 90, h: 80, color: "#8b5cf6", icon: "💻" },
+    stereo: { name: "復古音響", x: 420, y: 340, w: 70, h: 50, color: "#ec4899", icon: "📻" },
+    sofa: { name: "懶人沙發", x: 250, y: 310, w: 120, h: 70, color: "#10b981", icon: "🛋️" }
+  };
+
+  // Canvas
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+
+  // Drama System: Fire, Neighbors, Aliens!
+  let fireActive = false;
+  let fireTimer = 0;
+  let neighbor = null; // { name, x, y, talking }
+
+  function showToast(title, desc, border = "#38bdf8") {
+    const box = document.getElementById("toastContainer");
+    const t = document.createElement("div");
+    t.className = "event-toast";
+    t.style.borderLeftColor = border;
+    t.innerHTML = `<strong>${title}</strong><div style="margin-top:2px; color:#cbd5e1;">${desc}</div>`;
+    box.appendChild(t);
+    setTimeout(() => { t.remove(); }, 4000);
+  }
+
+  function showBubble(text, duration = 2500) {
+    const bubble = document.getElementById("speechBubble");
+    bubble.innerText = text;
+    bubble.style.display = "block";
+    updateBubblePos();
+    playBeep('sul');
+    clearTimeout(bubble.timer);
+    bubble.timer = setTimeout(() => {
+      bubble.style.display = "none";
+    }, duration);
+  }
+
+  function updateBubblePos() {
+    const bubble = document.getElementById("speechBubble");
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = rect.width / canvas.width;
+    const scaleY = rect.height / canvas.height;
+    bubble.style.left = (sim.x * scaleX) + "px";
+    bubble.style.top = ((sim.y - 70) * scaleY) + "px";
+  }
+
+  // Click on Canvas to Walk
+  canvas.addEventListener("click", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const clickX = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const clickY = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+    // Check if clicked any furniture
+    let clickedFurn = null;
+    for (let key in furniture) {
+      const f = furniture[key];
+      if (clickX >= f.x && clickX <= f.x + f.w && clickY >= f.y && clickY <= f.y + f.h) {
+        clickedFurn = key;
+        break;
+      }
+    }
+
+    if (clickedFurn) {
+      sendSimTo(clickedFurn);
+    } else {
+      sim.targetX = Math.max(50, Math.min(810, clickX));
+      sim.targetY = Math.max(160, Math.min(390, clickY));
+      sim.targetAction = null;
+      sim.currentAction = 'walking';
+      sim.isDancing = false;
+      sim.sleepingInBed = false;
+      playBeep('action');
+    }
+  });
+
+  function sendSimTo(furnKey) {
+    playBeep('action');
+    const f = furniture[furnKey];
+    if (!f) return;
+    sim.targetX = f.x + f.w / 2;
+    sim.targetY = f.y + f.h + 15;
+    sim.targetAction = furnKey;
+    sim.currentAction = 'walking';
+    sim.isDancing = false;
+    sim.sleepingInBed = false;
+  }
+
+  // Work Action
+  function goToWork() {
+    if (sim.energy < 20) {
+      showToast("💤 精力太低", "你累到走不出家門，請先上床睡覺！", "#f87171");
+      showBubble("Oh no... need sleep!");
+      return;
+    }
+    const curJob = jobs[sim.jobLvl];
+    sim.energy = Math.max(0, sim.energy - 35);
+    sim.hunger = Math.max(0, sim.hunger - 25);
+    sim.fun = Math.max(0, sim.fun - 20);
+    
+    let salary = curJob.salary;
+    sim.money += salary;
+    sim.jobExp++;
+    playBeep('money');
+    showToast(`💼 打卡上班！`, `辛苦完成今日班次，賺取 §${salary}！`, "#10b981");
+    showBubble(`Earned §${salary}! 🎉`);
+
+    // Promotion check
+    if (sim.jobExp >= curJob.expNeeded && sim.jobLvl < jobs.length - 1) {
+      sim.jobLvl++;
+      sim.jobExp = 0;
+      playBeep('money');
+      showToast(`🎉 升職啦！`, `晉升為【${jobs[sim.jobLvl].title}】！班次薪水大幅提高！`, "#f59e0b");
+      showBubble("WooHoo! Promoted!! 🥂", 3500);
+    }
+    updateUI();
+  }
+
+  // Invite Neighbor drama
+  function inviteNeighbor() {
+    if (neighbor) {
+      showBubble("Neighbors already here!");
+      return;
+    }
+    playBeep('action');
+    neighbor = {
+      name: "鄰居小美",
+      x: 820,
+      y: 280,
+      targetX: 520,
+      targetY: 280,
+      heart: false
+    };
+    showToast("🚪 叮咚！", "隔壁鄰居小美來按門鈴拜訪你了！", "#ec4899");
+    showBubble("Sul Sul! 鄰居來了！");
+  }
+
+  // Main Loop
+  let lastTime = Date.now();
+  let timeOfDayMinutes = 720; // 12:00 PM
+
+  function update() {
+    const now = Date.now();
+    const dt = (now - lastTime) / 1000;
+    lastTime = now;
+
+    // Clock
+    timeOfDayMinutes += dt * 8; // fast time
+    if (timeOfDayMinutes >= 1440) timeOfDayMinutes = 0;
+    const hrs = Math.floor(timeOfDayMinutes / 60);
+    const mins = Math.floor(timeOfDayMinutes % 60);
+    const timeStr = `${hrs < 10 ? '0' : ''}${hrs}:${mins < 10 ? '0' : ''}${mins}`;
+    document.getElementById("gameClock").innerText = `${hrs >= 6 && hrs < 18 ? '☀️' : '🌙'} ${timeStr}`;
+
+    // Needs Passive Decay
+    sim.hunger = Math.max(0, sim.hunger - dt * 0.8);
+    sim.energy = Math.max(0, sim.energy - dt * 0.6);
+    sim.hygiene = Math.max(0, sim.hygiene - dt * 0.4);
+    sim.fun = Math.max(0, sim.fun - dt * 0.7);
+    sim.social = Math.max(0, sim.social - dt * 0.5);
+
+    // Bladder warning
+    if (sim.hunger > 20 && Math.random() < 0.001) {
+      showBubble("I really need the toilet! 🚽");
+    }
+
+    // Walking logic
+    const dx = sim.targetX - sim.x;
+    const dy = sim.targetY - sim.y;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist > 5) {
+      sim.x += (dx / dist) * sim.speed;
+      sim.y += (dy / dist) * sim.speed;
+      sim.facing = dx >= 0 ? 1 : -1;
+      updateBubblePos();
+    } else {
+      // Arrived at target!
+      if (sim.targetAction) {
+        startInteraction(sim.targetAction);
+        sim.targetAction = null;
+      }
+    }
+
+    // Neighbor logic
+    if (neighbor) {
+      const ndx = neighbor.targetX - neighbor.x;
+      const ndy = neighbor.targetY - neighbor.y;
+      const ndist = Math.hypot(ndx, ndy);
+      if (ndist > 4) {
+        neighbor.x += (ndx / ndist) * 2;
+        neighbor.y += (ndy / ndist) * 2;
+      } else {
+        // Chatting with Sim
+        const distToSim = Math.hypot(neighbor.x - sim.x, neighbor.y - sim.y);
+        if (distToSim < 80) {
+          sim.social = Math.min(100, sim.social + dt * 15);
+          sim.fun = Math.min(100, sim.fun + dt * 8);
+          if (Math.random() < 0.01) {
+            showBubble("跟小美八卦八卦超投緣！❤️");
+            neighbor.heart = true;
+          }
+        }
+      }
+    }
+
+    // In-action execution
+    if (sim.currentAction === 'eating') {
+      sim.hunger = Math.min(100, sim.hunger + dt * 25);
+      if (sim.hunger >= 98) endAction("吃得好飽！精神百倍 😋");
+    } else if (sim.currentAction === 'sleeping') {
+      const multiplier = upgrades[2].bought ? 2.5 : 1.5;
+      sim.energy = Math.min(100, sim.energy + dt * 18 * multiplier);
+      if (sim.energy >= 98) endAction("呼～睡得真香！滿血復活 ✨");
+    } else if (sim.currentAction === 'showering') {
+      sim.hygiene = Math.min(100, sim.hygiene + dt * 35);
+      if (sim.hygiene >= 98) endAction("洗乾淨了！香噴噴的 🫧");
+    } else if (sim.currentAction === 'pc') {
+      const isRTX = upgrades[1].bought;
+      sim.fun = Math.min(100, sim.fun + dt * 20);
+      sim.money += dt * (isRTX ? 8 : 4);
+      if (Math.random() < 0.005) {
+        playBeep('money');
+        showBubble("寫程式接案 +§50! 🚀");
+      }
+    } else if (sim.currentAction === 'dancing') {
+      sim.fun = Math.min(100, sim.fun + dt * 25);
+      sim.energy = Math.max(0, sim.energy - dt * 5);
+    } else if (sim.currentAction === 'toilet') {
+      sim.hygiene = Math.min(100, sim.hygiene + dt * 10);
+      endAction("神清氣爽！🚽");
+    }
+
+    // Fire logic
+    if (fireActive) {
+      fireTimer += dt;
+      if (Math.random() < 0.1) playBeep('fire');
+      if (fireTimer > 8) {
+        fireActive = false;
+        showToast("🧯 消防隊及時趕到！", "火勢已被撲滅！廚房修復費 -§100", "#f87171");
+        sim.money = Math.max(0, sim.money - 100);
+      }
+    }
+
+    renderCanvas();
+    updateUI();
+    requestAnimationFrame(update);
+  }
+
+  function startInteraction(action) {
+    sim.currentAction = action;
+    if (action === 'fridge' || action === 'stove') {
+      // Chance of kitchen fire drama!
+      if (Math.random() < 0.25 && !fireActive) {
+        fireActive = true;
+        fireTimer = 0;
+        playBeep('fire');
+        showToast("🔥 廚房著火了！", "小人做菜手忙腳亂引燃了爐灶！快滅火！", "#ef4444");
+        showBubble("AHHHH!! FIRE!! 😱🔥", 4000);
+        return;
+      }
+      sim.currentAction = 'eating';
+      showBubble("Cooking yummy mac & cheese 🧀");
+    } else if (action === 'bed') {
+      sim.currentAction = 'sleeping';
+      sim.sleepingInBed = true;
+      showBubble("Zzz... 😴");
+    } else if (action === 'shower') {
+      sim.currentAction = 'showering';
+      showBubble("Singing in the shower 🎶");
+    } else if (action === 'pc') {
+      sim.currentAction = 'pc';
+      showBubble(upgrades[1].bought ? "4K 240Hz 打遊戲太爽了！🎮" : "上網衝浪 & 接案接單 💻");
+    } else if (action === 'stereo') {
+      sim.currentAction = 'dancing';
+      sim.isDancing = true;
+      showBubble("Dag Dag! 尬舞起來！💃");
+    } else if (action === 'toilet') {
+      sim.currentAction = 'toilet';
+      showBubble("舒暢多了～ 🧻");
+    }
+  }
+
+  function endAction(msg) {
+    sim.currentAction = 'idle';
+    sim.sleepingInBed = false;
+    sim.isDancing = false;
+    if (msg) showBubble(msg);
+  }
+
+  // Draw 2D Room on Canvas
+  function renderCanvas() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Floor (Warm Wooden parquet)
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Room Wooden Tiles
+    ctx.strokeStyle = "rgba(255,255,255,0.04)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x < canvas.width; x += 40) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+    }
+    for (let y = 0; y < canvas.height; y += 40) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+    }
+
+    // Top Wall
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(0, 0, canvas.width, 100);
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(0, 96, canvas.width, 4);
+
+    // Window on wall
+    ctx.fillStyle = "#38bdf8";
+    ctx.fillRect(380, 20, 100, 60);
+    ctx.fillStyle = "#0284c7";
+    ctx.fillRect(428, 20, 4, 60);
+    ctx.fillRect(380, 48, 100, 4);
+
+    // Rug in center
+    ctx.fillStyle = "#047857";
+    ctx.beginPath();
+    ctx.ellipse(430, 260, 140, 70, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Draw Furniture
+    for (let key in furniture) {
+      const f = furniture[key];
+      // Shadow
+      ctx.fillStyle = "rgba(0,0,0,0.3)";
+      ctx.fillRect(f.x + 6, f.y + 6, f.w, f.h);
+
+      // Body
+      ctx.fillStyle = f.color;
+      ctx.beginPath();
+      ctx.roundRect(f.x, f.y, f.w, f.h, 8);
+      ctx.fill();
+
+      // Border
+      ctx.strokeStyle = "rgba(255,255,255,0.15)";
+      ctx.stroke();
+
+      // Label & Icon
+      ctx.font = "24px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(f.icon, f.x + f.w / 2, f.y + f.h / 2 + 8);
+    }
+
+    // Fire overlay
+    if (fireActive) {
+      const sf = furniture.stove;
+      ctx.font = "36px sans-serif";
+      ctx.fillText("🔥", sf.x + 40 + (Math.sin(Date.now() / 80) * 10), sf.y + 20);
+      ctx.fillText("🔥", sf.x + 20, sf.y - 10);
+      ctx.fillText("💨", sf.x + 35, sf.y - 30);
+    }
+
+    // Draw Neighbor if present
+    if (neighbor) {
+      drawCharacter(neighbor.x, neighbor.y, "#ec4899", "👧", false, 1);
+      if (neighbor.heart) {
+        ctx.font = "20px sans-serif";
+        ctx.fillText("❤️", neighbor.x, neighbor.y - 65);
+      }
+    }
+
+    // Draw Sim
+    if (!sim.sleepingInBed) {
+      const avgMood = (sim.hunger + sim.energy + sim.hygiene + sim.fun + sim.social) / 5;
+      drawCharacter(sim.x, sim.y, "#38bdf8", "🧑‍🦰", sim.isDancing, sim.facing, avgMood);
+    } else {
+      // Show Zzz over bed
+      ctx.font = "24px sans-serif";
+      ctx.fillText("💤", furniture.bed.x + 55, furniture.bed.y + 40 + Math.sin(Date.now() / 200) * 8);
+    }
+  }
+
+  function drawCharacter(x, y, color, emoji, dancing, facing, mood = 80) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    const danceOffset = dancing ? Math.sin(Date.now() / 100) * 8 : 0;
+    const legOffset = (sim.currentAction === 'walking') ? Math.sin(Date.now() / 80) * 6 : 0;
+
+    // Shadow
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.beginPath();
+    ctx.ellipse(0, 10, 18, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Body
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(-14, -38 + danceOffset, 28, 38, 6);
+    ctx.fill();
+
+    // Head
+    ctx.font = "26px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(emoji, 0, -44 + danceOffset);
+
+    // Mood marker
+    let moodColor = "#10b981"; // green
+    if (mood < 60) moodColor = "#f59e0b"; // yellow
+    if (mood < 30) moodColor = "#ef4444"; // red
+
+    const pbY = -82 + danceOffset + Math.sin(Date.now() / 250) * 4;
+    ctx.fillStyle = moodColor;
+    ctx.beginPath();
+    ctx.arc(0, pbY, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.6)";
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function updateUI() {
+    updateBar("hunger", sim.hunger);
+    updateBar("energy", sim.energy);
+    updateBar("hygiene", sim.hygiene);
+    updateBar("fun", sim.fun);
+    updateBar("social", sim.social);
+
+    document.getElementById("moneyText").innerText = Math.floor(sim.money);
+    const curJob = jobs[sim.jobLvl];
+    document.getElementById("simJob").innerText = `職業: ${curJob.title} (晉升進度: ${sim.jobExp}/${curJob.expNeeded})`;
+  }
+
+  function updateBar(id, val) {
+    const bar = document.getElementById(`bar-${id}`);
+    if (!bar) return;
+    const v = Math.max(0, Math.min(100, val));
+    bar.style.width = `${v}%`;
+    if (v > 50) bar.style.background = "#10b981";
+    else if (v > 25) bar.style.background = "#f59e0b";
+    else bar.style.background = "#ef4444";
+  }
+
+  // Shop system
+  function openShop() {
+    const list = document.getElementById("shopList");
+    list.innerHTML = "";
+    upgrades.forEach(u => {
+      const div = document.createElement("div");
+      div.className = "shop-item";
+      div.innerHTML = `
+        <div>
+          <div style="font-weight: bold; color: #f8fafc;">${u.name}</div>
+          <div style="font-size: 11px; color: #94a3b8;">${u.desc}</div>
+        </div>
+        <div>
+          <span style="color: #f59e0b; font-weight: bold; margin-right: 10px;">§ ${u.cost}</span>
+          <button class="buy-btn" ${u.bought || sim.money < u.cost ? 'disabled' : ''} onclick="buyItem('${u.id}')">
+            ${u.bought ? '已擁有' : '購買'}
+          </button>
+        </div>
+      `;
+      list.appendChild(div);
+    });
+    document.getElementById("shopModal").style.display = "flex";
+  }
+
+  function closeShop() {
+    document.getElementById("shopModal").style.display = "none";
+  }
+
+  function buyItem(id) {
+    const u = upgrades.find(x => x.id === id);
+    if (u && sim.money >= u.cost && !u.bought) {
+      sim.money -= u.cost;
+      u.bought = true;
+      playBeep('money');
+      showToast("🎉 購買成功！", `你購買了【${u.name}】，立即享受效果！`, "#10b981");
+      if (id === 'espresso') {
+        sim.energy = 100;
+        showBubble("喝了頂級雙倍義式濃縮！超清醒！⚡");
+      }
+      openShop();
+    }
+  }
+
+  // Startup
+  requestAnimationFrame(update);
+  setTimeout(() => {
+    showBubble("Sul Sul! 點擊家具讓我走過去吧！", 3500);
+  }, 500);
+</script>
+
+</body>
+</html>

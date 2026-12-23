@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eagle Flight — Three.js 飛行模擬架構</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="waypoints"></div>
+
+  <div id="hud">
+    <div class="hud-card top-left">
+      <div class="species-title">Golden Eagle · 金雕</div>
+      <div class="bar-row">
+        <span class="label">Stamina</span>
+        <div class="bar-track">
+          <div id="stamina-bar" class="bar-fill"></div>
+        </div>
+      </div>
+      <div class="bar-row">
+        <span class="label">Belly</span>
+        <div class="bar-track">
+          <div id="belly-bar" class="bar-fill belly-fill"></div>
+        </div>
+      </div>
+      <div class="telemetry-grid">
+        <div>
+          <span class="metric-label">速度</span>
+          <span id="speed-val" class="metric-value">0 km/h</span>
+        </div>
+        <div>
+          <span class="metric-label">爬升率</span>
+          <span id="climb-val" class="metric-value">0.0 m/s</span>
+        </div>
+        <div>
+          <span class="metric-label">高度</span>
+          <span id="alt-val" class="metric-value">0 m</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-card top-right">
+      <div class="goals-title">GOALS</div>
+      <div id="goal-eat" class="goal-item">[ ] 獵捕飽食 (0 / 5)</div>
+      <div id="flight-mode" class="status-badge">🦅 滑翔巡航中</div>
+      <div id="camera-mode" class="status-badge">📷 第三人稱追尾</div>
+    </div>
+
+    <div class="hud-card bottom-left controls-hint">
+      <span><kbd>W</kbd>/<kbd>S</kbd> 俯衝 / 拉升</span>
+      <span><kbd>A</kbd>/<kbd>D</kbd> 左轉 / 右轉</span>
+      <span><kbd>Space</kbd> 振翅加速</span>
+      <span><kbd>V</kbd> 切換視角</span>
+      <span>滑鼠拖曳 環繞觀察</span>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

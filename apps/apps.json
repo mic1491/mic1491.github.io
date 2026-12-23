@@ -1,7 +1,7 @@
 {
   "owner": "mic1491",
   "syncedAt": "2026-12-23T02:16:33Z",
-  "count": 17,
+  "count": 24,
   "apps": [
     {
       "repo": "LightView",
@@ -214,7 +214,8 @@
       "audience": "適合學校資訊組、網管或電腦教室管理員",
       "highlights": [
         "統一看板查看多台 Windows 電腦連線與運作狀態",
-        "目前為 beta 測試版，建議先用單機試跑"
+        "目前為 beta 測試版，建議先用單機試跑",
+        "線上展示版用 34 台假電腦，可以試按每個功能"
       ],
       "platforms": [
         "Windows"
@@ -222,10 +223,11 @@
       "version": null,
       "updatedAt": "2026-12-14",
       "downloads": [],
-      "websiteUrl": null,
+      "websiteUrl": "./demo/pcwatch/",
       "releaseUrl": null,
       "repoUrl": "https://github.com/mic1491/PCWatch",
-      "isNew": false
+      "isNew": false,
+      "demo": true
     },
     {
       "repo": "word-equation-editor-3",
@@ -277,6 +279,44 @@
       "websiteUrl": "https://mic1491.github.io/macos-sequoia-guide/",
       "releaseUrl": null,
       "repoUrl": "https://github.com/mic1491/macos-sequoia-guide",
+      "isNew": false
+    },
+    {
+      "repo": "dog-gatekeeper",
+      "name": "波比門番 防沉迷小狗",
+      "emoji": "🐶",
+      "icon": "./icons/dog-gatekeeper.png",
+      "category": "web",
+      "featured": false,
+      "order": 12,
+      "tagline": "滑社群太久，小狗波比就會跑出來提醒你休息。",
+      "audience": "適合一打開 YouTube、Threads 就停不下來的人",
+      "highlights": [
+        "可以設定連續瀏覽幾分鐘後提醒，以及休息多久",
+        "摸摸波比 5 次可以提前收工",
+        "安裝：解壓縮後，到 chrome://extensions 開啟「開發人員模式」，按「載入未封裝項目」選資料夾"
+      ],
+      "platforms": [
+        "Chrome 擴充功能"
+      ],
+      "version": null,
+      "updatedAt": "",
+      "downloads": [
+        {
+          "label": "下載 Chrome 擴充功能",
+          "hint": "解壓縮後手動載入",
+          "os": "zip",
+          "primary": true,
+          "file": "dog-gatekeeper-1.0.0.zip",
+          "size": "2.2 MB",
+          "url": "./files/dog-gatekeeper-1.0.0.zip"
+        }
+      ],
+      "websiteUrl": null,
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
       "isNew": false
     },
     {
@@ -465,13 +505,148 @@
       "isNew": false
     },
     {
+      "repo": "sakurami-jrpg",
+      "name": "櫻見傳說 第一章",
+      "emoji": "🌸",
+      "icon": null,
+      "category": "game",
+      "featured": false,
+      "order": 27,
+      "tagline": "在櫻花小鎮散步、跟鎮民聊天，解開神櫻樹傳聞的日系冒險。",
+      "audience": "適合喜歡日系 RPG 與劇情對話的人",
+      "highlights": [
+        "街道、咖啡廳、神社多個場景，還有日夜變化",
+        "手機有虛擬方向鍵，也能切換視角"
+      ],
+      "platforms": [
+        "網頁遊戲"
+      ],
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "./play/sakurami-jrpg/",
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false
+    },
+    {
+      "repo": "eagle-flight-game",
+      "name": "老鷹飛行",
+      "emoji": "🦅",
+      "icon": null,
+      "category": "game",
+      "featured": false,
+      "order": 28,
+      "tagline": "變成一隻金雕，在峽谷和海岸上空滑翔、獵食。",
+      "audience": "適合想看風景、享受飛行感的人",
+      "highlights": [
+        "第三人稱 3D 飛行，可切換視角",
+        "需要電腦鍵盤操作"
+      ],
+      "platforms": [
+        "網頁遊戲"
+      ],
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "./play/eagle-flight-game/",
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false
+    },
+    {
+      "repo": "seaplane-flight",
+      "name": "水上飛機 AzureFloat 3D",
+      "emoji": "🛩️",
+      "icon": null,
+      "category": "game",
+      "featured": false,
+      "order": 29,
+      "tagline": "從海面起飛、穿過空中圓環，再降落回水上。",
+      "audience": "適合喜歡飛行模擬的人",
+      "highlights": [
+        "油門、襟翼、俯仰、滾轉都能控制",
+        "四種天色可切換，需要電腦鍵盤操作"
+      ],
+      "platforms": [
+        "網頁遊戲"
+      ],
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "./play/seaplane-ai-flight/",
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false
+    },
+    {
+      "repo": "iso-sketch-city",
+      "name": "手繪小城",
+      "emoji": "🏙️",
+      "icon": null,
+      "category": "game",
+      "featured": false,
+      "order": 30,
+      "tagline": "把台北信義、竹北水圳、阿姆斯特丹變成會動的 3D 手繪模型。",
+      "audience": "適合喜歡城市、建築與繪本風格的人",
+      "highlights": [
+        "四季、跨年夜、午後雷陣雨可切換",
+        "也能搜尋任意地址產生街區，可存圖"
+      ],
+      "platforms": [
+        "網頁遊戲"
+      ],
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "./play/iso-sketch-city/",
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false
+    },
+    {
+      "repo": "pixel-life",
+      "name": "像素生活模擬器",
+      "emoji": "🏠",
+      "icon": null,
+      "category": "game",
+      "featured": false,
+      "order": 31,
+      "tagline": "照顧小人吃飯、睡覺、上班賺錢、買家具的生活小遊戲。",
+      "audience": "適合想殺時間、輕鬆玩一下的人",
+      "highlights": [
+        "點家具，小人就會自己走過去",
+        "免安裝，打開就能玩"
+      ],
+      "platforms": [
+        "網頁遊戲"
+      ],
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "./play/pixel-life/",
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false
+    },
+    {
       "repo": "demo-portal",
       "name": "校園雲端資源平台",
       "emoji": "🦉",
       "icon": null,
       "category": "cloud",
       "featured": false,
-      "order": 30,
+      "order": 40,
       "tagline": "把學校的 Google 雲端硬碟，變成好找、好上傳的入口網站。",
       "audience": "適合想整理共用雲端硬碟的學校或單位",
       "highlights": [
@@ -500,7 +675,7 @@
       "icon": null,
       "category": "cloud",
       "featured": false,
-      "order": 31,
+      "order": 41,
       "tagline": "活動照片自動整理成相簿，手機打開就能看、能分享。",
       "audience": "適合要整理大量活動照片的學校或社團",
       "highlights": [
@@ -517,6 +692,35 @@
       "downloads": [],
       "websiteUrl": "./demo/gallery/",
       "liveUrl": "https://kfsh-album.vercel.app",
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false
+    },
+    {
+      "repo": "sunny-classbook",
+      "name": "晴日聯絡簿",
+      "emoji": "☀️",
+      "icon": null,
+      "category": "cloud",
+      "featured": false,
+      "order": 42,
+      "tagline": "老師、家長、學生共用的電子聯絡簿與班級行事曆。",
+      "audience": "適合想把紙本聯絡簿搬到手機上的班級或安親班",
+      "highlights": [
+        "老師發布每日事項，家長線上簽名",
+        "請假、通知單、行事曆都在同一處",
+        "展示版可切換家長、學生、老師、管理者身分，資料都是範例"
+      ],
+      "platforms": [
+        "網頁",
+        "封閉試辦"
+      ],
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "https://sunny-classbook-alpha.vercel.app/demo.html",
+      "liveUrl": null,
       "liveNote": "",
       "releaseUrl": null,
       "repoUrl": null,

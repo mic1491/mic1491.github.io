@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>手繪小城 · 3D 建築繪本城市</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 3D WebGL Diorama Container -->
+  <div id="webglContainer"></div>
+  <!-- 2D Weather & Fireworks Overlay -->
+  <canvas id="fxCanvas"></canvas>
+
+  <!-- Top Editorial Header Bar -->
+  <header class="top-bar">
+    <div class="top-left-brand">
+      <span class="brand-name">手繪小城</span>
+      <span class="brand-sep">|</span>
+      <span id="headerCityName" class="brand-city">Taipei</span>
+
+      <div class="city-tabs" id="presetTabs">
+        <button type="button" class="tab-pill active" data-preset="taipei">台北信義</button>
+        <button type="button" class="tab-pill" data-preset="zhubei">竹北水圳</button>
+        <button type="button" class="tab-pill" data-preset="amsterdam">阿姆斯特丹</button>
+      </div>
+
+      <button type="button" id="toggleSearchBtn" class="tab-pill ghost" title="搜尋任意真實地址 (OpenStreetMap)">
+        🔍 任意地址
+      </button>
+    </div>
+
+    <div class="top-right-meta">
+      <span class="live-badge"><i class="live-dot"></i> SIMULATION LIVE</span>
+      <button type="button" id="snapshotBtn" class="header-btn" title="匯出明信片 PNG">📷 存圖</button>
+    </div>
+  </header>
+
+  <!-- Collapsible OSM Address Search Drawer -->
+  <div id="searchDrawer" class="parchment-card search-drawer hidden">
+    <form id="searchForm" class="search-form" autocomplete="off">
+      <input
+        id="addressInput"
+        type="text"
+        placeholder="輸入任意地址或地標（如：台南林百貨、東京鐵塔、台中歌劇院）"
+      />
+      <select id="radiusSelect" title="抓取半徑">
+        <option value="220">220m</option>
+        <option value="320" selected>320m</option>
+        <option value="420">420m</option>
+      </select>
+      <button type="submit" id="searchBtn" class="btn-ink">生成 3D 街區</button>
+    </form>
+    <p id="searchStatus" class="search-status"></p>
+  </div>
+
+  <!-- Left Editorial Field-Guide Card -->
+  <aside class="field-guide">
+    <section class="parchment-card info-card">
+      <div class="district-row">
+        <span id="districtLabel" class="district-tag">XINYI DISTRICT · TAIPEI</span>
+        <span id="sourceTag" class="source-tag">CURATED 3D</span>
+      </div>
+      <h1 id="placeTitle" class="place-title">台北 101 × 國父紀念館</h1>
+      <p id="coordLabel" class="coord-text">25.03690° N &nbsp; 121.56240° E</p>
+
+      <div class="section-label">SEASON &amp; SCENE</div>
+      <div class="season-pills" id="seasonPills">
+        <button type="button" class="s-pill active" data-season="spring">🌱 Spring</button>
+        <button type="button" class="s-pill" data-season="summer">☀️ Summer</button>
+        <button type="button" class="s-pill" data-season="autumn">🍂 Autumn</button>
+        <button type="button" class="s-pill" data-season="winter">❄️ Winter</button>
+      </div>
+
+      <div class="special-row" id="specialPills">
+        <!-- Populated dynamically per city -->
+      </div>
+
+      <p class="climate-note">
+        <em id="climateCaption"></em>
+        <span id="climateSource" class="citation"></span>
+      </p>
+    </section>
+
+    <!-- Collapsible Map Legend Card -->
+    <section class="parchment-card legend-card">
+      <button type="button" id="legendToggle" class="legend-header">
+        <span>MAP LEGEND</span>
+        <span id="legendArrow">▾</span>
+      </button>
+      <div id="legendBody" class="legend-body">
+        <!-- Populated dynamically per city -->
+      </div>
+    </section>
+  </aside>
+
+  <!-- NYE / Special Event Floating Banner -->
+  <div id="eventBanner" class="event-banner hidden">
+    <span id="eventClock" class="event-clock">23:59:55</span>
+    <span id="eventText" class="event-text">台北 101 跨年煙火秀</span>
+  </div>
+
+  <!-- Top-Right Micro Controls (Pause / Zoom) -->
+  <div class="parchment-card zoom-controls">
+    <button type="button" id="pauseBtn" class="micro-btn" title="暫停 / 繼續模擬 (Space)">❚❚</button>
+    <div class="micro-div"></div>
+    <button type="button" id="zoomOutBtn" class="micro-btn" title="縮小">－</button>
+    <span id="zoomReadout" class="zoom-readout">100%</span>
+    <button type="button" id="zoomInBtn" class="micro-btn" title="放大">＋</button>
+  </div>
+
+  <!-- Bottom-Left Architectural Scale Bar -->
+  <div class="scale-hud">
+    <div class="scale-bar-wrap">
+      <span id="scaleLabel">20 m</span>
+      <div class="scale-line"></div>
+    </div>
+    <span class="scale-meta" id="footprintMeta">260 × 260 m · © OpenStreetMap contributors</span>
+  </div>
+
+  <!-- Bottom-Center Camera Presets Bar -->
+  <nav class="parchment-card camera-bar" id="cameraBar">
+    <button type="button" class="cam-btn active" data-cam="cinematic">Cinematic</button>
+    <button type="button" class="cam-btn" data-cam="landmark">地標特寫</button>
+    <button type="button" class="cam-btn" data-cam="street">街景生活</button>
+    <button type="button" class="cam-btn" data-cam="birdseye">Bird's-eye</button>
+    <span class="cam-hint">Drag to turn · Scroll to zoom</span>
+  </nav>
+
+  <!-- Bottom-Right Live Rotating Compass Rose -->
+  <div class="compass-wrap" id="compassBtn" title="點擊重設北方視角">
+    <svg id="compassSvg" viewBox="0 0 64 64" width="54" height="54" aria-label="指南針">
+      <circle cx="32" cy="32" r="29" class="compass-ring" />
+      <circle cx="32" cy="32" r="23" class="compass-inner" />
+      <text x="32" y="13" text-anchor="middle" class="compass-n">N</text>
+      <polygon points="32,16 36.5,32 32,29.5 27.5,32" class="needle-north" />
+      <polygon points="32,48 36.5,32 32,34.5 27.5,32" class="needle-south" />
+      <circle cx="32" cy="32" r="2.2" class="compass-pin" />
+    </svg>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AzureFloat 3D — 水上飛機起降</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+<style>#ai-studio,#btn-studio-toggle,#btn-quick-start,#btn-quick-end,#btn-quick-ref,.quick-capture,button[id*="record"]{display:none!important}</style></head>
+<body>
+  <!-- 3D WebGL Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Top Bar -->
+  <header class="top-bar">
+    <div class="brand">
+      <span class="brand-icon">✈</span>
+      <div>
+        <div class="brand-title">AZUREFLOAT 3D</div>
+        <div class="brand-sub">水上飛機自由起降</div>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <div class="pill-group" title="天氣與光影預設（會同步影響 AI 運鏡 Prompt）">
+        <button class="pill active" data-weather="golden">黃金時刻</button>
+        <button class="pill" data-weather="noon">晴朗正午</button>
+        <button class="pill" data-weather="sunset">日落晚霞</button>
+        <button class="pill" data-weather="mist">晨霧微光</button>
+      </div>
+
+      <button id="btn-camera" class="hud-btn" title="切換視角 (C)">視角: 跟隨</button>
+      <button id="btn-audio" class="hud-btn" title="音效開關 (M)">音效: 開</button>
+      <button id="btn-reset" class="hud-btn" title="重置回水面停泊處 (R)">重置</button>
+      <button id="btn-studio-toggle" class="hud-btn accent" title="開啟/收合 Seedance & Wan 3.0 工作台 (Tab)">
+        ✦ AI 影片工作台
+      </button>
+    </div>
+  </header>
+
+  <!-- Flight Phase & Landing Toast -->
+  <div id="toast-banner" class="toast-banner hidden"></div>
+
+  <!-- Left Aviation HUD -->
+  <aside class="hud-left">
+    <div class="hud-card">
+      <div class="hud-row">
+        <span class="hud-label">飛行狀態</span>
+        <span id="hud-phase" class="phase-badge">水面滑行</span>
+      </div>
+      <div class="hud-grid">
+        <div class="metric">
+          <span class="metric-label">空速 AIRSPEED</span>
+          <span id="hud-speed" class="metric-val">0 <small>kt</small></span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">高度 ALTITUDE</span>
+          <span id="hud-alt" class="metric-val">0 <small>m</small></span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">升降率 V/S</span>
+          <span id="hud-vs" class="metric-val">0.0 <small>m/s</small></span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">航向 HDG</span>
+          <span id="hud-hdg" class="metric-val">000°</span>
+        </div>
+      </div>
+
+      <!-- Throttle & Flaps -->
+      <div class="throttle-section">
+        <div class="hud-row">
+          <span class="hud-label">油門 THROTTLE</span>
+          <span id="hud-throttle-pct" class="hud-value-sm">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="hud-throttle-bar" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="hud-row compact">
+        <span class="hud-label">襟翼 FLAPS (F)</span>
+        <span id="hud-flaps" class="hud-value-sm">收起 (0°)</span>
+      </div>
+      <div class="hud-row compact">
+        <span class="hud-label">浮筒狀態</span>
+        <span id="hud-water-contact" class="hud-value-sm">接觸水面</span>
+      </div>
+      <div class="hud-row compact">
+        <span class="hud-label">穿過航點圓環</span>
+        <span id="hud-rings" class="hud-value-sm">0 / 6</span>
+      </div>
+    </div>
+
+    <!-- Attitude Indicator -->
+    <div class="hud-card attitude-card">
+      <div class="attitude-horizon-wrap">
+        <div id="attitude-horizon" class="attitude-horizon">
+          <div class="sky-half"></div>
+          <div class="ground-half"></div>
+          <div class="horizon-line"></div>
+        </div>
+        <div class="aircraft-reticle"></div>
+      </div>
+      <div class="attitude-readout">
+        <span id="hud-pitch">俯仰 0°</span>
+        <span id="hud-roll">滾轉 0°</span>
+      </div>
+    </div>
+
+    <!-- Quick Controls Help -->
+    <div class="hud-card controls-help">
+      <div class="help-title">操作說明</div>
+      <div class="help-grid">
+        <span><kbd>W</kbd>/<kbd>S</kbd> 油門加減</span>
+        <span><kbd>↑</kbd>/<kbd>↓</kbd> 俯仰 (拉起/俯衝)</span>
+        <span><kbd>←</kbd>/<kbd>→</kbd> or <kbd>A</kbd>/<kbd>D</kbd> 滾轉</span>
+        <span><kbd>Q</kbd>/<kbd>E</kbd> 方向舵偏航</span>
+        <span><kbd>F</kbd> 襟翼 (起降輔助)</span>
+        <span><kbd>Space</kbd> 水剎/減速</span>
+        <span><kbd>C</kbd> 切換視角</span>
+        <span><kbd>K</kbd> 快捷擷取 AI 關鍵幀</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Quick Capture Floating Bar (bottom center) -->
+  <div class="quick-capture-bar">
+    <button id="btn-quick-start" class="qc-btn" title="擷取目前畫面作為首幀 (Start Frame)">
+      📷 設為首幀
+    </button>
+    <button id="btn-quick-end" class="qc-btn" title="擷取目前畫面作為尾幀 (End Frame)">
+      🎬 設為尾幀
+    </button>
+    <button id="btn-quick-ref" class="qc-btn" title="加入多視角參考圖">
+      🖼 +參考圖
+    </button>
+    <button id="btn-record-video" class="qc-btn rec" title="錄製 5 秒 3D 飛行片段 (Video-to-Video)">
+      ⏺ 錄製 5s 飛行
+    </button>
+  </div>
+
+  <!-- Right Collapsible Seedance / Wan 3.0 AI Studio Drawer -->
+  <aside id="ai-studio" class="ai-studio">
+    <div class="studio-header">
+      <div>
+        <h2>Seedance / Wan 3.0 工作台</h2>
+        <p>從 3D 飛行無縫銜接 AI 電影級生成</p>
+      </div>
+      <button id="btn-studio-close" class="icon-btn" title="收合">✕</button>
+    </div>
+
+    <div class="studio-body">
+      <!-- Model & Mode Selection -->
+      <section class="studio-section">
+        <label class="field-label">目標生成模型</label>
+        <select id="ai-model" class="studio-select">
+          <option value="wan3.0-video">Alibaba Wan 3.0 (wan3.0-video) — 首尾幀 / 圖生影片</option>
+          <option value="wan3.0-video-prime">Alibaba Wan 3.0 Prime — 1080p 電影級</option>
+          <option value="seedance-2.5">ByteDance Seedance 2.5 — 多參考圖 / 運鏡一致</option>
+          <option value="seedance-2.0">ByteDance Seedance 2.0 — 快速預覽</option>
+        </select>
+
+        <label class="field-label" style="margin-top:10px;">無縫串接模式</label>
+        <div class="mode-tabs">
+          <button class="mode-tab active" data-mode="first-last">首尾幀插值</button>
+          <button class="mode-tab" data-mode="i2v">單幀圖生影片</button>
+          <button class="mode-tab" data-mode="multi-ref">多視角參考</button>
+        </div>
+      </section>
+
+      <!-- Captured Frames Preview -->
+      <section class="studio-section">
+        <div class="section-head">
+          <span class="field-label">已擷取遊戲畫面</span>
+          <button id="btn-auto-seq" class="mini-btn" title="自動擷取首幀，3秒後擷取尾幀">⚡ 自動 3s 連拍</button>
+        </div>
+
+        <div class="frames-grid">
+          <div class="frame-slot">
+            <div class="frame-label">首幀 Start Frame</div>
+            <div id="slot-start" class="frame-box empty">
+              <span>按「📷 設為首幀」或 K 鍵</span>
+            </div>
+          </div>
+          <div class="frame-slot">
+            <div class="frame-label">尾幀 End Frame</div>
+            <div id="slot-end" class="frame-box empty">
+              <span>按「🎬 設為尾幀」</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="ref-strip" class="ref-strip hidden">
+          <div class="frame-label">多視角參考圖 (<span id="ref-count">0</span>/4)</div>
+          <div id="ref-thumbs" class="ref-thumbs"></div>
+        </div>
+
+        <div id="recorded-video-box" class="recorded-video-box hidden">
+          <div class="frame-label">已錄製 3D 運鏡片段 (WebM)</div>
+          <video id="recorded-preview" controls muted loop></video>
+          <a id="download-webm" class="mini-btn" download="seaplane-flight.webm">下載 WebM</a>
+        </div>
+      </section>
+
+      <!-- Style & Auto Prompt -->
+      <section class="studio-section">
+        <div class="section-head">
+          <span class="field-label">AI 風格與自動運鏡 Prompt</span>
+          <button id="btn-sync-prompt" class="mini-btn">🔄 同步目前飛行狀態</button>
+        </div>
+
+        <select id="ai-style" class="studio-select" style="margin-bottom:8px;">
+          <option value="photorealistic">寫實航空電影 (8K Photorealistic, IMAX)</option>
+          <option value="ghibli">手繪動畫風格</option>
+          <option value="natgeo">國家地理紀錄片 (真實水花與自然光影)</option>
+          <option value="cyberpunk">霓虹未來海上都市 (Cyberpunk Ocean)</option>
+        </select>
+
+        <textarea id="ai-prompt" class="studio-textarea" rows="4" placeholder="點擊「同步目前飛行狀態」自動生成專業運鏡描述..."></textarea>
+      </section>
+
+      <!-- API Configuration -->
+      <section class="studio-section">
+        <details class="api-details">
+          <summary>API 連線設定（預設為離線模擬預覽模式）</summary>
+          <div class="api-config-body">
+            <label class="field-label">供應商 / Gateway</label>
+            <select id="api-provider" class="studio-select">
+              <option value="mock">離線模擬預覽模式 (免 Key 測試完整流程)</option>
+              <option value="dashscope">Alibaba Cloud DashScope (Wan 3.0 官方)</option>
+              <option value="ark">ByteDance Volcengine Ark (Seedance 官方)</option>
+              <option value="aggregator">第三方聚合 Gateway (fal.ai / 自訂 REST)</option>
+            </select>
+
+            <label class="field-label" style="margin-top:8px;">Endpoint URL (透過本機代理免 CORS)</label>
+            <input id="api-endpoint" type="text" class="studio-input" placeholder="留空將自動使用預設 Endpoint" />
+
+            <label class="field-label" style="margin-top:8px;">API Key (僅存於本機瀏覽器記憶體)</label>
+            <input id="api-key" type="password" class="studio-input" placeholder="sk-... (模擬模式免填)" />
+          </div>
+        </details>
+      </section>
+
+      <!-- Generate Button -->
+      <button id="btn-generate" class="generate-btn">
+        ✦ 送出至 Seedance / Wan 3.0 生成影片
+      </button>
+
+      <!-- Status & Output -->
+      <section id="generation-output" class="studio-section hidden">
+        <div class="status-row">
+          <span id="gen-status-badge" class="status-badge">處理中</span>
+          <span id="gen-status-text" class="status-text">正在建立任務...</span>
+        </div>
+        <div class="progress-track" style="margin:8px 0;">
+          <div id="gen-progress-bar" class="progress-fill accent" style="width: 10%"></div>
+        </div>
+        <div id="gen-result-container" class="gen-result-container hidden"></div>
+        <details class="payload-details">
+          <summary>檢視送出的 API Request Payload (JSON)</summary>
+          <pre id="gen-payload-json"></pre>
+        </details>
+      </section>
+    </div>
+  </aside>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

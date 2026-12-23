@@ -206,7 +206,7 @@ def extra_apps(catalog: dict) -> list[dict]:
         "repo": x["id"], "name": x["displayName"], "emoji": x.get("emoji", "☁️"), "icon": x.get("icon"),
         "category": x.get("category", "cloud"), "featured": False, "order": x.get("order", 100),
         "tagline": x.get("tagline", ""), "audience": x.get("audience", ""), "highlights": x.get("highlights", []),
-        "platforms": x.get("platforms", []), "version": None, "updatedAt": "", "downloads": [],
+        "platforms": x.get("platforms", []), "version": None, "updatedAt": "", "downloads": x.get("downloads", []),
         "websiteUrl": x.get("websiteUrl"), "liveUrl": x.get("liveUrl"), "liveNote": x.get("liveNote", ""),
         "releaseUrl": None, "repoUrl": None, "isNew": False,
     } for x in catalog.get("extras", [])]
@@ -289,6 +289,7 @@ def main():
             "releaseUrl": release_url,
             "repoUrl": repo["html_url"],
             "isNew": name not in overrides,
+            "demo": bool(ov.get("demo")),
         })
 
     # 沒有公開 repo 的雲端 / GAS 系統：直接用 catalog.json 的 extras

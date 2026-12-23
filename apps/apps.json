@@ -1,7 +1,7 @@
 {
   "owner": "mic1491",
   "syncedAt": "2026-12-23T00:12:18Z",
-  "count": 15,
+  "count": 17,
   "apps": [
     {
       "repo": "LightView",
@@ -462,6 +462,64 @@
       "websiteUrl": null,
       "releaseUrl": null,
       "repoUrl": "https://github.com/mic1491/office-boss",
+      "isNew": false
+    },
+    {
+      "repo": "demo-portal",
+      "name": "校園雲端資源平台",
+      "emoji": "🦉",
+      "icon": null,
+      "category": "cloud",
+      "featured": false,
+      "order": 30,
+      "tagline": "把學校的 Google 雲端硬碟，變成好找、好上傳的入口網站。",
+      "audience": "適合想整理共用雲端硬碟的學校或單位",
+      "highlights": [
+        "依處室分類，搜尋、收藏、公告、行事曆都在同一頁",
+        "依帳號區分管理者與一般老師的權限",
+        "展示版全部是假資料，隨便點都沒關係"
+      ],
+      "platforms": [
+        "GAS",
+        "假資料展示"
+      ],
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "./demo/portal/",
+      "liveUrl": "https://kfsh-cloud.vercel.app",
+      "liveNote": "需學校帳號",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false
+    },
+    {
+      "repo": "demo-gallery",
+      "name": "校園相簿",
+      "emoji": "📸",
+      "icon": null,
+      "category": "cloud",
+      "featured": false,
+      "order": 31,
+      "tagline": "活動照片自動整理成相簿，手機打開就能看、能分享。",
+      "audience": "適合要整理大量活動照片的學校或社團",
+      "highlights": [
+        "依學年、學期、活動分類，還有熱門排行",
+        "老師可分帳號上傳、修圖、隱藏照片",
+        "展示版管理登入：admin / demo"
+      ],
+      "platforms": [
+        "GAS",
+        "假資料展示"
+      ],
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "./demo/gallery/",
+      "liveUrl": "https://kfsh-album.vercel.app",
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
       "isNew": false
     }
   ]

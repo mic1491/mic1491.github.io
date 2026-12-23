@@ -589,7 +589,8 @@
     all: '全部',
     desktop: '電腦工具',
     web: '網頁工具',
-    game: '網頁遊戲'
+    game: '網頁遊戲',
+    cloud: '學校系統'
   };
 
   const userOS = /Windows/i.test(navigator.userAgent) ? 'win' : 'mac';
@@ -642,7 +643,7 @@
     }
 
     if (btns.length === 0 && app.websiteUrl) {
-      const label = app.category === 'game' ? '▶ 打開直接玩' : '↗ 打開直接用';
+      const label = app.category === 'cloud' ? '▶ 試玩展示版' : app.category === 'game' ? '▶ 打開直接玩' : '↗ 打開直接用';
       btns.push(`<a class="btn btn-primary" href="${esc(app.websiteUrl)}" target="_blank" rel="noopener">${label}</a>`);
     } else if (app.category === 'game' && app.websiteUrl) {
       btns.unshift(`<a class="btn btn-primary" href="${esc(app.websiteUrl)}" target="_blank" rel="noopener">▶ 打開直接玩</a>`);
@@ -650,12 +651,14 @@
       btns.push(`<a class="btn btn-soft" href="${esc(app.repoUrl)}" target="_blank" rel="noopener">查看說明</a>`);
     }
 
+    if (app.liveUrl) btns.push(`<a class="btn btn-soft" href="${esc(app.liveUrl)}" target="_blank" rel="noopener">正式版${app.liveNote ? '（' + esc(app.liveNote) + '）' : ''}</a>`);
+
     btns.push(`<button class="btn btn-link" type="button" data-open="${esc(app.repo)}">看介紹 ›</button>`);
     return btns.join('');
   }
 
   function renderTabs() {
-    const counts = { all: allApps.length, desktop: 0, web: 0, game: 0 };
+    const counts = { all: allApps.length, desktop: 0, web: 0, game: 0, cloud: 0 };
     allApps.forEach(a => { if (counts[a.category] !== undefined) counts[a.category]++; });
     tabsEl.innerHTML = Object.keys(CATEGORY_LABELS).map(key => `
       <button type="button" class="tab ${activeCat === key ? 'active' : ''}" data-cat="${key}" role="tab" aria-selected="${activeCat === key}">
@@ -719,7 +722,7 @@
     const webRow = app.websiteUrl ? `
       <a class="dl-row" href="${esc(app.websiteUrl)}" target="_blank" rel="noopener">
         <div>
-          <strong>${app.category === 'game' ? '免下載，打開網頁直接玩' : '前往專屬網頁'}</strong>
+          <strong>${app.category === 'game' ? '免下載，打開網頁直接玩' : app.category === 'cloud' ? '試玩展示版（假資料）' : '前往專屬網頁'}</strong>
           <small>${esc(app.websiteUrl)}</small>
         </div>
         <span class="dl-arrow">開啟 ↗</span>
@@ -743,8 +746,8 @@
       ${highlights ? `<ul class="highlights">${highlights}</ul>` : ''}
       <div class="dl-list">${dlRows}${webRow}</div>
       <div class="modal-foot">
-        <span>版本會隨 GitHub 自動保持最新</span>
-        <a href="${esc(app.releaseUrl || app.repoUrl)}" target="_blank" rel="noopener">前往 GitHub 頁面 ↗</a>
+        <span>${app.repoUrl ? '版本會隨 GitHub 自動保持最新' : '展示版使用假資料，不連正式系統'}</span>
+        ${app.repoUrl ? `<a href="${esc(app.releaseUrl || app.repoUrl)}" target="_blank" rel="noopener">前往 GitHub 頁面 ↗</a>` : ''}
       </div>
     `;
 

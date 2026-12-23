@@ -201,6 +201,17 @@ def guess_category(repo: dict, has_downloads: bool) -> str:
     return "desktop"
 
 
+def extra_apps(catalog: dict) -> list[dict]:
+    return [{
+        "repo": x["id"], "name": x["displayName"], "emoji": x.get("emoji", "☁️"), "icon": x.get("icon"),
+        "category": x.get("category", "cloud"), "featured": False, "order": x.get("order", 100),
+        "tagline": x.get("tagline", ""), "audience": x.get("audience", ""), "highlights": x.get("highlights", []),
+        "platforms": x.get("platforms", []), "version": None, "updatedAt": "", "downloads": [],
+        "websiteUrl": x.get("websiteUrl"), "liveUrl": x.get("liveUrl"), "liveNote": x.get("liveNote", ""),
+        "releaseUrl": None, "repoUrl": None, "isNew": False,
+    } for x in catalog.get("extras", [])]
+
+
 def main():
     catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
     owner = catalog.get("owner", "mic1491")
@@ -279,6 +290,9 @@ def main():
             "repoUrl": repo["html_url"],
             "isNew": name not in overrides,
         })
+
+    # 沒有公開 repo 的雲端 / GAS 系統：直接用 catalog.json 的 extras
+    apps.extend(extra_apps(catalog))
 
     apps.sort(key=lambda a: (a["order"], a["updatedAt"] == "", a["name"].lower()))
 

@@ -1,0 +1,2539 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><meta name="robots" content="noindex">
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校園相簿</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  /* 顏色由 JS 依主題設定（見下方 THEMES） */
+  :root {
+    --bg:#fff8ec; --dot:#f3dcb8; --fg:#2b2350; --muted:#7a7397; --card:#fff; --field:#fff; --line:#e2dcef;
+    --bar:rgba(255,248,236,.92); --sh:43,35,80;
+    --c1:#ff6b9d; --c2:#ffc93c; --c3:#2ed3a0; --c4:#3fa7ff;
+    --accent:#8b5cf6; --accent2:#ff6b9d; --btn:#ffc93c; --btnfg:#2b2350;
+    --hero:linear-gradient(120deg,#ff6b9d,#8b5cf6 45%,#3fa7ff); --blob1:#ffc93c; --blob2:#2ed3a0;
+    --lb:rgba(30,22,60,.94); --danger:#ff4d5e;
+    --font: "Chiron GoRound TC", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; color:var(--fg); font-family:var(--font); min-height:100vh;
+         background-color:var(--bg);
+         background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
+         background-size: 22px 22px; transition: background-color .3s, color .3s; }
+
+  /* ---------- 頁首 ---------- */
+  header { position:relative; overflow:hidden; padding:28px 20px 34px; text-align:center; color:#fff; cursor:pointer;
+           background: var(--hero); }
+  header::before, header::after { content:""; position:absolute; border-radius:50%; opacity:.25; }
+  header::before { width:220px; height:220px; background:var(--blob1); top:-90px; left:-60px; }
+  header::after  { width:160px; height:160px; background:var(--blob2); bottom:-80px; right:8%; }
+  header .deco { position:absolute; font-size:26px; opacity:.9; animation: float 4s ease-in-out infinite; }
+  header .d1 { top:16px; right:14%; } header .d2 { bottom:12px; left:12%; animation-delay:-1.5s; }
+  header .d3 { top:40%; right:5%; animation-delay:-2.5s; }
+  @keyframes float { 50% { transform: translateY(-8px) rotate(10deg); } }
+  header h1 { position:relative; z-index:1; margin:0; font-size:clamp(26px, 5vw, 42px); font-weight:900;
+              letter-spacing:2px; text-shadow: 3px 3px 0 rgba(0,0,0,.18); }
+  header p { position:relative; z-index:1; margin:6px 0 0; font-size:15px; opacity:.95; }
+
+  /* ---------- 工具列 ---------- */
+  .toolbar { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+             padding:10px 16px; background:var(--bar); backdrop-filter:blur(6px); }
+  .toolbar .spacer { flex:1; }
+  button, select.pill { font:inherit; font-weight:700; border:0; border-radius:999px; padding:9px 18px; cursor:pointer;
+           background:var(--card); color:var(--fg); box-shadow:0 3px 0 rgba(var(--sh),.15);
+           transition: transform .12s, box-shadow .12s; white-space:nowrap; }
+  button:hover { transform: translateY(-2px); box-shadow:0 5px 0 rgba(var(--sh),.15); }
+  button:active { transform: translateY(1px); box-shadow:0 1px 0 rgba(var(--sh),.15); }
+  button.primary { background:var(--btn); color:var(--btnfg); }
+  button:disabled { opacity:.5; cursor:default; transform:none; }
+  @media (max-width:520px) { button { padding:8px 13px; font-size:14px; } }
+
+  /* ---------- 篩選 ---------- */
+  .filters { max-width:1300px; margin:0 auto; padding:6px 22px 0; display:flex; flex-direction:column; gap:10px; }
+  .filters input { width:100%; padding:13px 18px; border-radius:999px; border:3px solid var(--field); outline:none;
+                   font:inherit; font-size:16px; color:var(--fg); background:var(--field);
+                   box-shadow:0 4px 0 rgba(var(--sh),.1); }
+  .filters input::placeholder { color:var(--muted); }
+  .filters input:focus { border-color:var(--accent); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding-bottom:4px; }
+  .chips .lbl { font-size:13px; color:var(--muted); font-weight:700; flex:none; width:36px; }
+  .chips button { padding:6px 14px; font-size:14px; flex:none; }
+  .chips button.on { background:var(--accent); color:#fff; }
+  .chips.sem button.on { background:var(--accent2); }
+  .chips select.dd { display:none; flex:1; min-width:0; padding:8px 12px; font-size:15px; border-radius:999px; border:2px solid var(--accent); background:var(--card); color:inherit; font-family:inherit; font-weight:700; }
+  @media (max-width:520px) {
+    .chips.dropdown button { display:none; }
+    .chips.dropdown select.dd { display:block; }
+  }
+
+  /* ---------- 相簿標題 ---------- */
+  .albumHead { max-width:1300px; margin:0 auto; padding:8px 22px 0; }
+  .albumHead h2 { margin:0; font-size:clamp(22px, 4vw, 30px); font-weight:900; }
+  .albumHead .meta { color:var(--muted); margin-top:4px; font-size:14px; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .tags span { font-size:12px; padding:3px 10px; border-radius:999px; font-weight:700; color:var(--accent);
+               background:color-mix(in srgb, var(--accent) 15%, transparent); }
+
+  /* ---------- 拍立得牆 ---------- */
+  .grid { display:grid; gap:26px 20px; padding:18px 22px 60px; max-width:1300px; margin:0 auto;
+          grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  .grid.albums { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap:34px 26px; }
+  @media (max-width:520px) {
+    .grid, .grid.albums { grid-template-columns: repeat(2, 1fr); gap:18px 12px; padding:14px 12px 40px; }
+  }
+  .tile { position:relative; background:var(--card); padding:10px 10px 12px; border-radius:6px; cursor:pointer;
+          box-shadow: 0 6px 16px rgba(var(--sh),.12); transform: rotate(var(--r, 0deg));
+          transition: transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s;
+          animation: pop .45s cubic-bezier(.34,1.56,.64,1) both; }
+  @keyframes pop { from { opacity:0; transform: scale(.85) rotate(var(--r,0deg)); } }
+  .tile:nth-child(4n+1) { --r:-2deg; --tape:var(--c1); }
+  .tile:nth-child(4n+2) { --r: 1.5deg; --tape:var(--c2); }
+  .tile:nth-child(4n+3) { --r:-1deg; --tape:var(--c3); }
+  .tile:nth-child(4n+4) { --r: 2.2deg; --tape:var(--c4); }
+  .tile:hover { transform: rotate(0) scale(1.05); z-index:2; box-shadow: 0 14px 28px rgba(var(--sh),.2); }
+  .tile::before { content:""; position:absolute; top:-10px; left:50%; width:70px; height:20px;
+                  transform: translateX(-50%) rotate(-3deg); background:var(--tape); opacity:.8;
+                  border-radius:3px; z-index:1; }
+  .tile.album { box-shadow: 0 6px 16px rgba(var(--sh),.12), 8px 8px 0 -2px var(--card), 8px 8px 12px -2px rgba(var(--sh),.18); }
+  .tile .ph { position:relative; aspect-ratio:1; overflow:hidden; border-radius:3px;
+              background:color-mix(in srgb, var(--accent) 8%, var(--card)); }
+  .tile.album .ph { aspect-ratio:4/3; }
+  .tile img { width:100%; height:100%; object-fit:cover; display:block; }
+  .tile .noimg { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center;
+                 color:var(--muted); font-size:14px; gap:4px; text-align:center; }
+  .tile .noimg b { font-size:30px; }
+  .tile .play { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+  .tile .play b { width:50px; height:50px; border-radius:50%; background:rgba(0,0,0,.55); color:#fff;
+                  display:flex; align-items:center; justify-content:center; font-size:20px; padding-left:4px;
+                  border:3px solid #fff; }
+  .tile .cap { margin-top:8px; font-size:13px; color:var(--muted); text-align:center;
+               white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tile.album .cap { text-align:left; white-space:normal; }
+  .tile.album .cap .t { font-size:17px; font-weight:900; color:var(--fg); line-height:1.3; }
+  .tile.album .cap .m { margin-top:2px; }
+  .tile.album .tags { margin-top:6px; }
+  .tile.album .cap .up, .albumHead .up { font-size:11px; color:var(--muted); opacity:.85; margin-top:3px; }
+  .albumHead .up { font-size:12px; }
+  .tile .del { display:none; position:absolute; top:2px; right:2px; z-index:2; width:32px; height:32px;
+               padding:0; background:var(--danger); color:#fff; font-size:15px; }
+  body.admin .tile.photo .del { display:block; }
+  .tile .hidebtn { display:none; position:absolute; top:2px; right:38px; z-index:2; width:32px; height:32px;
+                   padding:0; background:var(--fg); color:var(--bg); font-size:15px; }
+  body.admin .tile.photo .hidebtn { display:block; }
+  .tile .cvbtn { display:none; position:absolute; top:2px; right:74px; z-index:2; width:32px; height:32px;
+                 padding:0; background:#ffc83d; color:#222; font-size:16px; }
+  body.admin .tile.photo .cvbtn { display:block; }
+  .crow { display:flex; gap:6px; align-items:center; flex-wrap:wrap; background:var(--field); border-radius:14px; padding:8px; }
+  .crow.off { opacity:.55; }
+  .crow input[type=text], .crow input:not([type]) { margin:0; padding:8px 10px; border-radius:10px; }
+  .crow .ce { width:54px; text-align:center; font-size:18px; padding:6px 4px; }
+  .crow .cn { width:120px; }
+  .crow .ck { flex:1 1 220px; min-width:180px; }
+  .crow label.cs { display:flex; align-items:center; gap:4px; font-size:13px; color:var(--fg); font-weight:700; margin:0; white-space:nowrap; cursor:pointer; }
+  .crow label.cs input { width:auto; margin:0; accent-color:var(--accent); }
+  .crow button { padding:5px 10px; font-size:13px; }
+  .crow button.rm { background:var(--danger); color:#fff; }
+  #catDlg .row { position:sticky; bottom:-18px; background:var(--card); padding:10px 0 2px; margin-top:8px; z-index:2; }
+  .catBadge { position:absolute; left:8px; bottom:8px; z-index:1; background:rgba(0,0,0,.6); color:#fff; font-size:12px;
+              font-weight:700; padding:3px 10px; border-radius:999px; backdrop-filter:blur(3px); }
+  .tags span.catpill { background:var(--accent); color:#fff; }
+  .chips.cat button.on { background:var(--c3); color:var(--btnfg); }
+  .tile .hiddenBadge { position:absolute; top:16px; left:16px; z-index:1; background:var(--fg); color:var(--bg);
+                       font-size:12px; padding:3px 9px; border-radius:999px; }
+  @media (max-width:520px) { .tile.album .cap .t { font-size:15px; } .tile.album .tags { display:none; } }
+
+  .empty, .loading { text-align:center; color:var(--muted); padding:60px 20px; font-size:17px; grid-column:1/-1; }
+  .empty .big, .loading .big { font-size:46px; display:block; margin-bottom:8px; }
+  .loading .big { animation: float 1.2s ease-in-out infinite; }
+
+  .buildBar { max-width:1256px; margin:14px auto 0; width:calc(100% - 44px); padding:12px 18px; border-radius:16px;
+              background:color-mix(in srgb, var(--accent) 12%, var(--card)); color:var(--fg); font-size:14px; }
+  /* ---------- 熱門 ---------- */
+  .hot { max-width:1300px; margin:0 auto; padding:16px 22px 0; }
+  .hot h3 { margin:0 0 10px; font-size:19px; font-weight:900; }
+  /* 不用左右滑：依寬度自動排列，電腦一排、平板換行、手機 3 欄 */
+  .hotRow { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:16px; padding:4px 0 14px; }
+  .hotCard { min-width:0; background:var(--card); border-radius:18px; overflow:hidden; cursor:pointer;
+             position:relative; box-shadow:0 5px 0 rgba(var(--sh),.12); transition: transform .15s; }
+  .hotCard:hover { transform: translateY(-3px); }
+  .hotCard .im { aspect-ratio:16/10; overflow:hidden; background:color-mix(in srgb, var(--accent) 8%, var(--card)); }
+  .hotCard img { width:100%; height:100%; object-fit:cover; display:block; }
+  .hotCard .rk { position:absolute; top:8px; left:8px; background:var(--btn); color:var(--btnfg); font-weight:900;
+                 border-radius:999px; padding:3px 11px; font-size:14px; box-shadow:0 2px 0 rgba(0,0,0,.15); }
+  .hotCard .tx { padding:8px 12px 11px; }
+  .hotCard .t { font-weight:900; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hotCard .m { font-size:12px; color:var(--muted); margin-top:2px; }
+  @media (max-width:520px) {
+    .hot { padding:12px 12px 0; }
+    .hotRow { grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; padding-bottom:10px; }
+    .hotCard { border-radius:14px; }
+    .hotCard .im { aspect-ratio:4/3; }
+    .hotCard .rk { top:5px; left:5px; padding:2px 8px; font-size:12px; }
+    .hotCard .tx { padding:6px 8px 8px; }
+    .hotCard .t { font-size:13px; }
+    .hotCard .m { font-size:11px; }
+  }
+  .medal { position:absolute; top:12px; left:12px; z-index:2; font-size:28px; pointer-events:none;
+           filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+  .sortRow { max-width:1300px; margin:12px auto 0; padding:0 22px; }
+  @media (max-width:520px) { .sortRow { padding:0 12px; } }
+
+  /* ---------- 上傳 ---------- */
+  #drop { display:none; margin:14px auto 0; max-width:1256px; width:calc(100% - 44px); padding:22px;
+          border:3px dashed var(--accent); border-radius:20px; text-align:center; color:var(--accent);
+          background:color-mix(in srgb, var(--accent) 7%, transparent); font-weight:700; transition: all .2s; }
+  body.admin #drop { display:block; cursor:pointer; }
+  #drop:hover { background:color-mix(in srgb, var(--accent) 12%, transparent); }
+  .upOpt { display:none; max-width:1256px; margin:8px auto 0; width:calc(100% - 44px); font-size:13px; color:var(--muted); }
+  body.admin .upOpt { display:block; }
+  /* 老師帳號沒有的權限：對應的按鈕藏起來 */
+  body.no-del .tile.photo .del, body.no-del #lb .lbdel,
+  body.no-hide .tile.photo .hidebtn, body.no-hide #lb .lbhide,
+  body.no-edit .tile.photo .cvbtn, body.no-edit #lb .lbadm,
+  body.no-up #drop, body.no-up .upOpt { display:none !important; }
+  .acard { background:var(--field); border-radius:16px; padding:12px 14px; }
+  .acard.off { opacity:.6; }
+  .acard .top { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .acard .nm { font-weight:900; font-size:16px; flex:1; }
+  .acard .tags { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+  .acard .tg { font-size:12px; background:var(--card); border-radius:999px; padding:3px 9px; }
+  .acard .tg.c { background:var(--accent); color:#fff; }
+  .acard .tg.x { background:var(--danger); color:#fff; }
+  .acard .agrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:0 10px; }
+  .acard label.ck { display:flex; align-items:center; gap:6px; color:var(--fg); font-weight:400; font-size:14px; margin:6px 0 0; cursor:pointer; }
+  .acard label.ck input { width:auto; margin:0; accent-color:var(--accent); flex:none; }
+  .acard .pwrow { display:flex; gap:6px; align-items:center; } .acard .pwrow input { flex:1; }
+  .acard .pwrow button { flex:none; white-space:nowrap; }
+  .acard .acts { display:flex; gap:6px; justify-content:flex-end; margin-top:10px; flex-wrap:wrap; }
+  .acard button.rm { background:var(--danger); color:#fff; }
+  .acard .sec { font-size:13px; color:var(--muted); font-weight:700; margin-top:12px; }
+  .upOpt input { accent-color:var(--accent); vertical-align:-2px; }
+  #drop.over { background:color-mix(in srgb, var(--accent) 18%, transparent); transform:scale(1.01); }
+  #progress { display:none; position:fixed; left:50%; bottom:calc(14px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); z-index:30; max-width:640px; margin:0; width:calc(100% - 28px);
+              padding:16px 20px 18px; background:var(--card); border-radius:20px; color:var(--fg);
+              box-shadow:0 8px 28px rgba(0,0,0,.18); border:2px solid var(--accent); }
+  #progress #progText { display:block; font-size:19px; font-weight:800; line-height:1.4; }
+  #progress #progSub { display:block; font-size:14px; color:var(--muted); margin-top:2px; }
+  #progress .bar { position:relative; height:34px; background:color-mix(in srgb, var(--fg) 12%, transparent); border-radius:999px; margin-top:12px; overflow:hidden; }
+  #progress .bar #progBar { height:100%; width:0; border-radius:999px; transition:width .3s;
+                       background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3), var(--c4)); }
+  #progress .bar #progPct { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+                       font-size:18px; font-weight:800; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.55); }
+  @media (max-width:520px) { #progress { padding:14px 14px 16px; width:calc(100% - 20px); bottom:calc(12px + env(safe-area-inset-bottom, 0px)); } #progress #progText { font-size:17px; } }
+
+  /* ---------- 燈箱 ---------- */
+  #lb { position:fixed; inset:0; z-index:10; background:var(--lb); display:none;
+        align-items:center; justify-content:center; }
+  #lb.open { display:flex; animation: fade .2s; }
+  #lb.idle { cursor:none; }
+  @keyframes fade { from { opacity:0; } }
+  #lbImg { max-width:94vw; max-height:84vh; object-fit:contain; user-select:none;
+           border:8px solid #fff; border-radius:8px; box-shadow:0 20px 50px rgba(0,0,0,.4); }
+  #lb.playing #lbImg { animation: kb 12s ease-out both; }
+  @keyframes kb { from { transform: scale(1); } to { transform: scale(1.04); } }
+  #lbFrame, #lbVideo { display:none; width:min(94vw, 1100px); aspect-ratio:16/9; max-height:80vh; border:0;
+                       border-radius:8px; background:#000; box-shadow:0 20px 50px rgba(0,0,0,.4); }
+  #lb.isvideo #lbImg { display:none; }
+  #lbFrame.on, #lbVideo.on { display:block; }
+  #lb .nav { position:absolute; top:50%; transform:translateY(-50%); font-size:28px; width:52px; height:52px; padding:0;
+             background:var(--btn); color:var(--btnfg); z-index:2; }
+  #lb .nav:hover { transform:translateY(-50%) scale(1.1); }
+  #lb .prev { left:12px; } #lb .next { right:12px; }
+  #lb .bar { position:absolute; top:0; left:0; right:0; z-index:3; display:flex; gap:8px; align-items:center;
+             padding:12px 14px; transition:opacity .4s; }
+  #lb .bar .name { flex:1; min-width:0; font-size:14px; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #lb .bar button, #lb .bar select { padding:7px 13px; font-size:14px; }
+  #lbPlay { background:var(--btn); color:var(--btnfg); min-width:44px; }
+  button.line { background:#06c755; color:#fff; }
+  button.line svg { width:18px; height:18px; vertical-align:-4px; fill:currentColor; }
+  @media (max-width:520px) { #lineBtn span { display:none; } }
+  #lb .lbdel { display:none; background:var(--danger); color:#fff; }
+  body.admin #lb .lbdel { display:inline-block; }
+  #lb.idle .bar, #lb.idle .nav { opacity:0; pointer-events:none; }
+  #ssBar { position:absolute; left:0; bottom:0; height:5px; width:0; z-index:3;
+           background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3), var(--c4)); }
+  @media (max-width:520px) { #lb .nav { display:none; } #lbShare span, #lbSpeed { display:none; } }
+
+  /* ---------- 對話框 ---------- */
+  dialog { border:0; border-radius:22px; background:var(--card); color:var(--fg); padding:24px; width:min(92vw,380px);
+           box-shadow: 0 8px 0 var(--accent); max-height:90vh; overflow:auto; }
+  dialog.wide { width:min(94vw,640px); }
+  dialog::backdrop { background:rgba(0,0,0,.45); }
+  dialog .title { font-size:18px; font-weight:900; margin-bottom:6px; }
+  dialog label { display:block; font-size:13px; color:var(--muted); font-weight:700; margin-top:10px; }
+  dialog input, dialog select { width:100%; padding:11px 14px; border-radius:14px; border:2px solid var(--line);
+                 color:var(--fg); font:inherit; margin-top:4px; outline:none; background:var(--field); }
+  dialog input:focus, dialog select:focus { border-color:var(--accent); }
+  dialog .two { display:flex; gap:10px; } dialog .two > div { flex:1; }
+  dialog .hint { font-size:12px; color:var(--muted); margin-top:4px; }
+  dialog .err { color:var(--danger); font-size:13px; min-height:1.2em; margin-top:8px; }
+  dialog .row { display:flex; gap:8px; justify-content:flex-end; margin-top:8px; }
+  .themes { display:grid; grid-template-columns:repeat(auto-fill, minmax(140px,1fr)); gap:12px; margin-top:10px; }
+  .theme { border-radius:16px; overflow:hidden; cursor:pointer; border:3px solid transparent; background:var(--field);
+           box-shadow:0 3px 0 rgba(var(--sh),.12); transition: transform .15s; }
+  .theme:hover { transform: translateY(-2px); }
+  .theme.on { border-color:var(--accent); }
+  .theme .sw { height:62px; display:flex; align-items:center; justify-content:center; font-size:22px; gap:4px; }
+  .theme .dots { display:flex; gap:4px; justify-content:center; padding:8px 0 0; }
+  .theme .dots i { width:14px; height:14px; border-radius:50%; display:block; }
+  .theme .nm { text-align:center; font-weight:700; font-size:14px; padding:6px 4px 10px; }
+  footer { max-width:1300px; margin:0 auto; padding:10px 22px 40px; text-align:center; color:var(--muted); font-size:13px; line-height:1.7; }
+  footer b { color:var(--fg); }
+  #lbReport { background:rgba(255,255,255,.15); color:#fff; box-shadow:none; }
+  body.admin #lbReport { display:none; }
+  #lb .lbhide { display:none; background:var(--fg); color:var(--bg); }
+  #lb .lbadm { display:none; }
+  body.admin #lb .lbadm { display:inline-block; }
+  body.admin #lb.isvideo #lbEdit { display:none; }
+  @media (max-width:520px) { #lb .lbadm span { display:none; } }
+  /* 手機：工具列超出寬度時自動換行，名稱和關閉鈕放第一排，管理按鈕（含刪除）不會被切掉 */
+  @media (max-width:520px) {
+    #lb .bar { flex-wrap:wrap; gap:6px; padding:10px 10px 8px; padding-top:calc(10px + env(safe-area-inset-top, 0px)); }
+    #lb .bar > * { order:2; }
+    #lb .bar .name { order:0; flex:1 1 calc(100% - 56px); }
+    #lb .bar #lbClose { order:1; }
+    #lb .bar button, #lb .bar select { padding:7px 11px; }
+    body.admin #lb .bar { background:linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,0)); }
+  }
+  dialog.editor { width:min(96vw, 980px); padding:18px; }
+  .edWrap { display:flex; gap:16px; flex-wrap:wrap; }
+  .edView { flex:1 1 420px; min-height:260px; display:flex; align-items:center; justify-content:center;
+            background:#111; border-radius:14px; overflow:hidden; }
+  .edView canvas { max-width:100%; max-height:62vh; display:block; }
+  .edView .msg { color:#ccc; padding:40px; text-align:center; }
+  .edCtl { flex:0 1 260px; display:flex; flex-direction:column; gap:10px; }
+  .edCtl .rotRow { display:flex; gap:6px; }
+  .edCtl .rotRow button { flex:1; padding:9px 6px; }
+  .edCtl label { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); font-weight:700; margin:0; }
+  .edCtl input[type=range] { width:100%; accent-color:var(--accent); padding:0; margin:2px 0 0; border:0; }
+  .edCtl .note { font-size:12px; color:var(--muted); line-height:1.5; }
+  body.admin #lb .lbhide { display:inline-block; }
+  dialog textarea { width:100%; padding:11px 14px; border-radius:14px; border:2px solid var(--line); color:var(--fg);
+                    font:inherit; margin-top:4px; outline:none; background:var(--field); resize:vertical; min-height:70px; }
+  dialog textarea:focus { border-color:var(--accent); }
+  .reasons label { display:flex; align-items:center; gap:8px; color:var(--fg); font-weight:400; font-size:15px; margin-top:8px; cursor:pointer; }
+  .reasons input { width:auto; margin:0; accent-color:var(--accent); }
+  .hlist { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+  .hitem { display:flex; gap:12px; align-items:center; background:var(--field); border-radius:16px; padding:10px; }
+  .hitem .th { width:72px; height:72px; flex:none; border-radius:10px; overflow:hidden; display:flex; align-items:center;
+               justify-content:center; font-size:28px; background:color-mix(in srgb, var(--accent) 10%, var(--card)); }
+  .hitem .th img { width:100%; height:100%; object-fit:cover; }
+  .hitem .info { flex:1; min-width:0; font-size:13px; color:var(--muted); line-height:1.5; }
+  .hitem .info b { color:var(--fg); font-size:15px; }
+  .hitem .info .rs { color:var(--danger); font-weight:700; }
+  .hitem .acts { display:flex; flex-direction:column; gap:6px; }
+  .hitem .acts button { padding:6px 12px; font-size:13px; }
+  .hitem .acts .rm { background:var(--danger); color:#fff; }
+  @media (max-width:520px) { .hitem { flex-wrap:wrap; } .hitem .acts { flex-direction:row; width:100%; justify-content:flex-end; } }
+  /* ---------- 手機：低頻功能收進「⋯ 更多」底部選單 ---------- */
+  #moreBtn { display:none; }
+  .mob { display:none; }
+  @media (max-width:520px) { .dsk { display:none; } .mob { display:inline; } }
+  dialog.sheet { margin:auto 0 0; width:100%; max-width:none; border-radius:24px 24px 0 0;
+                 padding:14px 16px calc(18px + env(safe-area-inset-bottom, 0px)); animation:sheetUp .22s ease-out; }
+  @keyframes sheetUp { from { transform:translateY(40px); opacity:0; } to { transform:none; opacity:1; } }
+  dialog.sheet .grip { width:44px; height:5px; border-radius:99px; background:var(--line); margin:0 auto 12px; }
+  dialog.sheet .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  dialog.sheet button { width:100%; padding:14px 10px; font-size:15px; border-radius:16px; }
+  dialog.sheet .dangerRow { margin-top:14px; padding-top:14px; border-top:1px solid var(--line); }
+  dialog.sheet .dangerRow button { background:var(--danger); color:#fff; }
+  dialog.sheet .closeRow { margin-top:10px; }
+  @media (max-width:520px) {
+    body.admin #moreBtn { display:inline-block; }
+    body.admin #editBtn, body.admin #delAlbumBtn, body.admin #refreshBtn, body.admin #rescanBtn,
+    body.admin #hiddenBtn, body.admin #statsBtn, body.admin #themeBtn, body.admin #acctBtn, body.admin #helpBtn, body.admin #adminBtn { display:none !important; }
+    .toolbar { flex-wrap:nowrap; overflow-x:auto; gap:5px; padding:8px 8px; scrollbar-width:none; }
+    .toolbar::-webkit-scrollbar { display:none; }
+    .toolbar button { flex:none; padding:8px 10px; font-size:14px; white-space:nowrap; }
+  }
+  /* ---------- 管理員教學頁 ---------- */
+  .help { max-width:860px; margin:0 auto; padding:14px 18px 30px; }
+  .help .hTop h2 { font-size:26px; margin:14px 0 4px; }
+  .help .lead { color:var(--muted); margin:0 0 14px; line-height:1.6; }
+  .help .hBack { padding:8px 14px; }
+  .hToc { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 18px; }
+  .hToc button { padding:7px 12px; font-size:14px; }
+  .hCard { background:var(--card); border-radius:20px; padding:18px 20px; margin:0 0 16px; box-shadow:0 4px 14px rgba(0,0,0,.06); scroll-margin-top:70px; }
+  .hCard h3 { display:flex; align-items:center; gap:10px; font-size:19px; margin:0 0 12px; }
+  .hCard .no { flex:none; width:32px; height:32px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-size:16px; }
+  .hCard ol, .hCard ul { margin:8px 0 0; padding-left:1.4em; line-height:1.9; font-size:16px; }
+  .hCard li { margin:2px 0; }
+  .hCard .tip { background:color-mix(in srgb, var(--btn) 22%, transparent); border-radius:12px; padding:10px 12px; margin:12px 0 0; font-size:14px; line-height:1.7; }
+  .k { display:inline-block; padding:1px 10px; border-radius:999px; background:var(--bg); border:1.5px solid var(--line); font-weight:700; font-size:14px; white-space:nowrap; line-height:1.6; }
+  .k.pri { background:var(--accent); color:#fff; border-color:transparent; }
+  .k.red { background:var(--danger); color:#fff; border-color:transparent; }
+  .k.dark { background:var(--fg); color:var(--bg); border-color:transparent; }
+  .k.star { background:#ffc83d; color:#222; border-color:transparent; }
+  .mock { background:color-mix(in srgb, var(--fg) 6%, transparent); border-radius:16px; padding:12px; margin:4px 0 6px; display:flex; flex-direction:column; gap:10px; align-items:flex-start; }
+  .mBar { display:flex; flex-wrap:wrap; gap:6px; background:var(--bar); padding:8px; border-radius:12px; }
+  .mb { display:inline-block; padding:6px 11px; border-radius:999px; background:var(--card); font-weight:700; font-size:13px; box-shadow:0 2px 0 rgba(0,0,0,.08); white-space:nowrap; }
+  .mb.pri { background:var(--accent); color:#fff; } .mb.y { background:var(--btn); color:var(--btnfg); }
+  .mb.red { background:var(--danger); color:#fff; }
+  .hl { outline:3px solid #ff3b6b; outline-offset:2px; animation:hlPulse 1.6s ease-in-out infinite; }
+  @keyframes hlPulse { 50% { outline-color:transparent; } }
+  .mDrop { border:2px dashed var(--accent); color:var(--accent); border-radius:12px; padding:10px 12px; font-weight:700; font-size:13px; width:100%; box-sizing:border-box; }
+  .mProg { background:var(--card); border:2px solid var(--accent); border-radius:14px; padding:10px 12px; width:100%; box-sizing:border-box; font-size:14px; }
+  .mProg .pb { position:relative; height:20px; border-radius:99px; background:color-mix(in srgb, var(--fg) 12%, transparent); margin-top:8px; overflow:hidden; }
+  .mProg .pb i { position:absolute; inset:0 auto 0 0; border-radius:99px; background:linear-gradient(90deg, var(--c1), var(--c2), var(--c3), var(--c4)); }
+  .mProg .pb span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.5); }
+  .mTile { position:relative; width:180px; background:var(--card); padding:8px; border-radius:8px; box-shadow:0 4px 10px rgba(0,0,0,.1); }
+  .mTile .mImg { height:110px; border-radius:4px; background:linear-gradient(135deg, var(--c4), var(--c3)); display:flex; align-items:center; justify-content:center; font-size:34px; }
+  .mIcons { position:absolute; top:4px; right:4px; display:flex; gap:4px; }
+  .ic { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; }
+  .ic.star { background:#ffc83d; } .ic.dark { background:var(--fg); color:var(--bg); } .ic.red { background:var(--danger); color:#fff; }
+  .mSheet { background:var(--card); border-radius:18px 18px 0 0; padding:12px; width:100%; max-width:340px; box-sizing:border-box; box-shadow:0 -4px 14px rgba(0,0,0,.08); }
+  .mSheet .g { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px; }
+  .mSheet .mb { text-align:center; }
+  .mSheet .full { display:block; text-align:center; }
+  .faq dt { font-weight:800; margin-top:12px; font-size:16px; }
+  .faq dt::before { content:'❓ '; }
+  .faq dd { margin:4px 0 0 1.6em; line-height:1.7; color:var(--fg); font-size:15px; }
+  .hEnd { text-align:center; color:var(--muted); margin-top:20px; }
+  #helpLink { background:none; box-shadow:none; color:var(--accent); text-decoration:underline; padding:2px 4px; font-size:13px; }
+  @media (max-width:520px) {
+    .help { padding:10px 12px 24px; }
+    .help .hTop h2 { font-size:22px; }
+    .hCard { padding:14px 14px; border-radius:16px; }
+    .hCard ol, .hCard ul { font-size:15px; }
+  }
+  #toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--fg); color:var(--bg);
+           padding:11px 20px; border-radius:999px; font-size:14px; display:none; z-index:20; font-weight:700;
+           box-shadow:0 6px 16px rgba(0,0,0,.2); max-width:90vw; text-align:center; }
+</style>
+</head>
+<body>
+<header id="home" title="回到所有相簿">
+  <span class="deco d1"></span><span class="deco d2"></span><span class="deco d3"></span>
+  <h1 id="siteTitle"></h1>
+  <p id="siteSub"></p>
+</header>
+
+<div class="toolbar">
+  <button id="backBtn" hidden>← <span class="dsk">所有相簿</span><span class="mob">返回</span></button>
+  <button class="primary" id="slideBtn" hidden>▶ 播放<span class="dsk">幻燈片</span></button>
+  <div class="spacer"></div>
+  <button class="line" id="lineBtn" title="分享到 LINE"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C6.2 2.5 1.5 6.3 1.5 11c0 4.2 3.7 7.7 8.8 8.4.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s5.9-3.5 8-5.9c1.5-1.6 2.2-3.3 2.2-5.3 0-4.7-4.7-8.6-10.2-8.6zM8 13.6H6a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 1 0v3.6H8a.5.5 0 0 1 0 1zm2-.5a.5.5 0 0 1-1 0V9a.5.5 0 0 1 1 0zm4.8 0a.5.5 0 0 1-.9.3l-2-2.8v2.5a.5.5 0 0 1-1 0V9a.5.5 0 0 1 .9-.3l2 2.8V9a.5.5 0 0 1 1 0zm3.3-2.6a.5.5 0 0 1 0 1h-1.6v1.1h1.6a.5.5 0 0 1 0 1H16a.5.5 0 0 1-.5-.5V9c0-.3.2-.5.5-.5h2.1a.5.5 0 0 1 0 1h-1.6v1z"/></svg><span> 分享到 LINE</span></button>
+  <button class="primary" id="newAlbumBtn" hidden>＋ 新增相簿</button>
+  <button id="catMgrBtn" hidden>🏷️ 分類管理</button>
+  <button class="primary" id="uploadBtn" hidden>📤 上傳</button>
+  <button id="editBtn" hidden>✏️ 編輯相簿</button>
+  <button id="delAlbumBtn" hidden title="把整本相簿移到 Google Drive 垃圾桶" style="background:var(--danger);color:#fff">🗑️ 刪除相簿</button>
+  <button id="refreshBtn" hidden title="直接在 Google Drive 放照片後，按這裡更新這本相簿">🔄 重新整理這本</button>
+  <button id="rescanBtn" hidden title="重新掃描整個 Drive 資料夾（在背景進行）">🔄 全部重新掃描</button>
+  <button id="hiddenBtn" hidden>🙈 隱藏 / 下架<span id="hiddenCount"></span></button>
+  <button id="statsBtn" hidden>📊 統計</button>
+  <button id="themeBtn" hidden>🎨 主題</button>
+  <button id="acctBtn" hidden title="老師帳號與權限（總管專用）">👥 帳號</button>
+  <button id="helpBtn" hidden>📘 教學</button>
+  <button id="adminBtn">🔑 管理</button>
+  <button id="moreBtn" title="更多功能">⋯ 更多</button>
+</div>
+
+<dialog id="moreDlg" class="sheet">
+  <div class="grip"></div>
+  <div class="grid2" id="moreGrid"></div>
+  <div class="dangerRow" id="moreDanger" hidden></div>
+  <div class="closeRow"><button type="button" id="moreClose">關閉</button></div>
+</dialog>
+
+<section id="homeView" hidden>
+  <div class="buildBar" id="buildBar" hidden></div>
+  <div class="hot" id="hotBox" hidden>
+    <h3>🔥 本月熱門</h3>
+    <div class="hotRow" id="hotRow"></div>
+  </div>
+  <div class="filters">
+    <input id="search" type="search" placeholder="🔍 搜尋活動或關鍵字（例如：運動會、畢旅、114）" autocomplete="off">
+    <div class="chips" id="yearChips"></div>
+    <div class="chips sem" id="semChips"></div>
+    <div class="chips cat" id="catChips"></div>
+    <div class="chips" id="homeSort"></div>
+  </div>
+  <main class="grid albums" id="albumGrid"></main>
+</section>
+
+<section id="albumView" hidden>
+  <div class="albumHead">
+    <h2 id="albumTitle"></h2>
+    <div class="meta" id="albumMeta"></div>
+    <div class="up" id="albumUp"></div>
+    <div class="tags" id="albumTags"></div>
+  </div>
+  <div class="chips sortRow" id="sortChips"></div>
+  <div id="drop" role="button" tabindex="0">📥 點這裡選擇照片或影片（可一次多選），也可以把檔案拖進來</div>
+  <label class="upOpt"><input type="checkbox" id="keepOrig"> 上傳原檔（不壓縮）　<span>預設會把照片縮到最長邊 2560 像素再上傳，速度快很多，也會移除照片裡的 GPS 位置</span></label>
+  <div id="progress"><span id="progText"></span><span id="progSub"></span><div class="bar"><div id="progBar"></div><span id="progPct"></span></div></div>
+  <main class="grid" id="grid"></main>
+</section>
+
+<section id="helpView" hidden>
+  <div class="help">
+    <div class="hTop">
+      <button type="button" class="hBack" id="helpBack">← 回到相簿</button>
+      <h2>📘 管理員教學</h2>
+      <p class="lead">給負責管理相簿的老師。照著步驟做就可以，不用懂電腦，做錯了大多可以還原。</p>
+    </div>
+
+    <nav class="hToc" id="helpToc">
+      <button type="button" data-go="h1">🔑 登入</button>
+      <button type="button" data-go="h2">＋ 新增相簿</button>
+      <button type="button" data-go="h3">📤 上傳照片</button>
+      <button type="button" data-go="h4">⭐ 封面</button>
+      <button type="button" data-go="h5">🎨 修照片</button>
+      <button type="button" data-go="h6">🙈 隱藏／刪除</button>
+      <button type="button" data-go="h7">✏️ 改相簿</button>
+      <button type="button" data-go="h8">🏷️ 分類</button>
+      <button type="button" data-go="h9">☁️ 用雲端硬碟</button>
+      <button type="button" data-go="h11">👥 老師帳號</button>
+      <button type="button" data-go="h10">🆘 常見問題</button>
+    </nav>
+
+    <article class="hCard" id="h1">
+      <h3><span class="no">1</span>登入與登出</h3>
+      <div class="mock"><div class="mBar"><span class="mb">LINE</span><span class="mb hl">🔑 管理</span></div></div>
+      <ol>
+        <li>按畫面上方的 <span class="k">🔑 管理</span>。</li>
+        <li>輸入<b>帳號</b>和<b>密碼</b>（請向處室的總管索取），按 <span class="k pri">登入</span>。</li>
+        <li>自己的手機可以勾「在這台裝置記住我」，30 天內不用再輸入。<b>公用電腦不要勾。</b></li>
+        <li>用完要登出：手機按 <span class="k">⋯ 更多</span> → <span class="k">👋 登出</span>；電腦直接按上方的 <span class="k">👋 登出</span>。</li>
+      </ol>
+      <p class="tip">💡 登入後畫面上才會出現上傳、刪除等管理按鈕，一般人看不到。</p>
+    </article>
+
+    <article class="hCard" id="h2">
+      <h3><span class="no">2</span>新增一本相簿</h3>
+      <div class="mock"><div class="mBar"><span class="mb">LINE</span><span class="mb pri hl">＋ 新增相簿</span><span class="mb">🏷️ 分類管理</span><span class="mb">⋯ 更多</span></div></div>
+      <ol>
+        <li>在首頁按 <span class="k pri">＋ 新增相簿</span>。</li>
+        <li>學年、學期會自動填好；輸入<b>活動名稱</b>，例如「114 運動會」。</li>
+        <li>選一個<b>分類</b>（社團、運動體育…），關鍵字可以不填。</li>
+        <li>按 <span class="k pri">建立</span>，系統會自動在 Google 雲端硬碟建好資料夾，並直接打開這本相簿。</li>
+      </ol>
+    </article>
+
+    <article class="hCard" id="h3">
+      <h3><span class="no">3</span>上傳照片（手機也可以）</h3>
+      <div class="mock">
+        <div class="mBar"><span class="mb">← 返回</span><span class="mb y">▶ 播放</span><span class="mb pri hl">📤 上傳</span><span class="mb">⋯ 更多</span></div>
+        <div class="mDrop">📥 點這裡選擇照片或影片（可一次多選）</div>
+        <div class="mProg"><b>📤 上傳中：已完成 3 / 10 個</b><div class="pb"><i style="width:42%"></i><span>42%</span></div></div>
+      </div>
+      <ol>
+        <li>先點進要放照片的相簿。</li>
+        <li>按 <span class="k pri">📤 上傳</span>，或點虛線框。</li>
+        <li>手機會打開相簿，<b>可以一次選很多張</b>，選好按「加入」或「完成」。</li>
+        <li>畫面下方會出現進度條，<b>傳完之前不要關掉網頁，也不要切到別的 App</b>。</li>
+        <li>出現「🎉 上傳完成」就好了，新照片會排在最前面。</li>
+      </ol>
+      <p class="tip">💡 照片會自動縮小再上傳，比較快。需要原始畫質再勾「上傳原檔（不壓縮）」。單一檔案最大 40MB，很長的影片請改用第 9 項的方法。</p>
+    </article>
+
+    <article class="hCard" id="h4">
+      <h3><span class="no">4</span>設定相簿封面</h3>
+      <div class="mock"><div class="mTile"><div class="mImg">🖼️</div><div class="mIcons"><span class="ic star hl">⭐</span><span class="ic dark">🙈</span><span class="ic red">✕</span></div></div></div>
+      <ol>
+        <li>在相簿裡，每張照片右上角有三個小按鈕。</li>
+        <li>按 <span class="k star">⭐</span>，這張就變成相簿封面，首頁會看到。</li>
+        <li>目前的封面，日期前面會有 ⭐ 標記。</li>
+      </ol>
+      <p class="tip">💡 也可以先點開照片，再按上方的 ⭐。影片不能當封面。</p>
+    </article>
+
+    <article class="hCard" id="h5">
+      <h3><span class="no">5</span>修照片（轉正、調亮）</h3>
+      <ol>
+        <li>點開照片，按上方的 <span class="k">🎨</span>（編輯）。</li>
+        <li>可以左轉、右轉、翻轉，調亮度、對比、色彩，或按「✨ 自動」。</li>
+        <li>按 <span class="k pri">💾 儲存</span>。第一次修改時原圖會自動備份，不滿意可以再打開編輯，按 <span class="k">⏪ 還原成原圖</span>。</li>
+      </ol>
+    </article>
+
+    <article class="hCard" id="h6">
+      <h3><span class="no">6</span>隱藏、刪除照片，處理下架申請</h3>
+      <div class="mock"><div class="mTile"><div class="mImg">🖼️</div><div class="mIcons"><span class="ic star">⭐</span><span class="ic dark hl">🙈</span><span class="ic red hl">✕</span></div></div></div>
+      <ul>
+        <li><span class="k dark">🙈</span> <b>隱藏</b>：先不公開，以後可以恢復。<b>不確定時用這個。</b></li>
+        <li><span class="k red">✕</span> <b>刪除</b>：移到雲端硬碟的垃圾桶，30 天內還能救回。</li>
+        <li>有人按 🚩 申請下架時，照片會<b>立刻自動隱藏</b>。到 <span class="k">⋯ 更多</span> → <span class="k">🙈 隱藏 / 下架</span> 可以看到申請，決定要恢復還是刪除。</li>
+      </ul>
+      <p class="tip">⚠️ 上傳前請先注意肖像權，不適合公開的照片不要上傳。</p>
+    </article>
+
+    <article class="hCard" id="h7">
+      <h3><span class="no">7</span>修改或刪除整本相簿</h3>
+      <div class="mock"><div class="mSheet"><div class="g">
+        <span class="mb hl">✏️ 編輯相簿</span><span class="mb">🔄 重新整理這本</span>
+        <span class="mb">🙈 隱藏 / 下架</span><span class="mb">📊 統計</span>
+        <span class="mb">🎨 主題</span><span class="mb">👋 登出</span></div>
+        <span class="mb red full">🗑️ 刪除相簿</span></div></div>
+      <ol>
+        <li>在相簿裡按 <span class="k">⋯ 更多</span>（電腦版按鈕直接在上方）。</li>
+        <li><span class="k">✏️ 編輯相簿</span>：改名稱、分類、學年、學期、活動日期。雲端硬碟的資料夾會跟著改名。</li>
+        <li><span class="k red">🗑️ 刪除相簿</span>：要輸入「刪除」兩個字確認。整本會移到雲端硬碟垃圾桶，30 天內可以救回。</li>
+      </ol>
+    </article>
+
+    <article class="hCard" id="h8">
+      <h3><span class="no">8</span>分類管理</h3>
+      <ol>
+        <li>首頁按 <span class="k">🏷️ 分類管理</span>。</li>
+        <li>可以新增、改名、刪除分類，調整順序，或暫時隱藏某個分類。</li>
+        <li>每個分類可以設「關鍵字」，相簿名稱含有這些字時會自動歸到這一類。</li>
+        <li>某本相簿分錯了，到那本相簿的「✏️ 編輯相簿」手動改就好。</li>
+      </ol>
+    </article>
+
+    <article class="hCard" id="h9">
+      <h3><span class="no">9</span>直接用 Google 雲端硬碟放照片</h3>
+      <ol>
+        <li>用學校公用帳號打開 Google 雲端硬碟裡的相簿資料夾。</li>
+        <li>照「學年 → 學期 → 活動名稱」的資料夾放照片或影片（大量照片、長影片用這個方法最方便）。</li>
+        <li>網站<b>每 5 分鐘會自動同步</b>。想馬上看到，就到那本相簿按 <span class="k">⋯ 更多</span> → <span class="k">🔄 重新整理這本</span>。</li>
+      </ol>
+      <p class="tip">💡 在雲端硬碟改資料夾名稱、刪除照片，網站也會跟著更新。</p>
+    </article>
+
+    <article class="hCard" id="h11">
+      <h3><span class="no">👥</span>老師帳號與權限（總管才看得到）</h3>
+      <p>網站有兩種管理身分：<b>總管</b>（帳號 admin，什麼都能做）和<b>老師</b>（每人一組自己的帳號、密碼，只能用總管開放的功能）。</p>
+      <ol>
+        <li>用總管帳號登入，按 <span class="k">👥 帳號</span>（手機在 <span class="k">⋯ 更多</span> 裡）。</li>
+        <li>按 <span class="k pri">＋ 新增老師帳號</span>，輸入老師名稱和登入帳號（例如 wang），按 <span class="k">🎲 產生</span> 自動產生密碼。</li>
+        <li><b>勾選</b>這位老師可以做的事：新增相簿、上傳照片、設封面／修照片、隱藏、刪除照片、修改相簿、刪除整本相簿。</li>
+        <li>需要的話，勾選他<b>只能管理的分類</b>（例如社團老師只勾「社團」）；都不勾就是全部都能管。</li>
+        <li>按 <span class="k pri">💾 儲存</span>，畫面會顯示帳號和密碼，<b>記下來交給老師</b>（密碼之後就看不到了）。</li>
+      </ol>
+      <p class="tip">💡 老師忘記密碼：按他的 <span class="k">✏️ 設定</span> → 重設密碼。老師離職：取消「啟用」或刪除帳號，他就登不進來了。<br>📋 誰在什麼時候新增、刪除了什麼，都記在 <span class="k">👥 帳號</span> → <span class="k">📋 操作紀錄</span>。</p>
+    </article>
+
+    <article class="hCard" id="h10">
+      <h3><span class="no">?</span>常見問題</h3>
+      <dl class="faq">
+        <dt>網頁一直顯示「載入中」或「無法開啟這個檔案」</dt>
+        <dd>通常是瀏覽器同時登入了好幾個 Google 帳號。改用<b>無痕視窗</b>打開網址就可以。</dd>
+        <dt>iPhone 上照片顯示「無法顯示」</dt>
+        <dd>如果用的是 Chrome 而且有登入學校帳號，請改用 <b>Safari</b>，或在 Chrome 開<b>無痕分頁</b>。</dd>
+        <dt>上傳到一半失敗</dt>
+        <dd>確認網路正常，再把失敗的照片重新上傳一次就好，已經成功的不會重複。</dd>
+        <dt>密碼輸入好幾次都錯</dt>
+        <dd>同一個帳號錯太多次會被暫時鎖住 10 分鐘（不影響其他人）。請確認帳號、密碼後再試；忘記密碼請找總管重設。</dd>
+        <dt>不小心刪錯了</dt>
+        <dd>照片和相簿都在 Google 雲端硬碟的<b>垃圾桶</b>，30 天內可以還原。請用學校公用帳號登入雲端硬碟處理。</dd>
+      </dl>
+    </article>
+
+    <p class="hEnd">還是不清楚？請聯絡負責的處室。</p>
+  </div>
+</section>
+
+<footer id="footer"></footer>
+<div class="loading" id="loading"><span class="big">📷</span>相簿載入中…</div>
+<input type="file" id="fileInput" accept="image/*,video/*,.heic,.heif" multiple hidden>
+
+<div id="lb">
+  <div class="bar">
+    <span class="name" id="lbName"></span>
+    <button id="lbPlay" title="自動播放／暫停（空白鍵）">▶</button>
+    <select id="lbSpeed" class="pill" title="每張停留秒數">
+      <option value="3000">3 秒</option><option value="5000" selected>5 秒</option><option value="8000">8 秒</option>
+    </select>
+    <button id="lbFull" title="全螢幕（F）">⛶</button>
+    <button class="line" id="lbLine" title="分享這張到 LINE"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C6.2 2.5 1.5 6.3 1.5 11c0 4.2 3.7 7.7 8.8 8.4.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s5.9-3.5 8-5.9c1.5-1.6 2.2-3.3 2.2-5.3 0-4.7-4.7-8.6-10.2-8.6zM8 13.6H6a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 1 0v3.6H8a.5.5 0 0 1 0 1zm2-.5a.5.5 0 0 1-1 0V9a.5.5 0 0 1 1 0zm4.8 0a.5.5 0 0 1-.9.3l-2-2.8v2.5a.5.5 0 0 1-1 0V9a.5.5 0 0 1 .9-.3l2 2.8V9a.5.5 0 0 1 1 0zm3.3-2.6a.5.5 0 0 1 0 1h-1.6v1.1h1.6a.5.5 0 0 1 0 1H16a.5.5 0 0 1-.5-.5V9c0-.3.2-.5.5-.5h2.1a.5.5 0 0 1 0 1h-1.6v1z"/></svg></button>
+    <button id="lbShare" title="複製連結／其他分享">🔗<span> 分享</span></button>
+    <button id="lbReport" title="申請下架這張照片">🚩</button>
+    <button class="lbadm" id="lbCover" title="設為這本相簿的封面">⭐<span> 封面</span></button>
+    <button class="lbadm" id="lbEdit" title="旋轉、調亮度">🎨<span> 編輯</span></button>
+    <button class="lbhide" id="lbHide" title="隱藏（可恢復）">🙈 隱藏</button>
+    <button class="lbdel" id="lbDel">刪除</button>
+    <button id="lbClose" title="關閉（Esc）">✕</button>
+  </div>
+  <button class="nav prev" id="lbPrev">‹</button>
+  <img id="lbImg" referrerpolicy="no-referrer" alt="">
+  <iframe id="lbFrame" allow="autoplay; fullscreen" allowfullscreen></iframe>
+  <video id="lbVideo" controls playsinline></video>
+  <button class="nav next" id="lbNext">›</button>
+  <div id="ssBar"></div>
+</div>
+
+<dialog id="loginDlg">
+  <form id="loginForm">
+    <div class="title">🔑 管理員登入</div>
+    <label for="userInput" style="margin-top:6px">帳號</label>
+    <input id="userInput" name="username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required placeholder="例如 wang">
+    <label for="pwInput">密碼</label>
+    <input type="password" id="pwInput" name="password" autocomplete="current-password" required placeholder="密碼">
+    <label style="display:flex;align-items:center;gap:8px;font-size:14px;margin:10px 0 0;font-weight:400"><input type="checkbox" id="pwRemember" style="width:auto;margin:0"> 在這台裝置記住我（30 天內免重新輸入）</label>
+    <div class="hint" style="margin-top:4px">公用電腦請不要勾選</div>
+    <div class="err" id="loginErr"></div>
+    <div style="text-align:right;margin-top:4px"><button type="button" id="helpLink">📘 第一次使用？看管理員教學</button></div>
+    <div class="row">
+      <button type="button" data-close>取消</button>
+      <button class="primary" type="submit">登入</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="albumDlg">
+  <form id="albumForm">
+    <div class="title">📁 新增相簿</div>
+    <div class="two">
+      <div><label>學年</label><input id="naYear" type="number" min="50" max="200" placeholder="例如 115"></div>
+      <div><label>學期</label>
+        <select id="naSem">
+          <option value="上學期">上學期</option><option value="下學期">下學期</option>
+          <option value="寒假">寒假</option><option value="暑假">暑假</option>
+          <option value="">不分學期</option>
+        </select></div>
+    </div>
+    <label>活動名稱</label>
+    <input id="naName" required maxlength="100" placeholder="例如：運動會">
+    <label>分類</label>
+    <select id="naCat"></select>
+    <label>關鍵字（選填）</label>
+    <input id="naTags" maxlength="500" placeholder="例如：田徑 大隊接力 高一">
+    <div class="hint">會在 Drive 建立「學年 / 學期 / 活動名稱」資料夾</div>
+    <div class="err" id="albumErr"></div>
+    <div class="row">
+      <button type="button" data-close>取消</button>
+      <button class="primary" type="submit">建立</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="editDlg">
+  <form id="editForm">
+    <div class="title">✏️ 編輯相簿</div>
+    <div class="two">
+      <div><label>學年</label><input id="edYear" type="number" min="50" max="200" placeholder="不分學年可留空"></div>
+      <div><label>學期</label>
+        <select id="edSem">
+          <option value="上學期">上學期</option><option value="下學期">下學期</option>
+          <option value="寒假">寒假</option><option value="暑假">暑假</option>
+          <option value="">不分學期</option>
+        </select></div>
+    </div>
+    <label>相簿名稱</label>
+    <input id="edName" required maxlength="100">
+    <label>分類</label>
+    <select id="edCat"></select>
+    <label>活動日期（選填，判斷錯誤或年代不明時填寫）</label>
+    <input id="edDate" type="month" min="1980-01">
+    <label>關鍵字</label>
+    <input id="edTags" maxlength="500" placeholder="用空白分隔，例如：田徑 大隊接力 高一">
+    <div class="hint">Google Drive 的資料夾會同步改名；改了學年或學期，資料夾會搬到對應的「學年 / 學期」底下。分享連結和觀看數都不受影響。</div>
+    <div class="err" id="editErr"></div>
+    <div class="row">
+      <button type="button" data-close>取消</button>
+      <button class="primary" type="submit">儲存</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="themeDlg" class="wide">
+  <form id="themeForm">
+    <div class="title">🎨 網站主題</div>
+    <div class="hint">點一下可以先預覽，按「套用」後所有人看到的網站都會換成這個主題</div>
+    <div class="themes" id="themeList"></div>
+    <label>網站標題</label>
+    <input id="stTitle" maxlength="60">
+    <label>副標題</label>
+    <input id="stSub" maxlength="120">
+    <label>下架聯絡資訊（顯示在網站最下方）</label>
+    <input id="stContact" maxlength="200" placeholder="例如：學務處 活動組 分機 123">
+    <div class="err" id="themeErr"></div>
+    <div class="row">
+      <button type="button" id="themeCancel">取消</button>
+      <button class="primary" type="submit">套用</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="reportDlg">
+  <form id="reportForm">
+    <div class="title">🚩 申請下架這張照片</div>
+    <div class="hint">送出後照片會<b>立刻隱藏</b>，處室老師會收到通知並處理。不需要填寫姓名。</div>
+    <div class="reasons">
+      <label><input type="radio" name="rs" value="我是照片中的人" checked> 我是照片中的人，希望移除</label>
+      <label><input type="radio" name="rs" value="家長申請"> 我是家長，照片中有我的孩子</label>
+      <label><input type="radio" name="rs" value="內容不適當"> 照片內容不適當</label>
+      <label><input type="radio" name="rs" value="其他"> 其他</label>
+    </div>
+    <label>補充說明（選填）</label>
+    <textarea id="rpNote" maxlength="300" placeholder="如需老師回覆，可留下班級或聯絡方式"></textarea>
+    <div class="err" id="reportErr"></div>
+    <div class="row">
+      <button type="button" data-close>取消</button>
+      <button class="primary" type="submit">送出並隱藏</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="editorDlg" class="editor">
+  <div class="title">🎨 編輯照片</div>
+  <div class="edWrap">
+    <div class="edView" id="edView"><div class="msg">載入照片中…</div></div>
+    <div class="edCtl">
+      <div class="rotRow">
+        <button type="button" id="edRotL" title="向左轉">↺ 左轉</button>
+        <button type="button" id="edRotR" title="向右轉">↻ 右轉</button>
+        <button type="button" id="edFlip" title="左右翻轉">⇋ 翻轉</button>
+      </div>
+      <div><label>☀️ 亮度 <span id="edBv">0</span></label><input type="range" id="edB" min="-60" max="60" value="0"></div>
+      <div><label>◐ 對比 <span id="edCv">0</span></label><input type="range" id="edC" min="-50" max="50" value="0"></div>
+      <div><label>🎨 飽和度 <span id="edSv">0</span></label><input type="range" id="edS" min="-100" max="80" value="0"></div>
+      <div><label>🌡️ 色溫 <span id="edTv">0</span></label><input type="range" id="edT" min="-50" max="50" value="0"></div>
+      <div class="rotRow">
+        <button type="button" id="edAuto" title="自動調整亮度與對比">✨ 自動</button>
+        <button type="button" id="edReset">↩︎ 重設</button>
+      </div>
+      <div class="note" id="edNote">儲存後會取代 Drive 上的照片；第一次編輯時原檔會自動備份，之後隨時可以「還原原圖」。</div>
+      <button type="button" id="edRestore" hidden>⏪ 還原成原圖</button>
+      <div class="err" id="edErr"></div>
+      <div class="row">
+        <button type="button" id="edCancel">取消</button>
+        <button type="button" class="primary" id="edSave">💾 儲存</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="catDlg" class="editor">
+  <div class="title">🏷️ 分類管理</div>
+  <div class="hint">相簿名稱（含上層資料夾名稱）或關鍵字裡，只要有下面任一個關鍵字，就會自動歸到該分類。<b>由上往下，先符合的先用</b>，所以順序就是優先順序。取消「顯示」會暫時停用這個分類。按「儲存」後，所有相簿會立刻重新歸類。</div>
+  <div class="hlist" id="catRows"></div>
+  <div class="hint" style="margin-top:10px">🗂️「其他」是固定分類：沒有符合任何關鍵字的相簿都會歸到這裡。已經手動指定分類的相簿，不受關鍵字影響。</div>
+  <div class="err" id="catErr"></div>
+  <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" id="catAdd">＋ 新增分類</button>
+      <button type="button" id="catReset">↩︎ 還原預設</button>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button type="button" id="catCancel">取消</button>
+      <button type="button" class="primary" id="catSave">💾 儲存</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="acctDlg" class="wide">
+  <div class="title">👥 老師帳號與權限</div>
+  <div class="hint">總管帳號是 <b>admin</b>。每位老師用<b>自己的帳號和密碼</b>登入，只會看到你幫他勾選的功能。也可以限定他只能管某些分類的相簿。<br>密碼只存加密後的結果，<b>之後連總管也看不到</b>，請在儲存時記下來交給老師；老師忘記了就幫他「重設密碼」。</div>
+  <div class="hlist" id="acctList"></div>
+  <div class="err" id="acctErr"></div>
+  <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="primary" id="acctAdd">＋ 新增老師帳號</button>
+      <button type="button" id="acctLog" title="誰在什麼時候做了什麼（統計試算表的「操作紀錄」分頁）">📋 操作紀錄</button>
+    </div>
+    <button type="button" data-close>關閉</button>
+  </div>
+</dialog>
+
+<dialog id="hiddenDlg" class="wide">
+  <div class="title">🙈 已隱藏 / 申請下架的照片</div>
+  <div class="hint">這些照片已經從網站上拿掉，也取消了公開連結，訪客看不到。可以選擇恢復顯示，或刪除（移到 Drive 垃圾桶）。</div>
+  <div class="hlist" id="hiddenList"></div>
+  <div class="row"><button type="button" data-close>關閉</button></div>
+</dialog>
+<div id="toast"></div>
+
+<script>
+/* 程式出錯時直接顯示在畫面上，方便除錯（放在獨立的 script，主程式語法錯誤也抓得到） */
+(function () {
+  function show(msg, where) {
+    var l = document.getElementById('loading');
+    if (!l) return;
+    l.hidden = false;
+    l.innerHTML = '<span class="big">😵</span>網頁程式錯誤，請截圖給管理員：<br><code style="font-size:13px;word-break:break-all"></code>';
+    l.querySelector('code').textContent = msg + (where ? '（' + where + '）' : '');
+  }
+  window.addEventListener('error', function (e) {
+    show(e.message || String(e.error), (e.filename || '').split('/').pop() + ':' + (e.lineno || '') + ':' + (e.colno || ''));
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e.reason; show('Promise: ' + (r && r.message ? r.message : String(r)));
+  });
+})();
+</script>
+<script>
+/* ========== 預設網站文字（管理員也可在網站上「🎨 主題」修改） ========== */
+const SITE_DEFAULT = {
+  title: '我們的高中生活',
+  subtitle: '運動會・校慶・畢旅・社團｜每一刻都值得記住 ✨',
+  theme: 'rainbow',
+};
+
+/* ========== 主題 ========== */
+const THEMES = {
+  rainbow: { name: '繽紛彩虹', deco: ['⭐', '📸', '🎈'], v: {} },
+  sakura: { name: '櫻花畢業季', deco: ['🌸', '🎓', '💐'], v: {
+    bg:'#fff5f7', dot:'#f8d3dc', fg:'#4a2533', muted:'#9a6b7a', bar:'rgba(255,245,247,.92)', line:'#f3d6de', sh:'120,40,70',
+    c1:'#ff8fab', c2:'#ffc2d1', c3:'#b5e48c', c4:'#f4acb7', accent:'#e75480', accent2:'#c9184a', btn:'#ffb3c6', btnfg:'#4a2533',
+    hero:'linear-gradient(120deg,#ffafcc,#ff8fab 50%,#cdb4db)', blob1:'#ffffff', blob2:'#ffe5ec', lb:'rgba(60,20,35,.94)' } },
+  ocean: { name: '海洋藍天', deco: ['🐳', '☀️', '⛵'], v: {
+    bg:'#f0f8ff', dot:'#cfe4f7', fg:'#0b2545', muted:'#5c7a99', bar:'rgba(240,248,255,.92)', line:'#d3e3f3', sh:'11,37,69',
+    c1:'#48cae4', c2:'#ffd166', c3:'#06d6a0', c4:'#118ab2', accent:'#0077b6', accent2:'#00a6c7', btn:'#ffd166', btnfg:'#0b2545',
+    hero:'linear-gradient(120deg,#00b4d8,#0077b6 55%,#023e8a)', blob1:'#90e0ef', blob2:'#ffd166', lb:'rgba(2,20,45,.94)' } },
+  forest: { name: '森林綠意', deco: ['🌿', '🍀', '🌳'], v: {
+    bg:'#f4f9ef', dot:'#d6e8c6', fg:'#1f3a1f', muted:'#6b8a63', bar:'rgba(244,249,239,.92)', line:'#d7e6cc', sh:'31,58,31',
+    c1:'#95d5b2', c2:'#ffd166', c3:'#52b788', c4:'#b7e4c7', accent:'#2d6a4f', accent2:'#40916c', btn:'#ffd166', btnfg:'#1f3a1f',
+    hero:'linear-gradient(120deg,#74c69d,#40916c 50%,#1b4332)', blob1:'#d8f3dc', blob2:'#ffd166', lb:'rgba(15,35,20,.94)' } },
+  sport: { name: '熱血運動會', deco: ['🏃', '🔥', '🏆'], v: {
+    bg:'#fff6ee', dot:'#f7d6bd', fg:'#3d1c0b', muted:'#9a6a4f', bar:'rgba(255,246,238,.92)', line:'#f1d9c6', sh:'61,28,11',
+    c1:'#ff595e', c2:'#ffca3a', c3:'#8ac926', c4:'#1982c4', accent:'#f2600c', accent2:'#e63946', btn:'#ffca3a', btnfg:'#3d1c0b',
+    hero:'linear-gradient(120deg,#ffb703,#fb8500 45%,#e63946)', blob1:'#ffffff', blob2:'#ffca3a', lb:'rgba(40,15,5,.94)' } },
+  winter: { name: '冬日聖誕', deco: ['🎄', '❄️', '🎁'], v: {
+    bg:'#f3f6fb', dot:'#d9e2ef', fg:'#1d2d44', muted:'#6c7a91', bar:'rgba(243,246,251,.92)', line:'#d9e2ef', sh:'29,45,68',
+    c1:'#e63946', c2:'#f1c453', c3:'#2a9d8f', c4:'#a8dadc', accent:'#c1121f', accent2:'#2a9d8f', btn:'#f1c453', btnfg:'#1d2d44',
+    hero:'linear-gradient(120deg,#2a9d8f,#1d3557 55%,#c1121f)', blob1:'#ffffff', blob2:'#a8dadc', lb:'rgba(10,20,35,.94)' } },
+  night: { name: '星空夜晚', deco: ['🌙', '✨', '🪐'], v: {
+    bg:'#14112b', dot:'#2a2550', fg:'#ece9ff', muted:'#a29dc8', card:'#221d45', field:'#1a1638', line:'#3a3470',
+    bar:'rgba(20,17,43,.9)', sh:'0,0,0',
+    c1:'#ff6b9d', c2:'#ffd166', c3:'#4cc9f0', c4:'#b388ff', accent:'#8f75ff', accent2:'#ff6b9d', btn:'#ffd166', btnfg:'#14112b',
+    hero:'linear-gradient(120deg,#3a0ca3,#480ca8 40%,#4361ee)', blob1:'#f72585', blob2:'#4cc9f0', lb:'rgba(5,4,15,.96)' } },
+};
+const BASE_VARS = (() => {
+  const cs = getComputedStyle(document.documentElement), o = {};
+  ['bg','dot','fg','muted','card','field','line','bar','sh','c1','c2','c3','c4','accent','accent2','btn','btnfg','hero','blob1','blob2','lb']
+    .forEach(k => o[k] = cs.getPropertyValue('--' + k).trim());
+  return o;
+})();
+function applyTheme(key) {
+  const t = THEMES[key] || THEMES.rainbow;
+  const vars = Object.assign({}, BASE_VARS, t.v);
+  for (const k in vars) document.documentElement.style.setProperty('--' + k, vars[k]);
+  document.querySelectorAll('header .deco').forEach((d, i) => d.textContent = t.deco[i] || '');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', vars.bg);
+}
+
+const SEMS = ['上學期', '寒假', '下學期', '暑假'];
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const errMsg = e => (e && e.message ? e.message : String(e)).replace(/^(Exception|Error):\s*/, '');
+
+let site = Object.assign({}, SITE_DEFAULT);
+try { Object.assign(site, JSON.parse(localStorage.getItem('siteCache') || '{}')); } catch (_) {}   // 先套用上次的主題，避免閃一下預設主題
+function applySite() {
+  try { localStorage.setItem('siteCache', JSON.stringify(site)); } catch (_) {}
+  $('siteTitle').textContent = site.title || SITE_DEFAULT.title;
+  $('siteSub').textContent = site.subtitle || '';
+  document.title = site.title || SITE_DEFAULT.title;
+  const ft = $('footer'); ft.innerHTML = '';
+  ft.append('📮 照片中有你，希望移除嗎？放大照片後按 ', el('b', '', '🚩'), '，照片會立刻隱藏。');
+  if (site.contact) { ft.append(el('br'), '也可以聯絡：', el('b', '', site.contact)); }
+  const hl = el('a', '', '📘 管理員教學'); hl.href = '#'; hl.style.cssText = 'color:inherit';
+  hl.onclick = e => { e.preventDefault(); showHelp(true); };
+  ft.append(el('br'), hl);
+  applyTheme(site.theme);
+}
+applySite();
+
+/* ========== 後端呼叫（本機預覽時用假資料） ========== */
+const isGAS = typeof google !== 'undefined' && google.script && google.script.run;
+function call(fn, ...args) {
+  if (!isGAS) return Mock[fn](...args);
+  return new Promise((res, rej) =>
+    google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
+}
+
+const Mock = (() => {
+  const defs = [
+    [114, '上學期', '運動會', '田徑 大隊接力 啦啦隊', 12, 0, '運動體育'],
+    [114, '上學期', '校慶園遊會', '校慶 園遊會 美食', 9, 0, '校慶園遊'],
+    [114, '上學期', '高一新生訓練', '新生 高一', 0, 0, '典禮集會'],
+    [113, '下學期', '畢業典禮', '畢業 高三', 10, 0, '畢業典禮'],
+    [113, '下學期', '高二畢旅 · 花東', '畢旅 旅行 花蓮 台東', 8, 0, '校外旅遊'],
+    [113, '寒假', '寒假營隊', '營隊', 5, 0, '校外旅遊'],
+    [113, '上學期', '社團成果展', '社團 熱舞 吉他', 7, 0, '社團'],
+    [112, '下學期', '畢業典禮', '畢業', 6, 0, '畢業典禮'],
+    [111, '上學期', '運動會', '', 5, 0, '運動體育'],
+    [110, '下學期', '熱舞社 期末發表', '', 4, 0, '社團'],
+    [null, null, '早期校慶老照片', '', 4, 0, '校慶園遊'],
+    [null, null, '未分類', '', 3, 0, '其他'],
+  ];
+  const VID = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
+  let seed = 0;
+  const day = 86400000;
+  const photos = {};
+  const albums = defs.map((d, i) => {
+    const id = 'A' + i;
+    photos[id] = Array.from({ length: d[4] }, (_, j) => ({ id: id + '_' + j, n: 'IMG_' + (1000 + seed) + '.jpg',
+      c: Date.now() - (i * 40 + j) * day, seed: 'p' + (seed++) }));
+    for (let k = 0; k < d[5]; k++) photos[id].splice(1 + k * 3, 0, { id: id + '_v' + k, n: 'VID_' + k + '.mp4',
+      c: Date.now() - (i * 40 + 1) * day, seed: 'v' + (seed++), t: 'v', vsrc: VID });
+    const dt = d[0] ? Date.UTC(d[0] + 1911 + (d[1] === '下學期' || d[1] === '寒假' ? 1 : 0), d[1] === '下學期' ? 4 : d[1] === '寒假' ? 0 : 9, 15) : null;
+    return { id, name: d[2], leaf: d[2] === '未分類' ? '' : d[2], year: d[0], sem: d[1], date: dt, dprec: dt ? 'm' : null,
+             dsrc: dt ? 'exif' : null, cat: d[6], catm: false, tags: d[3] ? d[3].split(' ') : [],
+             count: d[4] + d[5], videos: d[5], cover: photos[id][0] || null, updated: Date.now() - i * 40 * day };
+  });
+  // 假的觀看數
+  const st = { a: {}, p: {} };
+  albums.forEach((a, i) => {
+    if (!a.count) return;
+    const tot = [320, 210, 0, 540, 460, 80, 150, 12][i] || 0;
+    st.a[a.id] = [tot, [180, 95, 0, 20, 60, 0, 0, 0][i] || 0];
+    st.p[a.id] = {};
+    photos[a.id].forEach((p, j) => st.p[a.id][p.id] = [Math.max(0, Math.round(tot / 4 / (j + 1)) - (j % 3)), 0]);
+  });
+  /* 分類（模擬伺服器：同樣依「名稱＋關鍵字」歸類，可以新增、改名、隱藏） */
+  const KW = { '社團': '社團 社成 成發 熱舞 吉他', '校外旅遊': '畢旅 校外教學 旅行 營隊', '運動體育': '運動會 體育 球賽 田徑 啦啦隊 大隊接力',
+               '校慶園遊': '校慶 園遊', '畢業典禮': '畢業 畢典', '比賽表演': '比賽 競賽 歌唱 合唱 表演', '典禮集會': '開學 新生 入學 頒獎',
+               '節慶活動': '聖誕 萬聖 中秋 跨年' };
+  const MOCK_ICONS = { '社團': '🎭', '校外旅遊': '🚌', '運動體育': '🏃', '校慶園遊': '🎪', '畢業典禮': '🎓', '比賽表演': '🎤', '典禮集會': '🏫', '節慶活動': '🎄' };
+  const defaultCatCfg = () => Object.keys(KW).map(n => ({ n, e: MOCK_ICONS[n], k: KW[n].split(' ').filter(Boolean), on: true }));
+  let catCfg = defaultCatCfg();
+  const catsClient = () => catCfg.filter(c => c.on).map(c => ({ n: c.n, e: c.e })).concat([{ n: '其他', e: '🗂️' }]);
+  const inferMock = t => { const c = catCfg.find(x => x.on && x.k.some(w => w && t.includes(w))); return c ? c.n : '其他'; };
+  const recatAll = renames => albums.forEach(a => {
+    let c = a.catm ? ((renames && renames[a.cat]) || a.cat) : null;
+    if (c && c !== '其他' && !catCfg.some(x => x.on && x.n === c)) c = null;
+    a.catm = !!c; a.cat = c || inferMock(a.name + ' ' + (a.tags || []).join(' '));
+  });
+  const hidden = [];
+  function recount(a) {
+    a.count = photos[a.id].length; a.videos = photos[a.id].filter(x => x.t === 'v').length;
+    a.cover = photos[a.id].find(x => x.t !== 'v') || photos[a.id][0] || null;
+  }
+  function mockHide(aid, id, meta) {
+    const a = albums.find(x => x.id === aid); const p = photos[aid].find(x => x.id === id);
+    if (!p) throw new Error('找不到這張照片');
+    photos[aid] = photos[aid].filter(x => x !== p); recount(a);
+    hidden.unshift({ id, n: p.n, t: p.t || '', album: a.name, from: aid, at: Date.now(), reason: '', note: '', ...meta, p });
+    return a;
+  }
+  const wait = (v, ms = 250) => new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(v))), ms));
+  /* 帳號：admin / demo = 總管；老師帳號在「👥 帳號」新增（預覽模式密碼直接存明碼） */
+  let teachers = [];
+  const who = cred => {
+    const i = String(cred || '').indexOf('\n');
+    const user = i < 0 ? 'admin' : cred.slice(0, i).trim().toLowerCase(), pw = i < 0 ? cred : cred.slice(i + 1);
+    if (user === 'admin' && pw === 'demo') return { sup: true, u: 'admin', n: '總管', p: Object.keys(PERM_NAMES), c: [] };
+    const t = teachers.find(x => x.on && x.u.toLowerCase() === user && x.pw === pw);
+    if (!t) throw new Error('帳號或密碼錯誤（或帳號已被停用）（預覽模式總管：admin / demo）');
+    return { sup: false, id: t.id, u: t.u, n: t.n, p: t.p.slice(), c: t.c.slice() };
+  };
+  const chk = (pw, perm, aid) => {
+    const u = who(pw); perm = perm || 'super';
+    if (u.sup || perm === 'any') return u;
+    if (perm === 'super') throw new Error('這個功能只有總管可以使用');
+    if (u.p.indexOf(perm) < 0) throw new Error('你的帳號沒有「' + PERM_NAMES[perm] + '」的權限，需要的話請找總管開通');
+    if (aid && u.c.length) { const a = albums.find(x => x.id === aid); if (a && u.c.indexOf(a.cat) < 0) throw new Error('你的帳號只能管理「' + u.c.join('、') + '」分類的相簿'); }
+    return u;
+  };
+  const tList = () => wait({ perms: Object.entries(PERM_NAMES), teachers: teachers.map(t => ({ id: t.id, u: t.u, n: t.n, p: t.p, c: t.c, on: t.on, at: t.at })) });
+  const find = id => { const a = albums.find(x => x.id === id); if (!a) throw new Error('找不到這本相簿'); return a; };
+  const loadSettings = () => { try { return JSON.parse(localStorage.getItem('mockSettings') || '{}'); } catch (_) { return {}; } };
+  return {
+    getIndex: () => wait({ albums, baseUrl: location.origin + location.pathname, settings: loadSettings(), stats: st.a, cats: catsClient() }),
+    getCategoryConfig: async pw => { chk(pw); return wait({ cats: catCfg.map(c => ({ ...c })) }); },
+    saveCategories: async (pw, list) => {
+      chk(pw);
+      const seen = new Set();
+      const norm = list.map(x => {
+        const n = String(x.n || '').replace(/[\s:：]/g, '');
+        if (!n) throw new Error('分類名稱不能空白');
+        if (n === '其他') throw new Error('「其他」是系統保留的分類，請換個名稱');
+        if (seen.has(n)) throw new Error('分類名稱重複：' + n);
+        seen.add(n);
+        const k = Array.isArray(x.k) ? x.k : String(x.k || '').split(/[\s,，、;；]+/).filter(Boolean);
+        return { n, e: x.e || '🏷️', k, on: x.on !== false, o: x.o };
+      });
+      const renames = {}; norm.forEach(c => { if (c.o && c.o !== c.n) renames[c.o] = c.n; });
+      catCfg = norm.map(c => ({ n: c.n, e: c.e, k: c.k, on: c.on }));
+      recatAll(renames);
+      return wait({ cats: catsClient(), albums, full: catCfg.map(c => ({ ...c })) }, 500);
+    },
+    resetCategories: async pw => { chk(pw); catCfg = defaultCatCfg(); recatAll(null); return wait({ cats: catsClient(), albums, full: catCfg.map(c => ({ ...c })) }); },
+    getAlbum: async id => wait({ album: find(id), photos: photos[id], stats: st.p[id] || {} }),
+    recordViews: async v => {
+      (v.a || []).forEach(id => { const x = st.a[id] = st.a[id] || [0, 0]; x[0]++; x[1]++; });
+      (v.p || []).forEach(([aid, pid]) => { const m = st.p[aid] = st.p[aid] || {}; const x = m[pid] = m[pid] || [0, 0]; x[0]++; x[1]++; });
+      console.log('[mock] recordViews', JSON.stringify(v));
+      return wait(true, 50);
+    },
+    getStatsUrl: async pw => { chk(pw); return wait(null); },
+    refreshAlbumAdmin: async (pw, id) => { chk(pw, 'any'); return wait(find(id)); },
+    deleteAlbum: async (pw, id) => { chk(pw, 'album_del', id); const i = albums.findIndex(x => x.id === id); albums.splice(i, 1); return wait({ albums, removed: 1 }); },
+    setCover: async (pw, aid, id) => { chk(pw, 'edit', aid); const a = find(aid); a.cover = photos[aid].find(x => x.id === id); return wait(a); },
+    getPhotoForEdit: async (pw, aid, id) => {
+      chk(pw, 'edit', aid); const p = photos[aid].find(x => x.id === id);
+      const blob = await fetch(p.data || imgUrl(p, 1600)).then(r => r.blob());
+      const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+      return { mime: blob.type || 'image/jpeg', b64 };
+    },
+    saveEditedPhoto: async (pw, aid, id, b64) => { chk(pw, 'edit', aid); const p = photos[aid].find(x => x.id === id); p.data = 'data:image/jpeg;base64,' + b64; p.e = 1; return wait({ album: find(aid), v: Date.now() }, 600); },
+    restoreOriginal: async (pw, aid, id) => { chk(pw, 'edit', aid); const p = photos[aid].find(x => x.id === id); delete p.data; p.e = 0; return wait({ album: find(aid), v: Date.now() }); },
+    rescanAll: async pw => { chk(pw); return wait({ running: true, folders: 0, queue: 1 }); },
+    hidePhoto: async (pw, aid, id) => { const u = chk(pw, 'hide', aid); return wait(mockHide(aid, id, { by: u.n })); },
+    reportPhoto: async (aid, id, reason, note) => { const a = mockHide(aid, id, { by: '申請', reason, note }); console.log('[mock] 寄信通知處室：', reason, note); return wait(a, 500); },
+    countHidden: async pw => { chk(pw, 'hide'); return wait(hidden.length); },
+    listHidden: async pw => { chk(pw, 'hide'); return wait(hidden.map(h => ({ ...h, thumb: imgUrl(h.p, 200) })), 500); },
+    restorePhoto: async (pw, id) => {
+      chk(pw, 'hide'); const h = hidden.find(x => x.id === id); hidden.splice(hidden.indexOf(h), 1);
+      const a = find(h.from); photos[a.id].unshift(h.p); recount(a); return wait(a);
+    },
+    deleteHidden: async (pw, id) => { chk(pw, 'delete'); hidden.splice(hidden.findIndex(x => x.id === id), 1); return wait(true); },
+    verifyPassword: async pw => wait(chk(pw, 'any')),
+    listTeachers: async pw => { chk(pw); return tList(); },
+    saveTeacher: async (pw, t) => {
+      chk(pw);
+      let cur = t.id ? teachers.find(x => x.id === t.id) : null;
+      if (teachers.some(x => x !== cur && x.n === t.n)) throw new Error('已經有叫「' + t.n + '」的帳號了');
+      if (String(t.u).toLowerCase() === 'admin' || teachers.some(x => x !== cur && x.u.toLowerCase() === String(t.u).toLowerCase())) throw new Error('登入帳號「' + t.u + '」已經有人用了，請換一個');
+      if (!cur) { cur = { id: 't' + Date.now(), at: Date.now() }; teachers.push(cur); }
+      Object.assign(cur, { n: t.n, u: t.u, p: t.p, c: t.c, on: t.on !== false });
+      if (t.pw) cur.pw = t.pw;
+      return tList();
+    },
+    deleteTeacher: async (pw, id) => { chk(pw); teachers = teachers.filter(x => x.id !== id); return tList(); },
+    saveSettings: async (pw, s) => { chk(pw); localStorage.setItem('mockSettings', JSON.stringify(s)); return wait(s); },
+    createAlbum: async (pw, year, sem, name, tags, cat) => {
+      const u = chk(pw, 'album_new');
+      if (!u.sup && u.c.length && u.c.indexOf(cat || inferMock(name + ' ' + (tags || ''))) < 0) throw new Error('你的帳號只能建立「' + u.c.join('、') + '」分類的相簿，請在「分類」選一個');
+      const a = { id: 'N' + Date.now(), name, leaf: name, year: year ? Number(year) : null, sem: sem || null,
+                  cat: cat || inferMock(name + ' ' + (tags || '')), catm: !!cat,
+                  tags: (tags || '').split(/\s+/).filter(Boolean), count: 0, videos: 0, cover: null, updated: Date.now() };
+      albums.unshift(a); photos[a.id] = [];
+      return wait({ album: a, albums });
+    },
+    editAlbum: async (pw, id, d) => {
+      chk(pw, 'album_edit', id); const a = find(id);
+      if (!a.leaf) throw new Error('這是「學年／學期」資料夾，請直接到 Google Drive 修改');
+      Object.assign(a, { cat: d.cat || inferMock(d.name + ' ' + (d.tags || '')), catm: !!d.cat });
+      Object.assign(a, { name: d.name, leaf: d.name, year: d.year ? Number(d.year) : null, sem: d.sem || null,
+                         tags: (d.tags || '').split(/\s+/).filter(Boolean) });
+      if (d.date) { const [y, m] = d.date.split('-').map(Number); Object.assign(a, { date: Date.UTC(y, m - 1, 15), dprec: 'm', dsrc: 'manual' }); }
+      return wait({ album: a, albums }, 600);
+    },
+    uploadPhoto: async (pw, aid, name, mime, b64, shot) => {
+      console.log('[mock] upload', name, mime, Math.round(b64.length * 0.75 / 1024) + 'KB', 'shot=' + shot);
+      chk(pw, 'upload', aid); const a = find(aid);
+      const isV = /^video\//.test(mime);
+      const url = 'data:' + mime + ';base64,' + b64;
+      const p = { id: 'u' + Date.now(), n: name, c: Date.now(), data: isV ? null : url };
+      if (isV) { p.t = 'v'; p.vsrc = url; a.videos++; } else a.cover = p;
+      photos[aid].unshift(p); a.count++; a.updated = p.c;
+      return wait({ photo: p, album: a }, 500);
+    },
+    deletePhoto: async (pw, aid, id) => {
+      chk(pw, 'delete', aid); const a = find(aid);
+      photos[aid] = photos[aid].filter(x => x.id !== id);
+      a.count = photos[aid].length; a.videos = photos[aid].filter(x => x.t === 'v').length;
+      a.cover = photos[aid].find(x => x.t !== 'v') || photos[aid][0] || null;
+      return wait(a);
+    },
+  };
+})();
+
+/* ========== 狀態 ========== */
+let albums = [], baseUrl = '';
+const DEFAULT_CATS = [
+  { n: '社團', e: '🎭' }, { n: '校外旅遊', e: '🚌' }, { n: '運動體育', e: '🏃' }, { n: '校慶園遊', e: '🎪' },
+  { n: '畢業典禮', e: '🎓' }, { n: '比賽表演', e: '🎤' }, { n: '典禮集會', e: '🏫' }, { n: '節慶活動', e: '🎄' },
+  { n: '其他', e: '🗂️' },
+];
+let CATS = DEFAULT_CATS;
+const catLabel = n => { const c = CATS.find(x => x.n === n); return c ? c.e + ' ' + c.n : (n || ''); };
+function fillCatSelect(sel, value, autoText) {
+  sel.innerHTML = '';
+  const lim = scoped() ? me.c : null;   // 老師被限定分類時，只能選那幾個，也不能「自動判斷」
+  if (!lim) { const o0 = el('option', '', autoText); o0.value = ''; sel.append(o0); }
+  CATS.filter(c => !lim || lim.indexOf(c.n) >= 0)
+    .forEach(c => { const o = el('option', '', c.e + ' ' + c.n); o.value = c.n; sel.append(o); });
+  sel.value = value || '';
+  if (sel.selectedIndex < 0 && sel.options.length) sel.selectedIndex = 0;
+}
+let curAlbum = null, photos = [], current = -1;
+let password = null;
+let me = null;   // 登入的人：{ sup: 是否總管, n: 名稱, p: [權限], c: [限定分類，空 = 全部] }
+const PERM_NAMES = { album_new: '新增相簿', upload: '上傳照片', edit: '設封面、修照片', hide: '隱藏照片、處理下架申請',
+                     delete: '刪除照片', album_edit: '修改相簿', album_del: '刪除整本相簿' };
+/** 目前登入的人可不可以做這件事（a = 相簿，檢查分類範圍）；後端也會再檢查一次 */
+function can(perm, a) {
+  if (!password || !me) return false;
+  if (me.sup) return true;
+  if (perm === 'super') return false;
+  if (perm !== 'any' && (me.p || []).indexOf(perm) < 0) return false;
+  if (a && me.c && me.c.length && me.c.indexOf(a.cat) < 0) return false;
+  return true;
+}
+const scoped = () => !!(me && !me.sup && me.c && me.c.length);
+function normMe(v) {
+  if (v === true) return { sup: true, n: '總管', p: Object.keys(PERM_NAMES), c: [] };   // 舊版後端
+  return { sup: !!(v && v.sup), n: (v && v.n) || '', p: (v && v.p) || [], c: (v && v.c) || [] };
+}
+const filt = { year: 'recent', sem: 'all', cat: 'all', q: '', sort: 'new' };
+const isVideo = p => p && p.t === 'v';
+let aStats = {}, pStats = {}, sortMode = 'new';
+const aViews = a => (aStats[a.id] || [0, 0]);
+const pViews = p => (pStats[p.id] || [0])[0];
+
+// 行動網路較慢（3G／省流量模式）時，縮圖和大圖都改用較小的尺寸
+function slowNet() {
+  try { const c = navigator.connection; return !!c && (c.saveData || /(^|-)2g|3g/.test(c.effectiveType || '')); } catch (_) { return false; }
+}
+function demoPic(seed) {
+  const n = +String(seed).slice(1), E = ['🏃','🎪','🎓','🚌','🎸','🏫','🎨','⚽','📚','🎤','🌳','🎈'], h = n * 47 % 360, x = 90 + n * 61 % 420;
+  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="hsl(${h},75%,72%)"/><stop offset="1" stop-color="hsl(${(h + 50) % 360},80%,88%)"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/><circle cx="${x + 90}" cy="130" r="55" fill="#fff" opacity=".75"/><path d="M0 430Q200 ${300 + n * 13 % 90} 400 420T800 390V600H0Z" fill="hsl(${(h + 120) % 360},40%,58%)"/><path d="M0 510Q260 420 520 500T800 480V600H0Z" fill="hsl(${(h + 120) % 360},42%,44%)"/><text x="400" y="430" font-size="190" text-anchor="middle">${E[n % 12]}</text></svg>`);
+}
+function imgUrl(p, w) {
+  if (!p) return '';
+  if (p.data) return p.data;
+  if (slowNet()) w = Math.round(w * (w > 1000 ? 0.65 : 0.8));
+  // 注意：Apps Script 會把反引號字串裡的「//」當成註解刪掉，所以網址一律用一般引號
+  if (p.seed) return demoPic(p.seed);
+  if (p.tl) return p.tl + '=w' + w;   // Drive 給的縮圖網址：不靠 cookie，iPhone 也能顯示
+  return driveThumb(p, w);
+}
+function driveThumb(p, w) {
+  return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(p.id) +
+         (p.rk ? '&resourcekey=' + encodeURIComponent(p.rk) : '') + '&sz=w' + w + (p.v ? '&v=' + p.v : '');
+}
+// 備用網址：drive.google.com/thumbnail 在手機一次要載很多張時，偶爾會被 Google 暫時擋下（失敗），改走另一個圖片主機通常就好
+function altImgUrl(p, w) { return imgSources(p, w)[1] || imgSources(p, w)[0]; }
+function imgSources(p, w) {
+  if (!p || p.data || p.seed) return [imgUrl(p, w)];
+  if (slowNet()) w = Math.round(w * (w > 1000 ? 0.65 : 0.8));
+  const out = [];
+  if (p.tl) out.push(p.tl + '=w' + w);
+  out.push('https://lh3.googleusercontent.com/d/' + encodeURIComponent(p.id) + '=w' + w + (p.v ? '?v=' + p.v : ''));
+  out.push(driveThumb(p, w));
+  return out;
+}
+function videoUrl(p) {
+  return 'https://drive.google.com/file/d/' + encodeURIComponent(p.id) + '/preview' +
+         (p.rk ? '?resourcekey=' + encodeURIComponent(p.rk) : '');
+}
+function dateLabel(a) {
+  if (!a.date || !a.dprec || a.dprec === 't') return '';
+  const d = new Date(a.date), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1;
+  if (a.dprec === 'y') return y + ' 年';
+  if (a.dprec === 'd') return y + '/' + m + '/' + d.getUTCDate();
+  return y + ' 年 ' + m + ' 月';
+}
+/* 最後上傳時間，例如「📤 最後上傳 2026/11/6 14:30」 */
+function upLabel(a) {
+  if (!a.updated) return '';
+  const d = new Date(a.updated), z = n => (n < 10 ? '0' : '') + n;
+  return '📤 最後上傳 ' + d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + z(d.getHours()) + ':' + z(d.getMinutes());
+}
+function albumMeta(a) {
+  const v = a.videos || 0, n = a.count - v;
+  const seen = aViews(a)[0];
+  const when = a.year ? [dateLabel(a), a.year + ' 學年', a.sem] : (a.date ? [dateLabel(a)] : ['年代不明']);
+  return [...when, (n || !v) ? n + ' 張' : '', v ? v + ' 部影片' : '',
+          seen ? '👀 ' + seen : ''].filter(Boolean).join('・');
+}
+
+/* 分批顯示：先畫一批，捲到底再畫下一批（相簿或照片很多時，手機才不會卡） */
+function renderBatched(grid, items, make, size) {
+  if (grid._obs) { grid._obs.disconnect(); grid._obs = null; }
+  let n = 0;
+  const sentinel = el('div'); sentinel.style.cssText = 'grid-column:1/-1;height:1px';
+  const more = () => {
+    const end = Math.min(items.length, n + size);
+    const frag = document.createDocumentFragment();
+    for (; n < end; n++) frag.append(make(items[n], n));
+    sentinel.remove();
+    grid.append(frag);
+    if (n < items.length) grid.append(sentinel);
+    else if (grid._obs) { grid._obs.disconnect(); grid._obs = null; }
+  };
+  if (!('IntersectionObserver' in window)) { size = items.length; more(); return; }
+  grid._obs = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) more(); }, { rootMargin: '900px' });
+  more();
+  if (grid._obs) grid._obs.observe(sentinel);
+}
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', 3000);
+}
+
+/* ========== 觀看數（同一裝置每天每本相簿／每張照片只算一次；管理員不算） ========== */
+const today = () => new Date().toLocaleDateString('sv-SE');
+let seenLog = (() => {
+  try { const s = JSON.parse(localStorage.getItem('viewSeen') || '{}'); if (s.d === today()) return s; } catch (_) {}
+  return { d: today(), k: {} };
+})();
+let pend = { a: [], p: [] }, pendT = null;
+function track(kind, aid, pid) {
+  if (password) return;
+  if (seenLog.d !== today()) seenLog = { d: today(), k: {} };
+  const k = kind === 'a' ? 'a:' + aid : 'p:' + aid + '|' + pid;
+  if (seenLog.k[k]) return;
+  seenLog.k[k] = 1;
+  try { localStorage.setItem('viewSeen', JSON.stringify(seenLog)); } catch (_) {}
+  if (kind === 'a') pend.a.push(aid); else pend.p.push([aid, pid]);
+  clearTimeout(pendT);
+  if (pend.p.length >= 40) sendViews(); else pendT = setTimeout(sendViews, 3000);
+}
+function sendViews() {
+  clearTimeout(pendT);
+  if (!pend.a.length && !pend.p.length) return;
+  const v = pend; pend = { a: [], p: [] };
+  call('recordViews', v).catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) sendViews(); });
+
+/* ========== 網址（可分享到 LINE 的連結） ========== */
+function setUrl(par, push) {
+  if (isGAS) google.script.history[push ? 'push' : 'replace'](par, par);
+  else {
+    const qs = new URLSearchParams(par).toString();
+    history[push ? 'pushState' : 'replaceState'](par, '', location.pathname + (qs ? '?' + qs : ''));
+  }
+}
+function route(par) {
+  par = par || {};
+  if (par.help) showHelp(false);
+  else if (par.a) openAlbum(par.a, par.p, false);
+  else showHome(false);
+}
+
+/* ========== 首頁：相簿列表 ========== */
+function showHome(push) {
+  closeLb(false);
+  curAlbum = null; photos = [];
+  if (push !== false) setUrl({}, push);
+  $('albumView').hidden = true; $('helpView').hidden = true; $('homeView').hidden = false; $('loading').hidden = true;
+  renderHome(); updateButtons();
+}
+
+/* ========== 管理員教學頁 ========== */
+function showHelp(push) {
+  closeLb(false);
+  curAlbum = null; photos = [];
+  if (push !== false) setUrl({ help: '1' }, push);
+  $('homeView').hidden = true; $('albumView').hidden = true; $('loading').hidden = true; $('helpView').hidden = false;
+  updateButtons();
+  window.scrollTo(0, 0);
+}
+$('helpBack').onclick = () => showHome(true);
+$('helpBtn').onclick = () => showHelp(true);
+$('helpLink').onclick = () => { $('loginDlg').close(); showHelp(true); };
+document.querySelectorAll('#helpToc [data-go]').forEach(b => b.onclick = () => {
+  const t = $(b.dataset.go); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+function haystack(a) {
+  return [a.name, a.cat || '', a.year ? a.year + '學年 ' + a.year : '', a.sem || '', a.videos ? '影片' : '', ...(a.tags || [])].join(' ').toLowerCase();
+}
+
+function chipRow(id, label, opts, key, dropdown) {
+  const row = $(id); row.innerHTML = '';
+  row.append(el('span', 'lbl', label));
+  if (!opts.some(o => o[0] === filt[key])) filt[key] = 'all';
+  row.classList.toggle('dropdown', !!dropdown);
+  if (dropdown) {   // 手機：改成下拉選單（電腦仍是按鈕列）
+    const sel = el('select', 'dd');
+    opts.forEach(([v, t]) => { const o = el('option', '', t); o.value = v; if (filt[key] === v) o.selected = true; sel.append(o); });
+    sel.onchange = () => { filt[key] = sel.value; renderHome(); };
+    row.append(sel);
+  }
+  opts.forEach(([v, t]) => {
+    const b = el('button', filt[key] === v ? 'on' : '', t);
+    b.onclick = () => { filt[key] = v; renderHome(); };
+    row.append(b);
+  });
+}
+
+function renderHome() {
+  const vis = albums.filter(a => a.count > 0 || password);
+  const years = [...new Set(vis.map(a => a.year).filter(Boolean))].sort((a, b) => b - a);
+  const recentMin = years.length ? years[0] - 2 : 0;
+  chipRow('yearChips', '學年', [...(years.length > 3 ? [['recent', '🆕 近三年']] : []), ['all', '全部'],
+          ...years.map(y => [String(y), y + ' 學年']),
+          ...(vis.some(a => !a.year) ? [['none', '年代不明']] : [])], 'year', true);
+  const sems = SEMS.filter(s => vis.some(a => a.sem === s));
+  $('semChips').hidden = !sems.length;
+  chipRow('semChips', '學期', [['all', '全部'], ...sems.map(s => [s, s])], 'sem');
+
+  const present = CATS.filter(c => vis.some(a => a.cat === c.n));
+  $('catChips').hidden = present.length < 2;
+  chipRow('catChips', '分類', [['all', '全部'], ...present.map(c => [c.n, c.e + ' ' + c.n])], 'cat', true);
+  chipRow('homeSort', '排序', [['new', '🆕 最近更新'], ['date', '📅 活動日期']], 'sort');
+
+  const terms = filt.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let list = vis.filter(a =>
+    (filt.year === 'all' || (filt.year === 'recent' ? a.year && a.year >= recentMin :
+      filt.year === 'none' ? !a.year : String(a.year) === filt.year)) &&
+    (filt.sem === 'all' || a.sem === filt.sem) &&
+    (filt.cat === 'all' || a.cat === filt.cat) &&
+    terms.every(t => haystack(a).includes(t)));
+
+  // 最近更新：最近新增照片或剛建立的相簿排前面；活動日期：照伺服器排好的順序（活動發生時間）
+  if (filt.sort === 'new') list = list.slice().sort((x, y) => (y.updated || 0) - (x.updated || 0));
+  renderHot(vis, (filt.year !== 'all' && filt.year !== 'recent') || filt.sem !== 'all' || filt.cat !== 'all' || terms.length > 0);
+
+  const grid = $('albumGrid'); grid.innerHTML = '';
+  if (!albums.length) {
+    grid.innerHTML = '<div class="empty"><span class="big">🌱</span>還沒有相簿' + (password ? '，按「＋ 新增相簿」開始吧！' : '') + '</div>';
+    return;
+  }
+  if (!list.length) { grid.innerHTML = '<div class="empty"><span class="big">🤔</span>找不到符合的相簿，換個關鍵字試試</div>'; return; }
+
+  renderBatched(grid, list, (a, i) => {
+    const d = el('div', 'tile album');
+    d.style.animationDelay = Math.min(i % 36, 20) * 35 + 'ms';
+    const ph = el('div', 'ph');
+    if (a.cover) ph.append(makeImg(a.cover, 800, a.name));
+    else ph.innerHTML = '<div class="noimg"><b>📷</b>尚無照片</div>';
+    if (a.cat) ph.append(el('span', 'catBadge', catLabel(a.cat)));
+    if (!a.count) d.append(el('span', 'hiddenBadge', '僅管理員可見'));
+    const cap = el('div', 'cap');
+    cap.append(el('div', 't', a.name), el('div', 'm', albumMeta(a)));
+    if (a.updated) cap.append(el('div', 'up', upLabel(a)));
+    if (a.tags && a.tags.length) {
+      const tg = el('div', 'tags');
+      a.tags.slice(0, 4).forEach(t => tg.append(el('span', '', '#' + t)));
+      cap.append(tg);
+    }
+    d.append(ph, cap);
+    d.onclick = () => openAlbum(a.id, null, true);
+    return d;
+  }, 36);
+}
+
+function renderHot(vis, filtering) {
+  const hot = vis.filter(a => a.count > 0 && aViews(a)[1] > 0)
+                 .sort((x, y) => aViews(y)[1] - aViews(x)[1]).slice(0, 5);
+  $('hotBox').hidden = filtering || !hot.length;
+  const row = $('hotRow'); row.innerHTML = '';
+  hot.forEach((a, i) => {
+    const c = el('div', 'hotCard');
+    const im = el('div', 'im'); if (a.cover) im.append(makeImg(a.cover, 600, a.name));
+    const tx = el('div', 'tx');
+    tx.append(el('div', 't', a.name), el('div', 'm', '本月 👀 ' + aViews(a)[1] + ' 次'));
+    c.append(im, el('span', 'rk', ['🥇 1', '🥈 2', '🥉 3', '4', '5'][i]), tx);
+    c.onclick = () => openAlbum(a.id, null, true);
+    row.append(c);
+  });
+}
+
+function makeImg(p, w, alt) {
+  const img = el('img'); img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.alt = alt || '';
+  let tries = 0;
+  img.onerror = () => {
+    // 剛上傳的照片，Drive 要幾秒到幾十秒才做好縮圖；網路慢時也可能一時載入失敗，所以自動重試幾次
+    if (p.local) { delete p.data; delete p.local; img.src = imgUrl(p, w); return; }   // 本機預覽失敗就改用 Drive 的縮圖
+    if (!p.data && !p.seed && tries < 6) {
+      tries++;
+      // 第 1 次失敗馬上改走備用主機；之後兩個主機輪流重試，間隔越來越長
+      const list = imgSources(p, w);
+      const wait = tries <= 2 ? 300 : [0, 0, 0, 3000, 6000, 10000, 15000][tries] + Math.random() * 1500;
+      setTimeout(() => {
+        if (!img.isConnected) return;
+        img.src = list[tries % list.length];   // 依序換不同來源：Drive 縮圖網址 → 圖片主機 → drive.google.com
+      }, wait);
+      return;
+    }
+    const ph = img.parentNode; if (!ph) return;
+    img.remove();
+    const n = el('div', 'noimg'); n.innerHTML = isVideo(p) ? '<b>🎬</b>影片處理中<br>稍後再看' : '<b>🖼️</b>無法顯示';
+    ph.prepend(n);
+  };
+  img.src = imgUrl(p, w);
+  return img;
+}
+
+let searchT;
+$('search').oninput = e => { clearTimeout(searchT); searchT = setTimeout(() => { filt.q = e.target.value; renderHome(); }, 150); };
+$('home').onclick = () => showHome(true);
+$('backBtn').onclick = () => showHome(true);
+
+/* ========== 相簿內頁 ========== */
+async function openAlbum(id, photoId, push) {
+  closeLb(false);
+  $('homeView').hidden = true; $('albumView').hidden = true; $('helpView').hidden = true;
+  $('loading').hidden = false;
+  $('loading').innerHTML = '<span class="big">📷</span>照片載入中…';
+  window.scrollTo(0, 0);
+  try {
+    const res = await call('getAlbum', id);
+    curAlbum = res.album; photos = res.photos; pStats = res.stats || {};
+    sortMode = 'new'; applySort();
+    replaceAlbum(res.album);
+    track('a', id);
+    if (push !== false) setUrl({ a: id }, push);
+    $('loading').hidden = true; $('albumView').hidden = false;
+    renderAlbum(); updateButtons();
+    if (photoId) { const i = photos.findIndex(p => p.id === photoId); if (i >= 0) openLb(i); }
+  } catch (e) {
+    toast(errMsg(e)); showHome(true);
+  }
+}
+
+function applySort() {
+  photos.sort((x, y) => sortMode === 'hot' ? (pViews(y) - pViews(x)) || (y.c - x.c) : y.c - x.c);
+}
+
+function replaceAlbum(a) {
+  const i = albums.findIndex(x => x.id === a.id);
+  if (i >= 0) albums[i] = a; else albums.unshift(a);
+  if (curAlbum && curAlbum.id === a.id) curAlbum = a;
+}
+
+function renderAlbum() {
+  const a = curAlbum;
+  $('albumTitle').textContent = a.name;
+  $('albumMeta').textContent = albumMeta(a);
+  $('albumUp').textContent = upLabel(a);
+  const tg = $('albumTags'); tg.innerHTML = '';
+  if (a.cat) tg.append(el('span', 'catpill', catLabel(a.cat)));
+  (a.tags || []).forEach(t => tg.append(el('span', '', '#' + t)));
+  updateButtons();
+
+  // 排序切換
+  const sr = $('sortChips'); sr.innerHTML = '';
+  sr.hidden = photos.length < 2;
+  sr.append(el('span', 'lbl', '排序'));
+  [['new', '🕒 最新'], ['hot', '🔥 最多人看']].forEach(([v, t]) => {
+    const b = el('button', sortMode === v ? 'on' : '', t);
+    b.onclick = () => { sortMode = v; applySort(); renderAlbum(); };
+    sr.append(b);
+  });
+  const top = photos.filter(p => pViews(p) > 0).slice().sort((x, y) => pViews(y) - pViews(x)).slice(0, 3);
+
+  const grid = $('grid'); grid.innerHTML = '';
+  if (!photos.length) {
+    grid.innerHTML = '<div class="empty"><span class="big">🌱</span>這本相簿還沒有照片' + (password ? '，快來上傳第一張吧！' : '') + '</div>';
+    return;
+  }
+  renderBatched(grid, photos, (p, i) => {
+    const d = el('div', 'tile photo');
+    d.style.animationDelay = Math.min(i % 60, 20) * 30 + 'ms';
+    const ph = el('div', 'ph');
+    ph.append(makeImg(p, 600, p.n));
+    if (isVideo(p)) { const pl = el('div', 'play'); pl.append(el('b', '', '▶')); ph.append(pl); }
+    const del = el('button', 'del', '✕'); del.title = '刪除';
+    del.onclick = ev => { ev.stopPropagation(); removePhoto(p.id); };
+    const medal = top.indexOf(p);
+    if (medal >= 0) d.append(el('span', 'medal', ['🥇', '🥈', '🥉'][medal]));
+    const pv = pViews(p);
+    const hb = el('button', 'hidebtn', '🙈'); hb.title = '隱藏（可恢復）';
+    hb.onclick = ev => { ev.stopPropagation(); hidePhotoUi(p.id); };
+    const isCover = curAlbum.cover && curAlbum.cover.id === p.id;
+    d.append(ph, el('div', 'cap', (isCover ? '⭐ ' : '') + (isVideo(p) ? '🎬 ' : '') + new Date(p.c).toLocaleDateString('zh-TW') + (pv ? '・👀 ' + pv : '')), hb, del);
+    if (!isCover && !isVideo(p)) {   // 一鍵設為相簿封面（不用點開照片）
+      const cb = el('button', 'cvbtn', '⭐'); cb.title = '設為這本相簿的封面';
+      cb.onclick = ev => { ev.stopPropagation(); setCoverTo(p); };
+      d.append(cb);
+    }
+    d.onclick = () => openLb(i);
+    return d;
+  }, 60);
+}
+
+/* ========== 燈箱 + 幻燈片 ========== */
+let playing = false, ssTimer = null, wakeLock = null, idleT = null;
+let speed = 5000;
+try { speed = Number(localStorage.getItem('ssSpeed') || 5000) || 5000; } catch (_) {}   // 無痕／封鎖第三方 Cookie 時不能用 localStorage
+$('lbSpeed').value = String(speed);
+
+function openLb(i) { current = i; $('lb').classList.add('open'); showLb(); poke(); }
+function closeLb(updateUrl) {
+  if (current < 0) return;
+  setPlaying(false, true);
+  stopMedia();
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  $('lb').classList.remove('open', 'isvideo', 'idle'); $('lbImg').src = ''; current = -1;
+  if (updateUrl !== false && curAlbum) setUrl({ a: curAlbum.id }, false);
+}
+function stopMedia() {
+  const fr = $('lbFrame'), v = $('lbVideo');
+  fr.classList.remove('on'); if (fr.getAttribute('src')) fr.removeAttribute('src');
+  v.classList.remove('on'); v.pause(); v.removeAttribute('src'); v.load();
+}
+function showLb() {
+  const p = photos[current]; if (!p) return closeLb();
+  const lb = $('lb'), img = $('lbImg');
+  stopMedia();
+  if (isVideo(p)) {
+    lb.classList.add('isvideo'); img.src = '';
+    if (p.vsrc) { const v = $('lbVideo'); v.src = p.vsrc; v.classList.add('on'); v.play().catch(() => {}); }
+    else { $('lbFrame').src = videoUrl(p); $('lbFrame').classList.add('on'); }
+  } else {
+    lb.classList.remove('isvideo');
+    img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
+    img.src = imgUrl(p, 600);
+    img.onerror = () => { img.onerror = null; if (photos[current] === p) img.src = altImgUrl(p, 600); };   // 縮圖失敗就換備用主機
+    const full = imgUrl(p, 2400);
+    const hi = new Image(); hi.referrerPolicy = 'no-referrer';
+    hi.onload = () => { if (photos[current] === p) img.src = full; };
+    hi.onerror = () => {   // 大圖失敗：試備用主機，仍失敗就維持目前的縮圖
+      const h2 = new Image(); h2.referrerPolicy = 'no-referrer';
+      h2.onload = () => { if (photos[current] === p) img.src = h2.src; };
+      h2.src = altImgUrl(p, 2400);
+    };
+    hi.src = full;
+  }
+  $('lbName').textContent = `${current + 1} / ${photos.length}　${isVideo(p) ? '🎬 ' : ''}${new Date(p.c).toLocaleDateString('zh-TW')}`;
+  setUrl({ a: curAlbum.id, p: p.id }, false);
+  if (!playing) track('p', curAlbum.id, p.id);
+  schedule();
+}
+
+/* 自動播放時跳過影片（Drive 影片無法偵測播完） */
+function nextImage(from) {
+  const n = photos.length;
+  for (let k = 1; k <= n; k++) { const i = (from + k) % n; if (!isVideo(photos[i])) return i; }
+  return -1;
+}
+function schedule() {
+  clearTimeout(ssTimer);
+  const bar = $('ssBar');
+  bar.style.transition = 'none'; bar.style.width = '0';
+  if (!playing || current < 0) return;
+  if (isVideo(photos[current])) { setPlaying(false); toast('🎬 看影片時先暫停輪播，按 ▶ 繼續'); return; }
+  const ni = nextImage(current);
+  if (ni >= 0) { const pre = new Image(); pre.referrerPolicy = 'no-referrer'; pre.src = imgUrl(photos[ni], 2400); }
+  void bar.offsetWidth;
+  bar.style.transition = `width ${speed}ms linear`; bar.style.width = '100%';
+  ssTimer = setTimeout(() => { const i = nextImage(current); if (i >= 0) { current = i; showLb(); } }, speed);
+}
+async function setPlaying(on, silent) {
+  const can = photos.some(p => !isVideo(p));
+  playing = !!on && can;
+  $('lbPlay').textContent = playing ? '⏸' : '▶';
+  $('lbPlay').title = playing ? '暫停（空白鍵）' : '自動播放（空白鍵）';
+  $('lb').classList.toggle('playing', playing);
+  if (playing) {
+    try { if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (_) {}
+    if (isVideo(photos[current])) { current = nextImage(current); showLb(); return; }
+    if (!silent) toast('▶ 自動播放中，按空白鍵或 ⏸ 暫停');
+  } else if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  schedule(); poke();
+}
+function step(d) { if (current < 0) return; current = (current + d + photos.length) % photos.length; showLb(); }
+
+/* 播放時，滑鼠／手指不動 3 秒就隱藏按鈕 */
+function poke() {
+  $('lb').classList.remove('idle');
+  clearTimeout(idleT);
+  if (playing) idleT = setTimeout(() => $('lb').classList.add('idle'), 3000);
+}
+['mousemove', 'touchstart', 'click'].forEach(t => $('lb').addEventListener(t, poke, { passive: true }));
+// 點完按鈕就移開焦點，避免按空白鍵時按鈕又被觸發一次
+$('lb').addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b) b.blur(); });
+
+$('lbPlay').onclick = () => setPlaying(!playing);
+$('lbSpeed').onchange = e => { speed = Number(e.target.value); try { localStorage.setItem('ssSpeed', speed); } catch (_) {} schedule(); };
+$('lbFull').hidden = !document.fullscreenEnabled;
+$('lbFull').onclick = toggleFull;
+function toggleFull() {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else $('lb').requestFullscreen().catch(() => toast('這個瀏覽器不支援全螢幕'));
+}
+$('slideBtn').onclick = () => {
+  const i = photos.findIndex(p => !isVideo(p)); if (i < 0) return;
+  openLb(i); setPlaying(true);
+  if (document.fullscreenEnabled && !/Mobi|Android|iPhone/i.test(navigator.userAgent)) toggleFull();
+};
+
+$('lbPrev').onclick = () => step(-1);
+$('lbNext').onclick = () => step(1);
+$('lbClose').onclick = () => closeLb();
+$('lb').onclick = e => { if (e.target.id === 'lb') closeLb(); };
+$('lbDel').onclick = () => { const p = photos[current]; if (p) removePhoto(p.id); };
+$('lbHide').onclick = () => { const p = photos[current]; if (p) hidePhotoUi(p.id); };
+$('lbReport').onclick = () => {
+  if (!photos[current]) return;
+  setPlaying(false, true);
+  $('rpNote').value = ''; $('reportErr').textContent = '';
+  document.querySelector('#reportForm input[name=rs]').checked = true;
+  $('reportDlg').showModal();
+};
+$('lbShare').onclick = () => {
+  const p = photos[current]; if (!p) return;
+  share(baseUrl + '?a=' + encodeURIComponent(curAlbum.id) + '&p=' + encodeURIComponent(p.id));
+};
+/* LINE 一鍵分享：手機直接開 LINE App 選好友／群組；電腦開 LINE 官方分享頁 */
+function isMobile() {
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+         (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   // iPadOS
+}
+function lineShare(text, url) {
+  const u = isMobile()
+    ? 'https://line.me/R/share?text=' + encodeURIComponent(text + '\n' + url)
+    : 'https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text);
+  const a = document.createElement('a');
+  a.href = u; a.target = '_blank'; a.rel = 'noopener';
+  document.body.append(a); a.click(); a.remove();
+}
+function albumLink(a) { return baseUrl + '?a=' + encodeURIComponent(a.id); }
+$('lineBtn').onclick = () => {
+  if (curAlbum) lineShare(`📸 ${site.title}｜${curAlbum.name}（${albumMeta(curAlbum)}）`, albumLink(curAlbum));
+  else lineShare(`📸 ${site.title}｜${site.subtitle || '來看看我們的活動照片！'}`, baseUrl);
+};
+$('lbLine').onclick = () => {
+  const p = photos[current]; if (!p) return;
+  lineShare(`📸 ${curAlbum.name} ${isVideo(p) ? '的影片' : '的照片'}｜${site.title}`,
+            albumLink(curAlbum) + '&p=' + encodeURIComponent(p.id));
+};
+
+async function share(url) {
+  try {
+    if (navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent)) { await navigator.share({ title: site.title, url }); return; }
+    await navigator.clipboard.writeText(url); toast('🔗 已複製連結，可以貼到 LINE 囉');
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    window.prompt('複製這個連結：', url);
+  }
+}
+document.addEventListener('keydown', e => {
+  if (current < 0 || (e.target.closest && e.target.closest('input, select, textarea'))) return;
+  if (e.key === 'ArrowLeft') step(-1);
+  else if (e.key === 'ArrowRight') step(1);
+  else if (e.key === ' ') { e.preventDefault(); setPlaying(!playing); }
+  else if (e.key === 'f' || e.key === 'F') toggleFull();
+  else if (e.key === 'Escape' && !document.fullscreenElement) closeLb();
+  poke();
+});
+let tx = null;
+$('lb').addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
+$('lb').addEventListener('touchend', e => {
+  if (tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+});
+
+/* ========== 手機「⋯ 更多」選單：沿用原本的按鈕，點選單項目就是點原按鈕 ========== */
+const MORE_IDS = ['editBtn', 'refreshBtn', 'hiddenBtn', 'statsBtn', 'themeBtn', 'rescanBtn', 'acctBtn', 'helpBtn', 'adminBtn'];
+$('moreBtn').onclick = () => {
+  const grid = $('moreGrid'), danger = $('moreDanger');
+  grid.innerHTML = ''; danger.innerHTML = '';
+  const add = (box, id) => {
+    const src = $(id); if (!src || src.hidden) return;
+    const b = el('button', '', src.textContent.trim());
+    b.onclick = () => { $('moreDlg').close(); setTimeout(() => src.click(), 120); };
+    box.append(b);
+  };
+  MORE_IDS.forEach(id => add(grid, id));
+  add(danger, 'delAlbumBtn');
+  danger.hidden = !danger.children.length;
+  $('moreDlg').showModal();
+};
+$('moreClose').onclick = () => $('moreDlg').close();
+$('moreDlg').addEventListener('click', e => { if (e.target === $('moreDlg')) $('moreDlg').close(); });
+
+/* ========== 管理員 ========== */
+function updateButtons() {
+  const inAlbum = !!curAlbum;
+  $('backBtn').hidden = !inAlbum;
+  $('slideBtn').hidden = !(inAlbum && photos.some(p => !isVideo(p)));
+  const a = curAlbum;
+  $('newAlbumBtn').hidden = !(!inAlbum && can('album_new'));
+  $('catMgrBtn').hidden = !(!inAlbum && can('super'));
+  $('uploadBtn').hidden = !(inAlbum && can('upload', a));
+  $('editBtn').hidden = !(inAlbum && a.leaf && can('album_edit', a));
+  $('statsBtn').hidden = !can('super');
+  $('hiddenBtn').hidden = !can('hide');
+  $('refreshBtn').hidden = !(password && inAlbum);
+  $('delAlbumBtn').hidden = !(inAlbum && a.leaf && can('album_del', a));
+  $('rescanBtn').hidden = !(!inAlbum && can('super'));
+  $('themeBtn').hidden = !can('super');
+  $('acctBtn').hidden = !can('super');
+  $('helpBtn').hidden = !password;
+  const b = document.body.classList;
+  b.toggle('no-up', !!password && !can('upload', a));
+  b.toggle('no-edit', !!password && !can('edit', a));
+  b.toggle('no-hide', !!password && !can('hide', a));
+  b.toggle('no-del', !!password && !can('delete', a));
+}
+const REMEMBER_MS = 30 * 24 * 3600 * 1000;
+function setAdmin(pw, remember, user) {
+  password = pw;
+  me = pw ? normMe(user) : null;
+  document.body.classList.toggle('admin', !!pw);
+  $('adminBtn').textContent = pw ? '👋 登出' + (me.n && !me.sup ? '（' + me.n + '）' : '') : '🔑 管理';
+  try {
+    if (pw) { sessionStorage.setItem('pw', pw); sessionStorage.setItem('me', JSON.stringify(me)); }
+    else { sessionStorage.removeItem('pw'); sessionStorage.removeItem('me'); }
+  } catch (_) {}
+  try {
+    if (!pw) localStorage.removeItem('pwSave');
+    else if (remember) localStorage.setItem('pwSave', JSON.stringify({ pw: pw, me: me, exp: Date.now() + REMEMBER_MS }));
+  } catch (_) {}
+  updateButtons();
+  if (pw && can('hide')) refreshHiddenCount(); else $('hiddenCount').textContent = '';
+  if (curAlbum) renderAlbum(); else if (!$('homeView').hidden) renderHome();
+}
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+
+$('adminBtn').onclick = () => {
+  if (password) { setAdmin(null); toast('已登出'); return; }
+  let last = '';
+  try { last = localStorage.getItem('lastUser') || ''; } catch (_) {}
+  $('userInput').value = last; $('pwInput').value = ''; $('loginErr').textContent = '';
+  $('loginDlg').showModal(); (last ? $('pwInput') : $('userInput')).focus();
+};
+async function submitWith(form, errId, fn) {
+  const btn = form.querySelector('[type=submit]');
+  btn.disabled = true; $(errId).textContent = '';
+  try { await fn(); form.closest('dialog').close(); }
+  catch (e) { $(errId).textContent = errMsg(e); }
+  finally { btn.disabled = false; }
+}
+$('loginForm').onsubmit = e => {
+  e.preventDefault();
+  submitWith(e.target, 'loginErr', async () => {
+    const user = $('userInput').value.trim();
+    const pw = user + '\n' + $('pwInput').value;   // 帳號和密碼合成一個字串傳給後端
+    const u = normMe(await call('verifyPassword', pw));
+    try { localStorage.setItem('lastUser', user); } catch (_) {}
+    setAdmin(pw, $('pwRemember').checked, u);
+    toast(u.sup ? '🎉 總管，已進入管理模式' : '🎉 ' + u.n + '，已進入管理模式');
+  });
+};
+
+function currentTerm() {
+  const d = new Date(), y = d.getFullYear(), m = d.getMonth();   // m: 0=一月
+  if (m >= 7) return [y - 1911, '上學期'];
+  if (m === 0) return [y - 1912, '上學期'];
+  return [y - 1912, '下學期'];
+}
+$('newAlbumBtn').onclick = () => {
+  const [y, s] = currentTerm();
+  $('naYear').value = y; $('naSem').value = s; $('naName').value = ''; $('naTags').value = '';
+  fillCatSelect($('naCat'), '', '自動判斷（依名稱）');
+  $('albumErr').textContent = '';
+  $('albumDlg').showModal(); $('naName').focus();
+};
+$('albumForm').onsubmit = e => {
+  e.preventDefault();
+  submitWith(e.target, 'albumErr', async () => {
+    const res = await call('createAlbum', password, $('naYear').value, $('naSem').value, $('naName').value.trim(), $('naTags').value.trim(), $('naCat').value);
+    albums = res.albums;
+    toast('📁 已建立相簿');
+    setTimeout(() => openAlbum(res.album.id, null, true), 0);
+  });
+};
+
+$('editBtn').onclick = () => {
+  const a = curAlbum;
+  $('edYear').value = a.year || ''; $('edSem').value = a.sem || ''; $('edName').value = a.leaf || a.name;
+  $('edTags').value = (a.tags || []).join(' '); $('editErr').textContent = '';
+  fillCatSelect($('edCat'), a.catm || scoped() ? a.cat : '', '自動判斷（目前：' + (a.cat || '其他') + '）');
+  $('edDate').value = a.dsrc === 'manual' && a.date ? new Date(a.date).toISOString().slice(0, 7) : '';
+  $('editDlg').showModal(); $('edName').focus();
+};
+$('editForm').onsubmit = e => {
+  e.preventDefault();
+  submitWith(e.target, 'editErr', async () => {
+    const res = await call('editAlbum', password, curAlbum.id, {
+      year: $('edYear').value, sem: $('edSem').value, name: $('edName').value.trim(), tags: $('edTags').value.trim(),
+      date: $('edDate').value, cat: $('edCat').value });
+    albums = res.albums; replaceAlbum(res.album); curAlbum = res.album; renderAlbum();
+    toast('✏️ 已更新，Google Drive 資料夾也同步改好了');
+  });
+};
+
+$('delAlbumBtn').onclick = async () => {
+  const a = curAlbum; if (!a || !password) return;
+  const ans = prompt('確定要刪除整本相簿「' + a.name + '」嗎？\n\n裡面的 ' + a.count + ' 個照片／影片（包含子資料夾）會一起移到 Google Drive 垃圾桶，30 天內可以在 Drive 還原。\n\n請輸入「刪除」兩個字確認：');
+  if (ans === null) return;
+  if (ans.trim() !== '刪除') { toast('沒有輸入「刪除」，已取消'); return; }
+  const b = $('delAlbumBtn'); b.disabled = true;
+  try {
+    const res = await call('deleteAlbum', password, a.id);
+    albums = res.albums;
+    toast('🗑️ 已刪除「' + a.name + '」（可在 Drive 垃圾桶還原）');
+    showHome(true);
+  } catch (e) { toast(errMsg(e)); authFail(e); }
+  finally { b.disabled = false; }
+};
+
+$('refreshBtn').onclick = async () => {
+  const b = $('refreshBtn'); b.disabled = true;
+  try {
+    await call('refreshAlbumAdmin', password, curAlbum.id);
+    await openAlbum(curAlbum.id, null, false);
+    toast('🔄 已更新這本相簿');
+  } catch (e) { toast(errMsg(e)); authFail(e); }
+  finally { b.disabled = false; }
+};
+$('rescanBtn').onclick = async () => {
+  if (!confirm('要重新掃描整個 Google Drive 資料夾嗎？\n\n會在背景進行，資料夾很多時約需 10～30 分鐘，期間網站可以正常使用。\n（只是單一相簿有新照片的話，進到那本相簿按「🔄 重新整理這本」比較快）')) return;
+  try {
+    const r = await call('rescanAll', password);
+    toast(r.folders ? `🔄 已經在掃描中（已掃 ${r.folders} 個資料夾）` : '🔄 已開始在背景重新掃描，完成後重新整理頁面即可');
+  } catch (e) { toast(errMsg(e)); authFail(e); }
+};
+
+/* ========== 分類管理（管理員）：新增、改名、關鍵字、順序、顯示／隱藏 ========== */
+let catWork = [];
+function renderCatRows() {
+  const box = $('catRows'); box.innerHTML = '';
+  catWork.forEach((c, i) => {
+    const row = el('div', 'crow' + (c.on === false ? ' off' : ''));
+    const em = el('input'); em.type = 'text'; em.className = 'ce'; em.value = c.e || ''; em.maxLength = 4; em.title = '圖示（可貼上任何 emoji）';
+    em.oninput = () => { c.e = em.value; };
+    const nm = el('input'); nm.type = 'text'; nm.className = 'cn'; nm.value = c.n; nm.maxLength = 12; nm.placeholder = '分類名稱';
+    nm.oninput = () => { c.n = nm.value; };
+    const kw = el('input'); kw.type = 'text'; kw.className = 'ck'; kw.value = Array.isArray(c.k) ? c.k.join(' ') : (c.k || '');
+    kw.placeholder = '關鍵字，用空白分開（名稱有這些字就自動歸類）';
+    kw.oninput = () => { c.k = kw.value; };
+    const lab = el('label', 'cs'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = c.on !== false;
+    cb.onchange = () => { c.on = cb.checked; row.classList.toggle('off', !c.on); };
+    lab.append(cb, ' 顯示');
+    const up = el('button', '', '↑'), dn = el('button', '', '↓'), rm = el('button', 'rm', '🗑');
+    up.type = dn.type = rm.type = 'button';
+    up.title = '往上移（優先順序提高）'; dn.title = '往下移'; rm.title = '刪除這個分類';
+    up.disabled = i === 0; dn.disabled = i === catWork.length - 1;
+    up.onclick = () => { const t = catWork[i - 1]; catWork[i - 1] = catWork[i]; catWork[i] = t; renderCatRows(); };
+    dn.onclick = () => { const t = catWork[i + 1]; catWork[i + 1] = catWork[i]; catWork[i] = t; renderCatRows(); };
+    rm.onclick = () => { catWork.splice(i, 1); renderCatRows(); };
+    row.append(em, nm, kw, lab, up, dn, rm);
+    box.append(row);
+  });
+  if (!catWork.length) box.append(el('div', 'empty', '還沒有分類，按下方「＋ 新增分類」'));
+}
+function applyCatResult(res) {
+  CATS = res.cats; albums = res.albums; filt.cat = 'all';
+  if (!$('homeView').hidden) renderHome();
+}
+$('catMgrBtn').onclick = async () => {
+  $('catErr').textContent = ''; $('catRows').innerHTML = '<div class="empty">⏳ 載入中…</div>';
+  $('catDlg').showModal();
+  try {
+    const r = await call('getCategoryConfig', password);
+    catWork = r.cats.map(c => ({ o: c.n, n: c.n, e: c.e, k: c.k.slice(), on: c.on !== false }));
+    renderCatRows();
+  } catch (e) { $('catErr').textContent = errMsg(e); authFail(e); }
+};
+$('catAdd').onclick = () => {
+  catWork.push({ o: '', n: '', e: '🏷️', k: '', on: true });
+  renderCatRows();
+  const rows = $('catRows').querySelectorAll('.cn'); if (rows.length) rows[rows.length - 1].focus();
+};
+$('catCancel').onclick = () => $('catDlg').close();
+$('catSave').onclick = async () => {
+  const b = $('catSave'); b.disabled = true; $('catErr').textContent = '';
+  try {
+    const res = await call('saveCategories', password, catWork.map(c => ({ o: c.o || '', n: c.n, e: c.e, k: c.k, on: c.on !== false })));
+    applyCatResult(res);
+    $('catDlg').close();
+    toast('🏷️ 分類已更新，所有相簿已重新歸類');
+  } catch (e) { $('catErr').textContent = errMsg(e); authFail(e); }
+  finally { b.disabled = false; }
+};
+$('catReset').onclick = async () => {
+  if (!confirm('要還原成預設的分類嗎？\n\n你新增、改名、調整過的分類和關鍵字都會被取代。')) return;
+  try {
+    const res = await call('resetCategories', password);
+    applyCatResult(res);
+    catWork = res.full.map(c => ({ o: c.n, n: c.n, e: c.e, k: c.k.slice(), on: c.on !== false }));
+    renderCatRows(); toast('↩︎ 已還原成預設分類');
+  } catch (e) { $('catErr').textContent = errMsg(e); authFail(e); }
+};
+
+$('statsBtn').onclick = async () => {
+  try {
+    const url = await call('getStatsUrl', password);
+    if (!url) { toast('預覽模式沒有統計試算表'); return; }
+    window.open(url, '_blank');
+  } catch (e) { toast(errMsg(e)); authFail(e); }
+};
+
+/* ---- 主題 ---- */
+let pickTheme = null;
+function renderThemes() {
+  const list = $('themeList'); list.innerHTML = '';
+  Object.entries(THEMES).forEach(([k, t]) => {
+    const v = Object.assign({}, BASE_VARS, t.v);
+    const d = el('div', 'theme' + (k === pickTheme ? ' on' : ''));
+    const sw = el('div', 'sw'); sw.style.background = v.hero; sw.textContent = t.deco.join('');
+    const dots = el('div', 'dots');
+    [v.c1, v.c2, v.c3, v.c4].forEach(c => { const i = el('i'); i.style.background = c; dots.append(i); });
+    d.style.background = v.bg;
+    const nm = el('div', 'nm', t.name); nm.style.color = v.fg;
+    d.append(sw, dots, nm);
+    d.onclick = () => { pickTheme = k; applyTheme(k); renderThemes(); };
+    list.append(d);
+  });
+}
+$('themeBtn').onclick = () => {
+  pickTheme = THEMES[site.theme] ? site.theme : 'rainbow';
+  $('stTitle').value = site.title || ''; $('stSub').value = site.subtitle || ''; $('stContact').value = site.contact || '';
+  $('themeErr').textContent = '';
+  renderThemes(); $('themeDlg').showModal();
+};
+$('themeCancel').onclick = () => { applyTheme(site.theme); $('themeDlg').close(); };
+$('themeDlg').addEventListener('cancel', () => applyTheme(site.theme));
+$('themeForm').onsubmit = e => {
+  e.preventDefault();
+  submitWith(e.target, 'themeErr', async () => {
+    const s = await call('saveSettings', password, { theme: pickTheme, title: $('stTitle').value.trim(), subtitle: $('stSub').value.trim(), contact: $('stContact').value.trim() });
+    site = Object.assign({}, SITE_DEFAULT, s);
+    if (!s.title) site.title = SITE_DEFAULT.title;
+    applySite(); toast('🎨 已套用「' + THEMES[site.theme].name + '」主題');
+  });
+};
+
+/* ---- 👥 老師帳號（總管專用） ---- */
+let acctData = { perms: [], teachers: [] }, acctOpen = null;   // acctOpen：正在編輯的帳號 id（'new' = 新增）
+const DEFAULT_NEW_PERMS = ['album_new', 'upload', 'edit', 'hide'];
+function genPw() {
+  const ch = 'abcdefghjkmnpqrstuvwxyz23456789';
+  let s = '';
+  const r = new Uint32Array(8);
+  try { crypto.getRandomValues(r); } catch (_) { for (let i = 0; i < 8; i++) r[i] = Math.floor(Math.random() * 1e9); }
+  for (let i = 0; i < 8; i++) s += ch[r[i] % ch.length];
+  return s;
+}
+function catTag(n) { const c = CATS.find(x => x.n === n); return c ? c.e + ' ' + c.n : n; }
+function renderAccts() {
+  const box = $('acctList'); box.innerHTML = '';
+  const perms = acctData.perms.length ? acctData.perms : Object.entries(PERM_NAMES);
+  const list = acctData.teachers.slice();
+  if (acctOpen === 'new') list.unshift({ id: '', n: '', p: DEFAULT_NEW_PERMS.slice(), c: [], on: true, _new: true });
+  if (!list.length) box.append(el('div', 'empty', '還沒有老師帳號。按下方「＋ 新增老師帳號」，幫老師開一個吧！'));
+  list.forEach(t => {
+    const card = el('div', 'acard' + (t.on === false ? ' off' : ''));
+    const editing = t._new || acctOpen === t.id;
+    if (!editing) {
+      const top = el('div', 'top');
+      const nmS = el('span', 'nm', '👤 ' + t.n + ' ');
+      nmS.append(el('span', 'tg', '帳號：' + (t.u || t.n)));
+      top.append(nmS);
+      const eb = el('button', '', '✏️ 設定'); eb.type = 'button';
+      eb.onclick = () => { acctOpen = t.id; $('acctErr').textContent = ''; renderAccts(); };
+      top.append(eb);
+      const tags = el('div', 'tags');
+      if (t.on === false) tags.append(el('span', 'tg x', '⛔ 已停用'));
+      tags.append(el('span', 'tg c', t.c.length ? '只能管：' + t.c.map(catTag).join('、') : '所有分類'));
+      if (!t.p.length) tags.append(el('span', 'tg', '（沒有任何權限）'));
+      perms.forEach(([k, label]) => { if (t.p.indexOf(k) >= 0) tags.append(el('span', 'tg', '✓ ' + label)); });
+      card.append(top, tags);
+      box.append(card);
+      return;
+    }
+    const w = { n: t.n, u: t.u || '', p: t.p.slice(), c: t.c.slice(), on: t.on !== false };
+    card.append(el('div', 'title', t._new ? '＋ 新增老師帳號' : '✏️ ' + t.n));
+    card.append(el('label', '', '老師名稱（登入後會顯示，也會記在操作紀錄）'));
+    const nm = el('input'); nm.maxLength = 20; nm.placeholder = '例如：王小明老師、學務處'; nm.value = w.n;
+    card.append(nm);
+    card.append(el('label', '', '登入帳號（老師登入時要打的，2～20 個字、不能有空白，例如 wang）'));
+    const uI = el('input'); uI.maxLength = 20; uI.placeholder = '例如：wang、t0123、學務處'; uI.value = w.u;
+    uI.autocapitalize = 'off'; uI.autocomplete = 'off'; uI.spellcheck = false;
+    card.append(uI);
+    card.append(el('label', '', t._new ? '密碼（至少 6 個字）' : '重設密碼（不改請留空）'));
+    const pr = el('div', 'pwrow');
+    const pwI = el('input'); pwI.type = 'text'; pwI.autocomplete = 'off'; pwI.placeholder = t._new ? '自己打，或按右邊自動產生' : '留空 = 密碼不變';
+    const gb = el('button', '', '🎲 產生'); gb.type = 'button'; gb.onclick = () => { pwI.value = genPw(); };
+    pr.append(pwI, gb); card.append(pr);
+
+    card.append(el('div', 'sec', '可以使用的功能（勾選）'));
+    const pg = el('div', 'agrid');
+    perms.forEach(([k, label]) => {
+      const lb = el('label', 'ck'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = w.p.indexOf(k) >= 0;
+      cb.onchange = () => { w.p = w.p.filter(x => x !== k); if (cb.checked) w.p.push(k); };
+      lb.append(cb, label); pg.append(lb);
+    });
+    card.append(pg);
+    card.append(el('div', 'hint', '🔒 分類管理、網站主題、統計、全部重新掃描、帳號管理，只有總管可以使用。'));
+
+    card.append(el('div', 'sec', '可以管理哪些分類的相簿（都不勾 = 全部都能管）'));
+    const cg = el('div', 'agrid');
+    CATS.forEach(c => {
+      const lb = el('label', 'ck'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = w.c.indexOf(c.n) >= 0;
+      cb.onchange = () => { w.c = w.c.filter(x => x !== c.n); if (cb.checked) w.c.push(c.n); };
+      lb.append(cb, c.e + ' ' + c.n); cg.append(lb);
+    });
+    card.append(cg);
+
+    const onL = el('label', 'ck'); const onC = el('input'); onC.type = 'checkbox'; onC.checked = w.on;
+    onC.onchange = () => { w.on = onC.checked; };
+    onL.append(onC, '啟用這個帳號（取消勾選 = 暫時停用，老師就登入不了）');
+    onL.style.marginTop = '12px';
+    card.append(onL);
+
+    const acts = el('div', 'acts');
+    if (!t._new) {
+      const del = el('button', 'rm', '🗑️ 刪除帳號'); del.type = 'button';
+      del.onclick = async () => {
+        if (!confirm('確定要刪除「' + t.n + '」的帳號嗎？\n\n刪除後這位老師就不能登入了（已經上傳的照片不受影響）。')) return;
+        del.disabled = true;
+        try { acctData = await call('deleteTeacher', password, t.id); acctOpen = null; renderAccts(); toast('🗑️ 已刪除帳號'); }
+        catch (e) { $('acctErr').textContent = errMsg(e); authFail(e); del.disabled = false; }
+      };
+      acts.append(del);
+    }
+    const cancel = el('button', '', '取消'); cancel.type = 'button';
+    cancel.onclick = () => { acctOpen = null; $('acctErr').textContent = ''; renderAccts(); };
+    const save = el('button', 'primary', '💾 儲存'); save.type = 'button';
+    save.onclick = async () => {
+      const name = nm.value.trim(), login = uI.value.trim(), newPw = pwI.value.trim();
+      $('acctErr').textContent = '';
+      if (!name) { $('acctErr').textContent = '請輸入老師名稱'; nm.focus(); return; }
+      if (!/^\S{2,20}$/.test(login)) { $('acctErr').textContent = '登入帳號請用 2～20 個字，不能有空白'; uI.focus(); return; }
+      if (t._new && !newPw) { $('acctErr').textContent = '新帳號請設定密碼（可以按「🎲 產生」）'; pwI.focus(); return; }
+      if (newPw && newPw.length < 6) { $('acctErr').textContent = '密碼至少 6 個字'; pwI.focus(); return; }
+      save.disabled = true;
+      try {
+        acctData = await call('saveTeacher', password, { id: t.id || '', n: name, u: login, pw: newPw, p: w.p, c: w.c, on: w.on });
+        acctOpen = null; renderAccts();
+        if (newPw) alert('✅ 已儲存\n\n老師：' + name + '\n帳號：' + login + '\n密碼：' + newPw + '\n\n請把帳號和密碼交給老師（密碼之後就看不到了）。\n老師在網站按「🔑 管理」，輸入帳號和密碼就能登入。');
+        else if (t.u && t.u !== login) alert('✅ 已儲存\n\n「' + name + '」的登入帳號改成：' + login + '\n密碼沒有變，請通知老師。');
+        else toast('✅ 已儲存「' + name + '」的設定');
+      } catch (e) { $('acctErr').textContent = errMsg(e); authFail(e); save.disabled = false; }
+    };
+    acts.append(cancel, save);
+    card.append(acts);
+    box.append(card);
+    if (t._new) setTimeout(() => nm.focus(), 0);
+  });
+}
+$('acctBtn').onclick = async () => {
+  acctOpen = null; $('acctErr').textContent = '';
+  $('acctList').innerHTML = '<div class="empty">⏳ 載入中…</div>';
+  $('acctDlg').showModal();
+  try { acctData = await call('listTeachers', password); renderAccts(); }
+  catch (e) { $('acctList').innerHTML = ''; $('acctErr').textContent = errMsg(e); authFail(e); }
+};
+$('acctAdd').onclick = () => { acctOpen = 'new'; $('acctErr').textContent = ''; renderAccts(); $('acctList').scrollIntoView({ block: 'start' }); };
+$('acctLog').onclick = async () => {
+  try {
+    const url = await call('getStatsUrl', password);
+    if (!url) { toast('預覽模式沒有操作紀錄試算表'); return; }
+    window.open(url, '_blank');
+    toast('📋 操作紀錄在試算表的「操作紀錄」分頁（上傳每 10 分鐘彙整一次）');
+  } catch (e) { toast(errMsg(e)); authFail(e); }
+};
+
+function authFail(e) {
+  if (/密碼錯誤|錯太多次|嘗試次數|停用/.test(errMsg(e))) setAdmin(null);
+}
+
+/* ========== 上傳 ========== */
+$('uploadBtn').onclick = () => $('fileInput').click();
+$('drop').onclick = () => { if (canDrop()) $('fileInput').click(); };
+$('drop').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && canDrop()) { e.preventDefault(); $('fileInput').click(); } };
+if (window.matchMedia && matchMedia('(pointer: coarse)').matches) $('drop').textContent = '📤 點這裡選擇照片或影片（可一次多選）';
+$('fileInput').onchange = e => { uploadFiles([...e.target.files]); e.target.value = ''; };
+const canDrop = () => !!curAlbum && can('upload', curAlbum);
+['dragenter', 'dragover'].forEach(t => document.addEventListener(t, e => {
+  if (!canDrop()) return; e.preventDefault(); $('drop').classList.add('over');
+}));
+document.addEventListener('dragleave', e => { if (canDrop()) $('drop').classList.remove('over'); });
+document.addEventListener('drop', e => {
+  if (!canDrop()) return;
+  e.preventDefault(); $('drop').classList.remove('over');
+  uploadFiles([...e.dataTransfer.files]);
+});
+
+function readB64(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(',')[1]);
+    r.onerror = () => rej(r.error);
+    r.readAsDataURL(file);
+  });
+}
+
+/* 讀 JPEG 照片裡的拍攝時間（EXIF DateTimeOriginal），壓縮後這個資訊會不見，所以先讀出來 */
+async function exifDate(file) {
+  try {
+    const dv = new DataView(await file.slice(0, 256 * 1024).arrayBuffer());
+    if (dv.getUint16(0) !== 0xFFD8) return null;
+    let off = 2;
+    while (off + 10 < dv.byteLength) {
+      const marker = dv.getUint16(off), len = dv.getUint16(off + 2);
+      if (marker === 0xFFE1 && dv.getUint32(off + 4) === 0x45786966) {
+        const t = off + 10, le = dv.getUint16(t) === 0x4949;
+        const u16 = o => dv.getUint16(t + o, le), u32 = o => dv.getUint32(t + o, le);
+        const ifd = o => { const n = u16(o), tags = {}; for (let i = 0; i < n; i++) { const e = o + 2 + i * 12; tags[u16(e)] = u32(e + 8); } return tags; };
+        const ifd0 = ifd(u32(4));
+        const ex = ifd0[0x8769] ? ifd(ifd0[0x8769]) : {};
+        const at = ex[0x9003] || ex[0x9004] || ifd0[0x0132];
+        if (!at) return null;
+        let s = '';
+        for (let i = 0; i < 19; i++) s += String.fromCharCode(dv.getUint8(t + at + i));
+        const m = s.match(/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/);
+        return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : null;
+      }
+      if ((marker & 0xFF00) !== 0xFF00) break;
+      off += 2 + len;
+    }
+  } catch (_) {}
+  return null;
+}
+
+/* 上傳前在手機／電腦上先縮小照片：最長邊 2560 像素、JPEG 品質 0.85（也會去掉 GPS 位置） */
+const MAX_SIDE = 2560;
+async function prepareUpload(f) {
+  const orig = { blob: f, mime: f.type || 'image/heic', name: f.name, shot: null };
+  const isImg = /^image\//.test(f.type) || /\.(heic|heif)$/i.test(f.name);
+  if (!isImg || /gif$/i.test(f.type) || $('keepOrig').checked) return orig;
+  const shot = (/jpe?g$/i.test(f.type) ? await exifDate(f) : null) || f.lastModified || null;
+  orig.shot = shot;
+  const url = URL.createObjectURL(f);
+  try {
+    const img = new Image();
+    // iPhone Safari 可以直接讀 HEIC；其他瀏覽器讀不了、或 20 秒內讀不完（網路或手機太慢）就上傳原檔
+    await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('decode')); setTimeout(() => rej(new Error('timeout')), 20000); img.src = url; });
+    const w = img.naturalWidth, h = img.naturalHeight, sc = Math.min(1, MAX_SIDE / Math.max(w, h));
+    if (sc === 1 && f.size < 700 * 1024 && /jpe?g$/i.test(f.type)) return orig;   // 本來就很小
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * sc); c.height = Math.round(h * sc);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+    if (!blob || blob.size >= f.size) return orig;
+    return { blob, mime: 'image/jpeg', name: f.name.replace(/\.(heic|heif|png|webp|jpe?g)$/i, '') + '.jpg', shot };
+  } catch (_) {
+    return orig;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function uploadFiles(files) {
+  files = files.filter(f => /^(image|video)\//.test(f.type) || /\.(heic|heif)$/i.test(f.name));
+  if (!files.length || !canDrop()) return;
+  const album = curAlbum;
+  const prog = $('progress'); prog.style.display = 'block';
+  $('uploadBtn').disabled = true;
+  let ok = 0, fail = 0, done = 0, next = 0, busy = 0, stop = false;
+  const t0 = Date.now();
+  const show = () => {
+    const pct = Math.min(99, Math.round((done + busy * 0.4) / files.length * 100));
+    $('progText').textContent = '📤 上傳中：已完成 ' + done + ' / ' + files.length + ' 個';
+    $('progSub').textContent = '同時處理 3 個檔案，請不要關閉畫面或切換到別的 App' + (fail ? '（失敗 ' + fail + ' 個）' : '');
+    $('progBar').style.width = pct + '%';
+    $('progPct').textContent = pct + '%';
+  };
+  show();
+  // 同時上傳 3 張
+  const worker = async () => {
+    while (!stop && next < files.length) {
+      const f = files[next++];
+      busy++; show();
+      try {
+        const u = await prepareUpload(f);
+        if (u.blob.size > 40 * 1024 * 1024) {
+          throw new Error(/^video\//.test(f.type) ? '影片超過 40MB，請直接放到 Google Drive 資料夾' : '檔案太大（上限 40MB）');
+        }
+        const res = await call('uploadPhoto', password, album.id, u.name, u.mime, await readB64(u.blob), u.shot);
+        replaceAlbum(res.album);
+        // 先用手機上已壓縮好的照片當預覽，不用等 Drive 做縮圖（網路慢時差很多）
+        try { if (/^image\/(jpeg|png|webp|gif)/.test(u.mime)) { res.photo.data = URL.createObjectURL(u.blob); res.photo.local = 1; } } catch (_) {}
+        if (curAlbum && curAlbum.id === album.id) { photos.unshift(res.photo); renderAlbum(); }
+        ok++;
+      } catch (e) {
+        fail++; toast(f.name + ' 失敗：' + errMsg(e));
+        if (/密碼|嘗試次數/.test(errMsg(e))) { stop = true; authFail(e); }
+      }
+      busy--; done++; show();
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  $('progBar').style.width = '100%'; $('progPct').textContent = '100%';
+  $('progText').textContent = '🎉 上傳完成：成功 ' + ok + ' 個' + (fail ? '，失敗 ' + fail + ' 個' : '');
+  $('progSub').textContent = '花了 ' + Math.round((Date.now() - t0) / 1000) + ' 秒';
+  $('uploadBtn').disabled = false;
+  setTimeout(() => prog.style.display = 'none', 5000);
+}
+
+/* ========== 刪除 ========== */
+/* ========== 設為封面 ========== */
+async function setCoverTo(p) {
+  if (!p || !password) return;
+  try {
+    const a = await call('setCover', password, curAlbum.id, p.id);
+    replaceAlbum(a); renderAlbum(); toast('⭐ 已設為這本相簿的封面');
+  } catch (e) { toast(errMsg(e)); authFail(e); }
+}
+$('lbCover').onclick = () => setCoverTo(photos[current]);
+
+/* ========== 照片編輯（旋轉、亮度、對比、飽和度、色溫） ========== */
+const ed = { img: null, p: null, rot: 0, flip: false, b: 0, c: 0, s: 0, t: 0, raf: 0 };
+const edSliders = [['edB', 'b'], ['edC', 'c'], ['edS', 's'], ['edT', 't']];
+
+function edSyncUi() {
+  edSliders.forEach(([id, k]) => { $(id).value = ed[k]; $(id + 'v').textContent = (ed[k] > 0 ? '+' : '') + ed[k]; });
+}
+function edReset() { Object.assign(ed, { rot: 0, flip: false, b: 0, c: 0, s: 0, t: 0 }); edSyncUi(); edDraw(); }
+
+$('lbEdit').onclick = async () => {
+  const p = photos[current]; if (!p || !password || isVideo(p)) return;
+  setPlaying(false, true);
+  ed.p = p; ed.img = null;
+  $('edView').innerHTML = '<div class="msg">⏳ 載入原始照片中…</div>';
+  $('edErr').textContent = ''; $('edRestore').hidden = !p.e; $('edSave').disabled = true;
+  Object.assign(ed, { rot: 0, flip: false, b: 0, c: 0, s: 0, t: 0 }); edSyncUi();
+  $('editorDlg').showModal();
+  try {
+    const r = await call('getPhotoForEdit', password, curAlbum.id, p.id);
+    const img = new Image();
+    img.src = 'data:' + r.mime + ';base64,' + r.b64;
+    await img.decode();
+    if (ed.p !== p) return;
+    ed.img = img;
+    $('edView').innerHTML = ''; $('edView').append(el('canvas'));
+    if (r.converted) $('edNote').textContent = '這張是 HEIC 等格式，編輯後會存成 JPEG（最長邊 3000 像素）。原檔會自動備份，可以隨時還原。';
+    $('edSave').disabled = false;
+    edDraw();
+  } catch (e) {
+    $('edView').innerHTML = ''; $('edView').append(el('div', 'msg', '😵 ' + errMsg(e))); authFail(e);
+  }
+};
+
+/* 把目前的旋轉與調整畫到 canvas 上（maxSide：最長邊像素） */
+function edRender(canvas, maxSide) {
+  const iw = ed.img.naturalWidth, ih = ed.img.naturalHeight;
+  const sc = Math.min(1, maxSide / Math.max(iw, ih));
+  const w = Math.round(iw * sc), h = Math.round(ih * sc);
+  const rot = ((ed.rot % 360) + 360) % 360, swap = rot === 90 || rot === 270;
+  canvas.width = swap ? h : w; canvas.height = swap ? w : h;
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.rotate(rot * Math.PI / 180);
+  if (ed.flip) ctx.scale(-1, 1);
+  ctx.drawImage(ed.img, -w / 2, -h / 2, w, h);
+  ctx.restore();
+  if (!ed.b && !ed.c && !ed.s && !ed.t) return;
+  const im = ctx.getImageData(0, 0, canvas.width, canvas.height), d = im.data;
+  const bf = 1 + ed.b / 100, cf = 1 + ed.c / 100, sf = 1 + ed.s / 100, tw = ed.t * 0.6;
+  for (let i = 0; i < d.length; i += 4) {
+    let r = d[i] * bf, g = d[i + 1] * bf, b = d[i + 2] * bf;
+    r = (r - 128) * cf + 128; g = (g - 128) * cf + 128; b = (b - 128) * cf + 128;
+    const y = 0.299 * r + 0.587 * g + 0.114 * b;
+    r = y + (r - y) * sf; g = y + (g - y) * sf; b = y + (b - y) * sf;
+    d[i] = r + tw; d[i + 1] = g; d[i + 2] = b - tw;
+  }
+  ctx.putImageData(im, 0, 0);
+}
+function edDraw() {
+  if (!ed.img) return;
+  cancelAnimationFrame(ed.raf);
+  ed.raf = requestAnimationFrame(() => { const c = $('edView').querySelector('canvas'); if (c) edRender(c, 1100); });
+}
+edSliders.forEach(([id, k]) => $(id).addEventListener('input', e => { ed[k] = Number(e.target.value); edSyncUi(); edDraw(); }));
+$('edRotL').onclick = () => { ed.rot -= 90; edDraw(); };
+$('edRotR').onclick = () => { ed.rot += 90; edDraw(); };
+$('edFlip').onclick = () => { ed.flip = !ed.flip; edDraw(); };
+$('edReset').onclick = edReset;
+$('edAuto').onclick = () => {
+  if (!ed.img) return;
+  // 依照片平均亮度與明暗範圍，自動調整亮度和對比
+  const c = document.createElement('canvas'), save = { b: ed.b, c: ed.c, s: ed.s, t: ed.t };
+  Object.assign(ed, { b: 0, c: 0, s: 0, t: 0 }); edRender(c, 300); Object.assign(ed, save);
+  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  const hist = new Array(256).fill(0); let sum = 0, n = 0;
+  for (let i = 0; i < d.length; i += 16) { const y = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]); hist[y]++; sum += y; n++; }
+  let acc = 0, lo = 0, hi = 255;
+  for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc > n * 0.02) { lo = v; break; } }
+  acc = 0; for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc > n * 0.02) { hi = v; break; } }
+  const mean = sum / n;
+  ed.b = Math.max(-40, Math.min(40, Math.round((128 / Math.max(mean, 1) - 1) * 60)));
+  ed.c = Math.max(-10, Math.min(30, Math.round((220 / Math.max(hi - lo, 40) - 1) * 40)));
+  if (!ed.s) ed.s = 10;
+  edSyncUi(); edDraw();
+};
+$('edCancel').onclick = () => { ed.img = null; $('editorDlg').close(); };
+
+$('edSave').onclick = async () => {
+  const p = ed.p; if (!ed.img || !p) return;
+  if (!ed.rot && !ed.flip && !ed.b && !ed.c && !ed.s && !ed.t) { $('editorDlg').close(); return; }
+  const btn = $('edSave'); btn.disabled = true; btn.textContent = '⏳ 儲存中…'; $('edErr').textContent = '';
+  try {
+    const c = document.createElement('canvas');
+    edRender(c, 4000);
+    const dataUrl = c.toDataURL('image/jpeg', 0.92);
+    const res = await call('saveEditedPhoto', password, curAlbum.id, p.id, dataUrl.split(',')[1]);
+    replaceAlbum(res.album);
+    p.data = dataUrl; p.e = 1; p.v = res.v;
+    if (curAlbum.cover && curAlbum.cover.id === p.id) curAlbum.cover.v = res.v;
+    ed.img = null; $('editorDlg').close();
+    renderAlbum(); if (current >= 0 && photos[current] === p) showLb();
+    toast('✅ 已儲存，原檔已備份');
+  } catch (e) {
+    $('edErr').textContent = errMsg(e); authFail(e);
+  } finally { btn.disabled = false; btn.textContent = '💾 儲存'; }
+};
+
+$('edRestore').onclick = async () => {
+  const p = ed.p; if (!p || !confirm('要把這張照片還原成第一次編輯前的原圖嗎？')) return;
+  try {
+    const res = await call('restoreOriginal', password, curAlbum.id, p.id);
+    replaceAlbum(res.album);
+    delete p.data; p.e = 0; p.v = res.v;
+    ed.img = null; $('editorDlg').close();
+    renderAlbum(); if (current >= 0 && photos[current] === p) showLb();
+    toast('⏪ 已還原成原圖');
+  } catch (e) { $('edErr').textContent = errMsg(e); authFail(e); }
+};
+
+/* 從畫面上拿掉一張（刪除、隱藏、申請下架共用） */
+function removeLocal(p, album) {
+  if (album) replaceAlbum(album);
+  const idx = photos.indexOf(p);
+  if (idx < 0) return;
+  photos.splice(idx, 1); renderAlbum();
+  if (current >= 0) { if (!photos.length) closeLb(); else { current = Math.min(idx, photos.length - 1); showLb(); } }
+}
+
+async function removePhoto(id) {
+  const p = photos.find(x => x.id === id);
+  if (!p || !password || !confirm(`確定刪除？\n（會移到 Google Drive 垃圾桶，30 天內可還原）\n\n只是暫時不想公開的話，可以改用「🙈 隱藏」。`)) return;
+  try {
+    removeLocal(p, await call('deletePhoto', password, curAlbum.id, id));
+    toast('🗑️ 已刪除');
+  } catch (e) {
+    toast('刪除失敗：' + errMsg(e)); authFail(e);
+  }
+}
+
+async function hidePhotoUi(id) {
+  const p = photos.find(x => x.id === id);
+  if (!p || !password) return;
+  try {
+    removeLocal(p, await call('hidePhoto', password, curAlbum.id, id));
+    refreshHiddenCount();
+    toast('🙈 已隱藏，可在「隱藏 / 下架」恢復');
+  } catch (e) {
+    toast('隱藏失敗：' + errMsg(e)); authFail(e);
+  }
+}
+
+$('reportForm').onsubmit = e => {
+  e.preventDefault();
+  const p = photos[current]; if (!p) return;
+  submitWith(e.target, 'reportErr', async () => {
+    const reason = document.querySelector('#reportForm input[name=rs]:checked').value;
+    removeLocal(p, await call('reportPhoto', curAlbum.id, p.id, reason, $('rpNote').value.trim()));
+    toast('✅ 已送出，照片已隱藏，處室老師會盡快處理');
+  });
+};
+
+async function refreshHiddenCount() {
+  try {
+    const n = await call('countHidden', password);
+    $('hiddenCount').textContent = n ? ` (${n})` : '';
+  } catch (_) {}
+}
+
+$('hiddenBtn').onclick = async () => {
+  const list = $('hiddenList');
+  list.innerHTML = '<div class="empty"><span class="big">⏳</span>載入中…</div>';
+  $('hiddenDlg').showModal();
+  try {
+    const items = await call('listHidden', password);
+    renderHidden(items);
+  } catch (e) {
+    list.innerHTML = ''; list.append(el('div', 'empty', '載入失敗：' + errMsg(e))); authFail(e);
+  }
+};
+
+function renderHidden(items) {
+  const list = $('hiddenList'); list.innerHTML = '';
+  $('hiddenCount').textContent = items.length ? ` (${items.length})` : '';
+  if (!items.length) { list.innerHTML = '<div class="empty"><span class="big">🌈</span>目前沒有被隱藏的照片</div>'; return; }
+  items.forEach(x => {
+    const row = el('div', 'hitem');
+    const th = el('div', 'th');
+    if (x.thumb) { const im = el('img'); im.src = x.thumb; th.append(im); } else th.textContent = x.t === 'v' ? '🎬' : '🖼️';
+    const info = el('div', 'info');
+    info.append(el('b', '', x.album), el('br'),
+      new Date(x.at).toLocaleString('zh-TW', { dateStyle: 'short', timeStyle: 'short' }) + '・' + (x.by === '申請' ? '🚩 訪客申請下架' : '🙈 ' + (x.by && x.by !== '管理員' ? x.by : '管理員') + ' 隱藏'));
+    if (x.reason) { info.append(el('br'), el('span', 'rs', x.reason)); }
+    if (x.note) { info.append(el('br'), '「' + x.note + '」'); }
+    const acts = el('div', 'acts');
+    const rs = el('button', '', '↩️ 恢復顯示');
+    const rm = el('button', 'rm', '🗑️ 刪除');
+    rs.onclick = async () => {
+      rs.disabled = rm.disabled = true;
+      try {
+        const a = await call('restorePhoto', password, x.id);
+        if (a) replaceAlbum(a);
+        items.splice(items.indexOf(x), 1); renderHidden(items);
+        if (a && curAlbum && curAlbum.id === a.id) openAlbum(a.id, null, false);
+        toast('↩️ 已恢復到「' + x.album + '」');
+      } catch (e) { toast(errMsg(e)); rs.disabled = rm.disabled = false; authFail(e); }
+    };
+    rm.onclick = async () => {
+      if (!confirm('確定刪除？（移到 Google Drive 垃圾桶，30 天後自動永久刪除）')) return;
+      rs.disabled = rm.disabled = true;
+      try {
+        await call('deleteHidden', password, x.id);
+        items.splice(items.indexOf(x), 1); renderHidden(items);
+        toast('🗑️ 已刪除');
+      } catch (e) { toast(errMsg(e)); rs.disabled = rm.disabled = false; authFail(e); }
+    };
+    if (!can('delete')) rm.hidden = true;
+    acts.append(rs, rm);
+    row.append(th, info, acts);
+    list.append(row);
+  });
+}
+
+/* ========== 啟動 ========== */
+async function boot() {
+  const slowT = setTimeout(() => {
+    $('loading').innerHTML = '<span class="big">📷</span>相簿載入中…<br><small>第一次開啟需要久一點，請稍候</small>';
+  }, 12000);
+  let idx;
+  try {
+    idx = await call('getIndex');
+  } catch (e) {
+    clearTimeout(slowT);
+    $('loading').innerHTML = '<span class="big">😵</span>載入失敗：' + errMsg(e) + '<br><small>30 秒後自動重試</small>';
+    setTimeout(boot, 30000);
+    return;
+  }
+  clearTimeout(slowT);
+  albums = idx.albums; baseUrl = idx.baseUrl; aStats = idx.stats || {};
+  if (idx.cats && idx.cats.length) CATS = idx.cats;
+  site = Object.assign({}, SITE_DEFAULT, idx.settings || {});
+  if (!site.title) site.title = SITE_DEFAULT.title;
+  applySite();
+
+  const bb = $('buildBar');
+  bb.hidden = !(albums.length && idx.building);
+  if (!bb.hidden) {
+    bb.textContent = '📦 較舊的相簿還在背景整理中（已整理 ' + idx.building.folders + ' 個資料夾，還有 ' + idx.building.queue +
+      ' 個），先顯示已經整理好的。稍後重新整理頁面就能看到更多。';
+  }
+  // 第一次安裝、相簿還在背景整理中
+  if (!albums.length && idx.building !== undefined) {
+    const b = idx.building || { folders: 0, media: 0, queue: 1 };
+    $('loading').hidden = false;
+    $('loading').innerHTML = '<span class="big">📦</span>相簿第一次整理中…<br><small>已整理 ' + b.folders + ' 個資料夾、' +
+      b.media + ' 個照片／影片（還有 ' + b.queue + ' 個資料夾待整理）<br>資料夾很多時需要 10～30 分鐘，這個頁面會自動更新，不用一直重新整理</small>';
+    setTimeout(boot, 30000);
+    return;
+  }
+  if (boot.started) { if (!curAlbum) showHome(false); return; }
+  boot.started = true;
+  if (isGAS) {
+    google.script.history.setChangeHandler(e => route(e.location.parameter));
+    google.script.url.getLocation(loc => route(loc.parameter));
+  } else {
+    window.onpopstate = () => route(Object.fromEntries(new URLSearchParams(location.search)));
+    route(Object.fromEntries(new URLSearchParams(location.search)));
+  }
+}
+(function restoreLogin() {   // 重新整理頁面、或勾過「記住我」（30 天內）時自動登入；密碼被更換、帳號被停用就自動登出
+  let pw = null, u = null, rem = false;
+  try { pw = sessionStorage.getItem('pw'); u = JSON.parse(sessionStorage.getItem('me') || 'null'); } catch (_) {}
+  try {
+    const r = JSON.parse(localStorage.getItem('pwSave') || 'null');
+    if (r && r.pw && r.exp > Date.now()) { if (!pw || pw === r.pw) { pw = r.pw; u = u || r.me || null; rem = true; } }
+    else if (r) localStorage.removeItem('pwSave');
+  } catch (_) {}
+  if (!pw) return;
+  setAdmin(pw, rem, u || { sup: false, n: '', p: [], c: [] });
+  call('verifyPassword', pw).then(v => { if (password === pw) setAdmin(pw, rem, v); })
+    .catch(e => { if (password === pw && /密碼|停用|錯太多次|嘗試次數/.test(errMsg(e))) setAdmin(null); });
+})();
+if (!isGAS) toast('本機預覽模式（假資料），總管帳號 admin，密碼 demo');
+boot();
+</script>
+<div id="demoBar" style="position:fixed;left:10px;bottom:10px;z-index:99999;background:#1f2937;color:#fff;font:600 13px/1.5 system-ui,sans-serif;padding:7px 12px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.3);max-width:calc(100vw - 20px)">🧪 展示版・全部是假資料｜管理登入：admin / demo <button onclick="this.parentNode.remove()" aria-label="關閉" style="all:unset;cursor:pointer;padding:0 6px;margin-left:4px">✕</button></div></body>
+</html>

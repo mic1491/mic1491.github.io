@@ -175,6 +175,20 @@ def pick_downloads(assets: list[dict], repo_name: str, default_platforms: list[s
             "url": win_msi["browser_download_url"],
         })
 
+    # Windows 只有 .zip 時：x64 為主，ARM64 為輔
+    if not win_exe and not win_msi:
+        for keys, label, hint, primary in (
+            (("x86_64", "x64"), "下載 Windows 版", "解壓縮後直接開", True),
+            (("arm64",), "Windows (ARM)", "ARM 處理器專用", False),
+        ):
+            z = next((a for a in assets if a["name"].lower().endswith(".zip") and "windows" in a["name"].lower()
+                      and any(k in a["name"].lower() for k in keys)), None)
+            if z:
+                downloads.append({
+                    "label": label, "hint": hint, "os": "win", "primary": primary, "file": z["name"],
+                    "size": size_str(z.get("size", 0)), "url": z["browser_download_url"],
+                })
+
     if not downloads and any_zip:
         is_mac_only = default_platforms == ["macOS"]
         downloads.append({
@@ -237,6 +251,10 @@ def main():
             continue
 
         rel = api_get(f"https://api.github.com/repos/{owner}/{name}/releases/latest", token)
+        # 測試版（prerelease）不會出現在 latest，只有 catalog 標明 allowPrerelease 的才採用
+        if not rel and ov.get("allowPrerelease"):
+            rels = api_get(f"https://api.github.com/repos/{owner}/{name}/releases?per_page=5", token) or []
+            rel = next((r for r in rels if not r.get("draft")), None)
         version = None
         release_url = None
         published_at = None

@@ -450,13 +450,14 @@
         "macOS",
         "Windows"
       ],
-      "tagline": "免拆機檢查硬碟的健康、真實速度，還能抓出擴容假卡。（開發版）",
+      "tagline": "免拆機檢查硬碟的健康、真實速度，還能抓出擴容假卡。（測試版）",
       "audience": "適合買了 SSD、隨身碟或記憶卡，怕買到假貨的人",
       "highlights": [
         "查看主控晶片、顆粒種類與剩餘壽命，並標明是實測還是推測",
         "快速抽樣檢查隨身碟、記憶卡是不是虛標容量",
         "測速會繞過快取，並畫出持續寫入的掉速曲線"
-      ]
+      ],
+      "allowPrerelease": true
     },
     "ITDoctorTurboLite": {
       "displayName": "IT Doctor Lite 輕量降溫",

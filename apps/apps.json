@@ -1,6 +1,6 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2026-12-23T16:03:02Z",
+  "syncedAt": "2026-12-23T16:04:40Z",
   "count": 26,
   "apps": [
     {
@@ -881,7 +881,7 @@
       "repoUrl": null,
       "isNew": false,
       "story": {
-        "problem": "紙本登記看不到還剩幾組名額，常常撞期",
+        "problem": "紙本登記看不到還剩幾組名額",
         "users": "全校老師用手機預約圖書館空堂，館員在後台管理"
       }
     }

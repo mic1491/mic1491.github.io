@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>圖書館空堂預約｜GAS 專案 示範版</title>
+<script>window.DEMO_NS="booking-demo";</script>
+<script>
+/* 示範版用的假後端：在瀏覽器裡模擬 Google Apps Script 的服務，資料只存在這台瀏覽器（localStorage）。 */
+(function () {
+  var NS = window.DEMO_NS || 'gas-demo';
+  function lsGet(k, d) { try { var v = localStorage.getItem(NS + ':' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(NS + ':' + k, JSON.stringify(v)); } catch (e) {} }
+  window.DEMO_STORE = { get: lsGet, set: lsSet, reset: function () {
+    Object.keys(localStorage).forEach(function (k) { if (k.indexOf(NS + ':') === 0) localStorage.removeItem(k); });
+  } };
+
+  var DOW = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 };
+  function parts(date, tz) {
+    var f = new Intl.DateTimeFormat('en-GB', { timeZone: window.DEMO_TZ || undefined, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, weekday: 'short' });
+    var o = {}; f.formatToParts(date).forEach(function (p) { o[p.type] = p.value; });
+    if (o.hour === '24') o.hour = '00';
+    return o;
+  }
+  window.Session = { getScriptTimeZone: function () { return 'Asia/Taipei'; }, getActiveUser: function () { return { getEmail: function () { return 'demo@example.com'; } }; },
+    getEffectiveUser: function () { return { getEmail: function () { return 'demo@example.com'; } }; } };
+  window.Utilities = {
+    formatDate: function (d, tz, fmt) {
+      var o = parts(d instanceof Date ? d : new Date(d), tz);
+      var map = { yyyy: o.year, yy: o.year.slice(2), MM: o.month, M: String(+o.month), dd: o.day, d: String(+o.day), HH: o.hour, mm: o.minute, ss: o.second, u: String(DOW[o.weekday]),
+        E: o.weekday };
+      return fmt.replace(/yyyy|yy|MM|M|dd|d|HH|mm|ss|u|E/g, function (t) { return map[t]; });
+    },
+    DigestAlgorithm: { SHA_256: 'SHA_256', MD5: 'MD5' },
+    computeDigest: function (alg, s) { return String(s); },
+    base64EncodeWebSafe: function (s) { return btoa(unescape(encodeURIComponent(String(s)))).replace(/\+/g, '-').replace(/\//g, '_'); },
+    base64Encode: function (s) { return btoa(unescape(encodeURIComponent(String(s)))); },
+    getUuid: function () { return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }); },
+    sleep: function () {}
+  };
+  window.LockService = { getScriptLock: function () { return { waitLock: function () {}, tryLock: function () { return true; }, releaseLock: function () {}, hasLock: function () { return true; } }; } };
+  window.LockService.getDocumentLock = window.LockService.getScriptLock;
+
+  function props(key) {
+    return {
+      getProperty: function (k) { var p = lsGet(key, {}); return p.hasOwnProperty(k) ? p[k] : null; },
+      setProperty: function (k, v) { var p = lsGet(key, {}); p[k] = String(v); lsSet(key, p); return this; },
+      deleteProperty: function (k) { var p = lsGet(key, {}); delete p[k]; lsSet(key, p); return this; },
+      getProperties: function () { return lsGet(key, {}); },
+      setProperties: function (o) { var p = lsGet(key, {}); Object.keys(o).forEach(function (k) { p[k] = String(o[k]); }); lsSet(key, p); return this; },
+      getKeys: function () { return Object.keys(lsGet(key, {})); }
+    };
+  }
+  window.PropertiesService = { getScriptProperties: function () { return props('props'); }, getUserProperties: function () { return props('uprops'); },
+    getDocumentProperties: function () { return props('dprops'); } };
+
+  function cache() {
+    function all() { var c = lsGet('cache', {}), now = Date.now(), out = {}; Object.keys(c).forEach(function (k) { if (c[k][1] > now) out[k] = c[k]; }); return out; }
+    return {
+      get: function (k) { var c = all(); return c[k] ? c[k][0] : null; },
+      put: function (k, v, sec) { var c = all(); c[k] = [String(v), Date.now() + (sec || 600) * 1000]; lsSet('cache', c); },
+      remove: function (k) { var c = all(); delete c[k]; lsSet('cache', c); },
+      getAll: function (keys) { var c = all(), o = {}; keys.forEach(function (k) { if (c[k]) o[k] = c[k][0]; }); return o; },
+      putAll: function (o, sec) { var self = this; Object.keys(o).forEach(function (k) { self.put(k, o[k], sec); }); }
+    };
+  }
+  window.CacheService = { getScriptCache: cache, getUserCache: cache, getDocumentCache: cache };
+
+  function str(v) { return v == null ? '' : (v instanceof Date ? Utilities.formatDate(v, '', 'yyyy/MM/dd HH:mm:ss') : String(v).replace(/^'/, '')); }
+  var DT = /^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2}):(\d{2})$/;
+  function val(v) { var m = DT.exec(v); return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : (v !== '' && /^-?\d+(\.\d+)?$/.test(v) && !/^0\d/.test(v) ? Number(v) : v); }
+  function Sheet(name) { this.name = name; }
+  Sheet.prototype = {
+    rows: function () { return lsGet('sheet:' + this.name, []); },
+    save: function (r) { lsSet('sheet:' + this.name, r); },
+    getName: function () { return this.name; },
+    getLastRow: function () { return this.rows().length; },
+    getLastColumn: function () { return this.rows().reduce(function (m, r) { return Math.max(m, r.length); }, 0); },
+    appendRow: function (row) { var r = this.rows(); r.push(row.map(str)); this.save(r); return this; },
+    getDataRange: function () { return this.getRange(1, 1, Math.max(1, this.getLastRow()), Math.max(1, this.getLastColumn())); },
+    getRange: function (row, col, nr, nc) {
+      var sh = this; nr = nr || 1; nc = nc || 1;
+      if (typeof row === 'string') { var m = row.match(/^([A-Z]+)(\d+)$/); col = m[1].charCodeAt(0) - 64; row = +m[2]; }
+      function grid() { var r = sh.rows(), out = []; for (var i = 0; i < nr; i++) { var src = r[row - 1 + i] || [], line = []; for (var j = 0; j < nc; j++) line.push(src[col - 1 + j] == null ? '' : src[col - 1 + j]); out.push(line); } return out; }
+      function write(vals) { var r = sh.rows(); for (var i = 0; i < nr; i++) { var ri = row - 1 + i; while (r.length <= ri) r.push([]); for (var j = 0; j < nc; j++) { var cj = col - 1 + j; while (r[ri].length <= cj) r[ri].push(''); r[ri][cj] = str(vals[i][j]); } } sh.save(r); }
+      return {
+        getValues: function () { return grid().map(function (r) { return r.map(val); }); }, getDisplayValues: grid,
+        getValue: function () { return val(grid()[0][0]); }, getDisplayValue: function () { return grid()[0][0]; },
+        setValue: function (v) { var a = []; for (var i = 0; i < nr; i++) { a.push([]); for (var j = 0; j < nc; j++) a[i].push(v); } write(a); return this; },
+        setValues: function (v) { write(v); return this; },
+        clearContent: function () { return this.setValue(''); },
+        setNumberFormat: function () { return this; }, setFontWeight: function () { return this; }, setBackground: function () { return this; }
+      };
+    },
+    getMaxColumns: function () { return Math.max(26, this.getLastColumn()); }, insertColumnsAfter: function () { return this; },
+    deleteRow: function (i) { var r = this.rows(); r.splice(i - 1, 1); this.save(r); },
+    setFrozenRows: function () { return this; }, clear: function () { this.save([]); return this; }
+  };
+  var book = {
+    getSheetByName: function (n) { return lsGet('sheet:' + n, null) ? new Sheet(n) : null; },
+    insertSheet: function (n) { lsSet('sheet:' + n, []); return new Sheet(n); },
+    getSheets: function () { return Object.keys(localStorage).filter(function (k) { return k.indexOf(NS + ':sheet:') === 0; }).map(function (k) { return new Sheet(k.slice((NS + ':sheet:').length)); }); },
+    getId: function () { return 'demo'; }, getUrl: function () { return '#'; }
+  };
+  window.SpreadsheetApp = { openById: function () { return book; }, getActiveSpreadsheet: function () { return book; }, flush: function () {} };
+  function Ev(o) { this.o = o; }
+  Ev.prototype = {
+    getId: function () { return this.o.id; }, getTitle: function () { return this.o.title; }, getDescription: function () { return this.o.desc || ''; },
+    getLocation: function () { return this.o.loc || ''; }, getStartTime: function () { return new Date(this.o.s); }, getEndTime: function () { return new Date(this.o.e); },
+    isAllDayEvent: function () { return !!this.o.allDay; }, getTag: function () { return null; },
+    setTitle: function (t) { this.o.title = t; upd(this.o); return this; }, setDescription: function (t) { this.o.desc = t; upd(this.o); return this; },
+    setLocation: function (t) { this.o.loc = t; upd(this.o); return this; },
+    deleteEvent: function () { lsSet('events', lsGet('events', []).filter(function (x) { return x.id !== this.o.id; }, this)); }
+  };
+  function upd(o) { var a = lsGet('events', []); a.forEach(function (x, i) { if (x.id === o.id) a[i] = o; }); lsSet('events', a); }
+  var calendar = {
+    getName: function () { return '示範日曆'; }, getId: function () { return 'demo'; },
+    getEvents: function (a, b) { var s = +a, e = +b; return lsGet('events', []).filter(function (x) { return x.s < e && x.e > s; }).sort(function (x, y) { return x.s - y.s; }).map(function (x) { return new Ev(x); }); },
+    createEvent: function (title, s, e, opt) { opt = opt || {}; var o = { id: 'ev' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: title, s: +s, e: +e, desc: opt.description || '', loc: opt.location || '' };
+      var a = lsGet('events', []); a.push(o); lsSet('events', a); return new Ev(o); },
+    createAllDayEvent: function (title, d, opt) { var s = new Date(d); s.setHours(0, 0, 0, 0); var o = this.createEvent(title, s, new Date(+s + 864e5), opt); o.o.allDay = true; upd(o.o); return o; }
+  };
+  window.CalendarApp = { getCalendarById: function () { return calendar; }, getDefaultCalendar: function () { return calendar; },
+    getEventById: function (id) { var x = lsGet('events', []).filter(function (y) { return y.id === id; })[0]; return x ? new Ev(x) : null; } };
+  window.UrlFetchApp = { fetch: function () { return { getContentText: function () { return '{}'; }, getResponseCode: function () { return 200; } }; } };
+  window.MailApp = { sendEmail: function () {} }; window.GmailApp = { sendEmail: function () {} };
+  window.ContentService = { createTextOutput: function (s) { return { setMimeType: function () { return s; } }; }, MimeType: { JSON: 'json' } };
+  window.HtmlService = { createHtmlOutputFromFile: function () { return { getContent: function () { return ''; } }; } };
+  window.ScriptApp = { getService: function () { return { getUrl: function () { return location.href.split('?')[0]; } }; } };
+
+  function runner(succ, fail, user) {
+    return new Proxy({}, { get: function (_, name) {
+      if (name === 'withSuccessHandler') return function (f) { return runner(f, fail, user); };
+      if (name === 'withFailureHandler') return function (f) { return runner(succ, f, user); };
+      if (name === 'withUserObject') return function (u) { return runner(succ, fail, u); };
+      return function () {
+        var args = JSON.parse(JSON.stringify(Array.prototype.slice.call(arguments)));
+        setTimeout(function () {
+          try {
+            if (window.DEMO_BEFORE_CALL) window.DEMO_BEFORE_CALL(name);
+            var fn = window.__GAS && window.__GAS[name];
+            if (typeof fn !== 'function') throw new Error('示範版沒有這個功能：' + name);
+            var r = fn.apply(null, args);
+            if (succ) succ(r === undefined ? undefined : JSON.parse(JSON.stringify(r)), user);
+          } catch (e) { if (fail) fail(e instanceof Error ? e : new Error(String(e)), user); else console.error(e); }
+        }, 120 + Math.random() * 180);
+      };
+    } });
+  }
+  window.google = window.google || {};
+  window.google.script = { run: runner(), host: { close: function () {}, setHeight: function () {}, setWidth: function () {}, origin: location.origin, editor: { focus: function () {} } },
+    url: { getLocation: function (cb) { var q = {}, qs = {}; new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; (qs[k] = qs[k] || []).push(v); }); cb({ parameter: q, parameters: qs, hash: location.hash.slice(1) }); } },
+    history: { push: function () {}, replace: function () {}, setChangeHandler: function () {} } };
+})();
+
+HtmlService.createHtmlOutputFromFile = function (f) { return { getContent: function () {
+  try { var x = new XMLHttpRequest(); x.open('GET', 'pics/' + f.replace(/[^\w]/g, '') + '.txt', false); x.send(); return x.status === 200 ? x.responseText.trim() : ''; } catch (e) { return ''; } } }; };
+</script>
+<script>
+window.__GAS = (function () {
+
+const CONFIG = {
+  SHEET_NAME: '借用紀錄',
+  DASHBOARD_PASSWORD: 'demo1234',
+  LINE_CHANNEL_ACCESS_TOKEN: '',
+  LINE_USER_ID: '',
+  ADMIN_IDS: '',
+  CALENDAR_ID: 'demo',
+  CENTRAL_SHEET_ID: 'demo',
+  MAX_DAYS_AHEAD: 14,
+  SEMESTER_END_DATE: calcSemesterEndDate() // 📅 自動推算學期結束日
+};
+
+function calcSemesterEndDate() {
+  const OVERRIDES = {
+  };
+  const today = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
+  const y = Number(today.slice(0, 4));
+  return [`${y}-01-20`, `${y}-06-30`, `${y + 1}-01-20`]
+    .map(d => OVERRIDES[d] || d)
+    .find(d => d >= today);
+}
+
+const TIME_MAP = {
+  "第一節": { start: "08:10", end: "09:00" }, "第二節": { start: "09:10", end: "10:00" },
+  "第三節": { start: "10:10", end: "11:00" }, "第四節": { start: "11:05", end: "11:55" },
+  "第五節": { start: "12:50", end: "13:40" }, "第六節": { start: "13:50", end: "14:40" },
+  "第七節": { start: "14:50", end: "15:40" }, "第八節": { start: "15:55", end: "16:45" }
+};
+
+const PERIOD_ORDER = ["第一節", "第二節", "第三節", "第四節", "第五節", "第六節", "第七節", "第八節"];
+const PURPOSE_OPTIONS = ["自修看書", "電腦查資料", "小組討論", "公播區", "班級借閱", "其他"];
+
+function parseSlot(timeSlot) {
+  const raw = String(timeSlot).trim();
+  const parts = raw.split('+').map(s => s.trim());
+  const slotKey  = parts[0];
+  const slotKey2 = parts[1] || null;
+  const t1 = TIME_MAP[slotKey];
+  if (!t1) return null;
+  const t2 = slotKey2 ? TIME_MAP[slotKey2] : null;
+  if (slotKey2 && !t2) return null;
+  return {
+    slotKey,
+    slotKey2,
+    startTime: t1.start,
+    endTime:   t2 ? t2.end : t1.end,
+    label:     slotKey2 ? `${slotKey}+${slotKey2}` : slotKey
+  };
+}
+
+function doGet(e) {
+  return HtmlService.createHtmlOutputFromFile('Index').setTitle('圖書館預約系統').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+function addReport(data) {
+  return addReport_(Object.assign({}, data, { _reporterLineId: '' }));
+}
+
+function addReport_(input) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    const data = cleanData_(input);
+    if (data.role === '學生' && !data.student_id) return { success: false, error: '請輸入學號' };
+    const hasCustomCode = input.cancel_code != null && String(input.cancel_code).trim() !== '';
+    const customCode = hasCustomCode ? cleanCancelCode_(input.cancel_code) : '';
+    if (hasCustomCode && !customCode) return { success: false, error: '取消碼請輸入 4 位數字喔！' };
+    const slot = parseSlot(data.time_slot);
+    const keys = slotKeys_(slot);
+    if (!keys) return { success: false, error: '無效的節次，請重新選擇。' };
+
+    const day = new Date(String(data.date).replace(/-/g, '/'));
+    if (isNaN(day.getTime())) return { success: false, error: '日期格式錯誤。' };
+    const cleanDate = fmtDate_(day);
+    const now = new Date();
+
+    const start = at_(cleanDate, slot.startTime), end = at_(cleanDate, slot.endTime);
+    if (start < now) return { success: false, error: '⛔ 泡芙沒辦法預約過去的時間喔！🐾' };
+    const maxDate = new Date();
+    maxDate.setDate(now.getDate() + CONFIG.MAX_DAYS_AHEAD);
+    if (cleanDate > fmtDate_(maxDate)) return { success: false, error: `⛔ 目前僅開放 ${CONFIG.MAX_DAYS_AHEAD} 天內的預約喔！🐾` };
+    const closed = closedReason_(cleanDate, getClosedDays_());
+    if (closed) return { success: false, error: `⛔ ${cleanDate} ${closed}，不開放預約喔！🐾` };
+
+    const sheet = getSheet_();
+    const codeCol = cancelCodeCol_(sheet);
+    const rows = sheet.getDataRange().getValues();
+    const dup = findDuplicate_(rows, data, cleanDate, keys);
+    if (dup) return { success: false, error: `提醒：您在此時段已有預約 (單號 #${dup})！🐾` };
+
+    const cal = CalendarApp.getCalendarById(CONFIG.CALENDAR_ID);
+    if (seatsLeft_(dayEvents_(cal, cleanDate), cleanDate, keys, data.place) <= 0) return { success: false, error: `該節次已滿 ${MAX_GROUPS} 組預約囉！` };
+
+    const id = getNextId_(sheet), code = customCode || newCancelCode_();
+    appendBooking_(sheet, codeCol, id, now, data, cleanDate, '', code);
+    const who = data.role ? `${data.name} ${data.role}` : data.name;
+    cal.createEvent(`[預約] [${data.class_name}] ${who}${placeTag_(data.place)}`, start, end, eventOptions_(data.place, `目的: ${data.purpose}\n單號: #${id}`));
+    return { id: id, success: true, cancelCode: code };
+  } catch (err) { return { success: false, error: `系統錯誤：${err.message}` }; }
+  finally { lock.releaseLock(); }
+}
+
+function addSemesterReport(input) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+    const data = cleanData_(Object.assign({}, input, { _reporterLineId: '' }));
+    if (data.role === '學生' && !data.student_id) return { success: false, error: '請輸入學號' };
+    const hasCustomCode = input.cancel_code != null && String(input.cancel_code).trim() !== '';
+    const customCode = hasCustomCode ? cleanCancelCode_(input.cancel_code) : '';
+    if (hasCustomCode && !customCode) return { success: false, error: '取消碼請輸入 4 位數字喔！' };
+    const slot = parseSlot(data.time_slot);
+    const keys = slotKeys_(slot);
+    if (!keys) return { success: false, error: '無效的節次，請重新選擇。' };
+
+    const startDate = new Date(String(data.date).replace(/-/g, '/'));
+    if (isNaN(startDate.getTime())) return { success: false, error: '日期格式錯誤。' };
+    const dow = startDate.getDay();
+    if (dow === 0 || dow === 6) return { success: false, error: '⛔ 週末休館，不開放預約！' };
+    const now = new Date(), first = fmtDate_(startDate);
+    if (at_(first, slot.startTime) < now) return { success: false, error: '⛔ 不能預約過去的時間！' };
+    const semEnd = at_(CONFIG.SEMESTER_END_DATE, '23:59');
+    if (startDate > semEnd) return { success: false, error: `⛔ 已超過學期結束日 (${CONFIG.SEMESTER_END_DATE})！` };
+    const picked = Array.isArray(input.dates) ? [...new Set(input.dates.map(String))].sort() : [];
+    if (picked.length > 30 || picked.some(d => !/^\d{4}-\d{2}-\d{2}$/.test(d) || rowDate_(d) !== d || d < first || d > CONFIG.SEMESTER_END_DATE)) return { success: false, error: '日期有誤，請重新選擇。' };
+    const list = picked.slice();
+    if (!list.length) for (let cur = new Date(startDate); cur <= semEnd; cur.setDate(cur.getDate() + 7)) list.push(fmtDate_(cur));
+
+    const sheet = getSheet_();
+    const codeCol = cancelCodeCol_(sheet);
+    const rows = sheet.getDataRange().getValues();
+    const cal = CalendarApp.getCalendarById(CONFIG.CALENDAR_ID);
+    const closedDays = getClosedDays_();
+    const groupId = 'SEM-' + Utilities.formatDate(now, 'Asia/Taipei', 'yyyyMMddHHmmss');
+    const code = customCode || newCancelCode_();
+    const who = data.role ? `${data.name} ${data.role}` : data.name;
+    const created = [], skipped = [];
+    let nextId = getNextId_(sheet);
+
+    for (const d of list) {
+      const closed = closedReason_(d, closedDays);
+      if (closed) { skipped.push(`${d}(${closed})`); continue; }
+      if (findDuplicate_(rows, data, d, keys)) { skipped.push(`${d}(重複)`); continue; }
+      if (seatsLeft_(dayEvents_(cal, d), d, keys, data.place) <= 0) { skipped.push(`${d}(已滿)`); continue; }
+      const id = nextId++;
+      appendBooking_(sheet, codeCol, id, now, data, d, groupId, code);
+      cal.createEvent(`${input.multi ? '[預約] ' : '[學期]'}[${data.class_name || data.name}] ${who}${placeTag_(data.place)}`, at_(d, slot.startTime), at_(d, slot.endTime), eventOptions_(data.place, `目的: ${data.purpose}\n單號: #${id}\n群組: ${groupId}`));
+      created.push(id);
+    }
+    if (created.length === 0) return { success: false, error: '⛔ 無可建立的週次（全部重複、已滿或休館）' };
+    return { success: true, groupId, count: created.length, firstId: created[0], skipped: skipped.length, skippedList: skipped, semesterEnd: picked.length ? picked[picked.length - 1] : CONFIG.SEMESTER_END_DATE, cancelCode: code };
+  } catch (err) { return { success: false, error: `系統錯誤：${err.message}` }; }
+  finally { lock.releaseLock(); }
+}
+
+function cancelBooking_(id, uid, isAdmin) {
+  const sheet = getSheet_();
+  const d = sheet.getDataRange().getValues(), h = d[0];
+  for (let i = 1; i < d.length; i++) {
+    if (String(d[i][h.indexOf('id')]) !== String(id)) continue;
+    const owner = String(d[i][h.indexOf('reporterLineId')] || '');
+    if (!isAdmin && (!owner || owner !== String(uid))) return { success: false, error: '權限不足' };
+    if (d[i][h.indexOf('status')] === '已取消') return { success: false, error: '已經取消過囉' };
+    cancelRow_(sheet, d, i);
+    return { success: true };
+  }
+  return { success: false, error: '找不到該單號喔' };
+}
+
+function cancelRow_(sheet, d, i) {
+  const h = d[0], id = d[i][h.indexOf('id')];
+  sheet.getRange(i + 1, h.indexOf('status') + 1).setValue('已取消');
+  sheet.getRange(i + 1, h.indexOf('isClosed') + 1).setValue(1);
+  try {
+    const date = rowDate_(d[i][h.indexOf('date')]);
+    const idPattern = new RegExp(`#${Number(id)}(?!\\d)`); // 避免 #1 誤刪 #12
+    dayEvents_(CalendarApp.getCalendarById(CONFIG.CALENDAR_ID), date)
+      .forEach(ev => { if (idPattern.test(ev.getDescription() || '')) ev.deleteEvent(); });
+  } catch (e) { console.error('日曆刪除失敗 #' + id + '：' + e.message); }
+}
+
+function getAddressBookSheet_() {
+  const ss = SpreadsheetApp.openById(CONFIG.CENTRAL_SHEET_ID);
+  return ss.getSheetByName('通訊錄') || ss.insertSheet('通訊錄');
+}
+
+function lookupAddressBook_(uid) {
+  const d = getAddressBookSheet_().getDataRange().getValues();
+  for (let i = 1; i < d.length; i++) {
+    if (String(d[i][0]) === String(uid)) {
+      return { found: true, name: d[i][1], role: d[i][2], department: d[i][3], className: d[i][4], studentId: d[i][5] };
+    }
+  }
+  return { found: false };
+}
+
+function saveToAddressBook_(uid, n, r, d, c, s) {
+  const sheet = getAddressBookSheet_(), data = sheet.getDataRange().getValues(), now = new Date();
+  for (let i = 1; i < data.length; i++) {
+    if (String(data[i][0]) === String(uid)) {
+      sheet.getRange(i+1, 2, 1, 5).setValues([[n, r||'', d||'', c||'', s||'']]);
+      sheet.getRange(i+1, 8).setValue(now);
+      return;
+    }
+  }
+  sheet.appendRow([uid, n, r||'', d||'', c||'', s||'', now, now]);
+}
+
+function touchAddressBook_(uid) {
+  const s = getAddressBookSheet_(), d = s.getRange(2, 1, s.getLastRow()-1, 1).getValues();
+  for (let i = 0; i < d.length; i++) if (String(d[i][0]) === String(uid)) s.getRange(i+2, 8).setValue(new Date());
+}
+
+function parseBindCommand(t) {
+  const mStudent = t.match(/^學生\s+(\S+)\s+(\S+)\s+(\S+)/);
+  if (mStudent) return { name: mStudent[1], role: '學生', department: '', className: mStudent[2], studentId: mStudent[3], isStudent: true };
+  const mStaff = t.match(/^綁定\s+(\S+)\s+(\S+)/);
+  if (mStaff) return { name: mStaff[1], role: '老師', department: mStaff[2], className: '', studentId: '', isStudent: false };
+  return null;
+}
+
+function doPost(e) {
+  try {
+    const body = JSON.parse(e.postData.contents);
+    if (!body.events) return jsonResponse({ status: 'ok' });
+
+    body.events.forEach(function (event) {
+      const replyToken = event.replyToken;
+      const userId = event.source.userId;
+
+      if (event.type === 'message' && event.message.type === 'text') {
+        const userMessage = event.message.text.trim();
+        const parsedBind = parseBindCommand(userMessage);
+
+        if (parsedBind) {
+          saveToAddressBook_(userId, parsedBind.name, parsedBind.role, parsedBind.department, parsedBind.className, parsedBind.studentId);
+          replyToLine_(replyToken, `✨ 綁定成功！(๑>ᴗ<๑)\n泡芙記住 ${parsedBind.name} ${parsedBind.role} 囉！🐾`);
+          return;
+        }
+
+        const userProfile = lookupAddressBook_(userId);
+        if (userProfile.found) touchAddressBook_(userId);
+
+        let command = "", args = [];
+        if (userMessage.startsWith("取消")) { command = "取消"; args = ["取消", userMessage.replace("取消", "").trim()]; }
+        else if (userMessage.startsWith("查詢")) { command = "查詢"; args = ["查詢", userMessage.replace("查詢", "").trim()]; }
+        else if (userMessage === "我的預約" || userMessage === "我的") { command = "我的預約"; }
+        else if (userMessage === "選單" || userMessage === "指令" || userMessage === "功能" || userMessage === "幫助") { command = "選單"; }
+        else { args = userMessage.split(/\s+/); command = args[0]; }
+
+        if (command === '預約') {
+          if (!userProfile.found) { replyToLine_(replyToken, "⛔ 泡芙還不認識你耶～請先完成綁定喔！"); }
+          else if (args.length < 4) { replyWithQuickReplies_(replyToken, "哎呀！忘了打「目的」嗎？🐾\n請選擇，或直接輸入：", PURPOSE_OPTIONS); }
+          else {
+            const result = addReport_({
+              student_id: userProfile.studentId || userProfile.department,
+              name: userProfile.name, role: userProfile.role,
+              class_name: userProfile.className || userProfile.department,
+              date: args[1], time_slot: args[2], purpose: args.slice(3).join(''), _reporterLineId: userId
+            });
+            replyToLine_(replyToken, result.success ? `🎉 預約成功！單號 #${result.id}\n申請人: ${userProfile.name} ${userProfile.role} 💖` : result.error);
+            if (result.success) pushToLine_(CONFIG.LINE_USER_ID, `🔔【新預約】 #${result.id} - ${userProfile.name} ${userProfile.role}`);
+          }
+        }
+        else if (command === '取消') {
+          if (!args[1]) replyToLine_(replyToken, "請輸入：取消 [單號] 喔！🐾");
+          else {
+            const res = cancelBooking_(args[1], userId, isLineAdmin_(userId));
+            replyToLine_(replyToken, res.success ? `✅ 單號 #${args[1]} 取消成功！` : `❌ 失敗：${res.error}`);
+          }
+        }
+        else if (command === '查詢') { replyToLine_(replyToken, args[1] ? queryAvailability(args[1]) : "請輸入：查詢 04-10 喔！✨"); }
+        else if (command === '我的預約') { replyToLine_(replyToken, listMyBookings_(userId)); }
+        else if (command === '選單') {
+          let menuMsg = "🎀 【泡芙選單】 🎀\n" +
+                        "🔍 查詢 [日期] (例: 查詢 04-10)\n" +
+                        "📝 預約 [日期] [節次] [目的]\n" +
+                        "📋 我的預約 (查看你的預約單號)\n" +
+                        "❌ 取消 [單號] (例: 取消 12)\n" +
+                        "👤 綁定 姓名 單位 / 學生 姓名 班級 學號";
+          replyToLine_(replyToken, menuMsg);
+        }
+        else {
+          replyToLine_(replyToken, "❓ 哎呀，泡芙聽不懂呢...\n輸入「選單」看看泡芙能幫什麼忙喔！🐾");
+        }
+      }
+    });
+    return jsonResponse({ status: 'ok' });
+  } catch (err) { return jsonResponse({ error: err.message }); }
+}
+
+function queryAvailability(dateStr) {
+  try {
+    if (!/^[\d\-\/]+$/.test(dateStr)) { return "⛔ 請輸入像是「04-10」的日期格式喔！🐾"; }
+    let cleanDate = new Date().getFullYear() + '-' + dateStr.replace(/\//g, '-').trim();
+    let testDate = new Date(cleanDate.replace(/-/g,'/'));
+    if(isNaN(testDate.getTime())) return "⛔ 日期格式怪怪的喔！🐾";
+
+    const cal = CalendarApp.getCalendarById(CONFIG.CALENDAR_ID);
+    let msg = `📊 ${dateStr} 空位：\n`;
+    let now = new Date();
+    let hasPastSlot = false;
+
+    PERIOD_ORDER.forEach(p => {
+      let t = TIME_MAP[p], s = new Date(cleanDate.replace(/-/g,'/') + " " + t.start);
+      let evs = cal.getEvents(s, new Date(cleanDate.replace(/-/g,'/') + " " + t.end));
+      let left = MAX_GROUPS - evs.filter(ev => countsForCapacity_(ev) && eventPlace_(ev) === MAIN_PLACE).length, timePassed = s < now;
+      if (timePassed) hasPastSlot = true;
+      let units = evs.map(ev => { let m = ev.getTitle().match(/\[([^\]]+)\]/); return m ? m[1] : "佔用"; }).join(', ');
+      msg += `${p}：${left <= 0 ? '❌ 滿' : `✅ 剩 ${left} 班/單位`} ${units ? `(${units})` : ''} ${timePassed ? '⛔已逾時' : ''}\n`;
+    });
+    if (hasPastSlot) msg += `\n⚠️ 標記「⛔已逾時」的節次已關閉預約。🐾`;
+    return msg;
+  } catch(e) { return "格式錯誤，請用 04-10 喔！"; }
+}
+
+function listMyBookings_(uid) {
+  const sheet = getSheet_(), d = sheet.getDataRange().getValues(), h = d[0];
+  const colId = h.indexOf('id'), colDate = h.indexOf('date'), colSlot = h.indexOf('time_slot'), colStatus = h.indexOf('status'), colLine = h.indexOf('reporterLineId');
+  let myLogs = [], nowStr = Utilities.formatDate(new Date(), "Asia/Taipei", "yyyy-MM-dd");
+
+  for (let i = 1; i < d.length; i++) {
+    let rDate = (d[i][colDate] instanceof Date) ? Utilities.formatDate(d[i][colDate], "Asia/Taipei", "yyyy-MM-dd") : String(d[i][colDate]).trim();
+    if (String(d[i][colLine]) === String(uid) && d[i][colStatus] === '已預約' && rDate >= nowStr) {
+      myLogs.push(`📍 #${d[i][colId]} | ${rDate.slice(5)} ${d[i][colSlot]}`);
+    }
+  }
+  return myLogs.length > 0 ? `📋 你的近期預約：\n${myLogs.join('\n')}\n\n💡 輸入「取消 [單號]」即可取消喔！🐾` : "🔍 目前沒有查到你的預約紀錄喔！🐾";
+}
+
+function getStatistics() {
+  const cal = CalendarApp.getCalendarById(CONFIG.CALENDAR_ID);
+  const startDate = new Date(2020, 0, 1);                        // 從 2020 年起
+  const endDate   = new Date(new Date().getFullYear() + 1, 11, 31); // 到明年底
+
+  const events = cal.getEvents(startDate, endDate);
+
+  let classCounts = {}, purposeCounts = {}, monthCounts = {}, total = 0;
+
+  events.forEach(ev => {
+    const desc  = ev.getDescription() || '';
+    const start = ev.getStartTime();
+    const month = Utilities.formatDate(start, "Asia/Taipei", "MM") + '月';
+    const title = ev.getTitle();
+
+    let cls = '未指定';
+    const newTitleMatch = title.match(/(?:\[[^\]]+\]\s*)\[([^\]]+)\]/); // 兩層括號
+    const oldTitleMatch = title.match(/^\[([^\]]+)\]/);                 // 一層括號在開頭
+    if (newTitleMatch) cls = newTitleMatch[1].trim();
+    else if (oldTitleMatch) cls = oldTitleMatch[1].trim();
+
+    let purpose = '未指定';
+    const newPurpose = desc.match(/目的: (.+)/);
+    const oldPurpose = desc.match(/課程主題: (.+)/);
+    if (newPurpose) purpose = newPurpose[1].trim();
+    else if (oldPurpose) purpose = oldPurpose[1].trim();
+
+    total++;
+    classCounts[cls]       = (classCounts[cls]      || 0) + 1;
+    purposeCounts[purpose] = (purposeCounts[purpose] || 0) + 1;
+    monthCounts[month]     = (monthCounts[month]     || 0) + 1;
+  });
+
+  return {
+    total,
+    byClass:   Object.entries(classCounts).sort((a,b)=>b[1]-a[1]),
+    byPurpose: Object.entries(purposeCounts).sort((a,b)=>b[1]-a[1]),
+    byMonth:   Object.entries(monthCounts).sort((a,b)=>a[0].localeCompare(b[0]))
+  };
+}
+
+function getSemesterEndDate() { return CONFIG.SEMESTER_END_DATE; }
+
+function debugCalendar() {
+  try {
+    const cal = CalendarApp.getCalendarById(CONFIG.CALENDAR_ID);
+    if (!cal) { console.log('❌ 找不到日曆，請確認 CALENDAR_ID 是否正確'); return; }
+    console.log('✅ 日曆名稱：' + cal.getName());
+
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    const end   = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
+    const events = cal.getEvents(start, end);
+    console.log('本月事件數：' + events.length);
+
+    events.slice(0, 5).forEach(function(ev) {
+      console.log('  - ' + ev.getTitle() + ' | ' + Utilities.formatDate(ev.getStartTime(), "Asia/Taipei", "yyyy-MM-dd HH:mm"));
+    });
+  } catch(e) {
+    console.log('❌ 錯誤：' + e.message);
+  }
+}
+
+function debugStats() {
+  try {
+    const cal = CalendarApp.getCalendarById(CONFIG.CALENDAR_ID);
+    if (!cal) { console.log('❌ 找不到日曆'); return; }
+    const startDate = new Date(2020, 0, 1);
+    const endDate   = new Date(new Date().getFullYear() + 1, 11, 31);
+    const events    = cal.getEvents(startDate, endDate);
+    console.log('✅ 掃到事件總數：' + events.length);
+    events.slice(0, 10).forEach(ev => {
+      const desc = ev.getDescription() || '';
+      const purposeMatch = desc.match(/目的: (.+)/);
+      const titleMatch   = ev.getTitle().match(/(?:\[[^\]]+\]\s*)\[([^\]]+)\]/);
+      console.log(
+        '標題：' + ev.getTitle() +
+        ' | 班級解析：' + (titleMatch ? titleMatch[1] : '❌未匹配') +
+        ' | 目的解析：' + (purposeMatch ? purposeMatch[1] : '❌未匹配') +
+        ' | 說明：' + desc.slice(0, 60)
+      );
+    });
+  } catch(e) {
+    console.log('❌ 錯誤：' + e.message);
+  }
+}
+
+function getMonthBookings(year, month, password) {
+  if (!isAdmin_(password)) throw new Error('密碼錯誤');
+  const cal = CalendarApp.getCalendarById(CONFIG.CALENDAR_ID);
+  const startDate = new Date(year, month - 1, 1);
+  const endDate   = new Date(year, month, 0, 23, 59, 59);
+  const events    = cal.getEvents(startDate, endDate);
+  const results   = [];
+
+  events.forEach(ev => {
+    const title     = ev.getTitle();
+    const desc      = ev.getDescription() || '';
+    const startTime = ev.getStartTime();
+    const dStr      = Utilities.formatDate(startTime, "Asia/Taipei", "yyyy-MM-dd");
+
+    const idMatch = desc.match(/單號: #(\d+)/);
+    const sheetId = idMatch ? Number(idMatch[1]) : null;
+
+    const timeStr = Utilities.formatDate(startTime, "Asia/Taipei", "HH:mm");
+    let slot = timeStr;
+    for (const s in TIME_MAP) {
+      if (TIME_MAP[s].start === timeStr) { slot = s; break; }
+    }
+
+    let className = '', personName = '';
+    const m = title.match(/(?:\[[^\]]+\]\s*)\[([^\]]+)\]\s*(.*)/);
+    if (m) { className = m[1]; personName = m[2]; }
+    else   { personName = title; }
+
+    const purposeMatch = desc.match(/目的: (.+)/);
+    const groupMatch   = desc.match(/群組: (SEM-\w+)/);
+
+    results.push({
+      id:        sheetId,
+      calId:     ev.getId(),
+      date:      dStr,
+      slot:      slot,
+      name:      personName,
+      role:      '',
+      className: className,
+      purpose:   purposeMatch ? purposeMatch[1].trim() : '',
+      groupId:   groupMatch   ? groupMatch[1]          : null,
+      fromSheet: !!sheetId
+    });
+  });
+
+  return results.sort((a, b) => a.date.localeCompare(b.date) || a.slot.localeCompare(b.slot));
+}
+
+function adminCancelBooking(calId, sheetId, password) {
+  if (!isAdmin_(password)) return { success: false, error: '密碼錯誤' };
+
+  try {
+    const cal = CalendarApp.getCalendarById(CONFIG.CALENDAR_ID);
+    const ev = CalendarApp.getEventById(calId);
+    if (!ev) {
+      const now = new Date();
+      const past = new Date(now.getFullYear() - 2, 0, 1);
+      const future = new Date(now.getFullYear() + 2, 11, 31);
+      const allEvs = cal.getEvents(past, future);
+      const target = allEvs.find(e => e.getId() === calId);
+      if (target) target.deleteEvent();
+      else return { success: false, error: '找不到日曆事件（ID: ' + calId + '）' };
+    } else {
+      ev.deleteEvent();
+    }
+  } catch(e) {
+    return { success: false, error: 'Calendar 刪除失敗：' + e.message };
+  }
+
+  if (sheetId) {
+    try { cancelBooking_(sheetId, '', true); } catch(e) {}
+  }
+
+  return { success: true };
+}
+
+function adminCancelGroup(groupId, password) {
+  if (!isAdmin_(password)) return { success: false, error: '密碼錯誤' };
+
+  const cal = CalendarApp.getCalendarById(CONFIG.CALENDAR_ID);
+  const now  = new Date();
+  const future = new Date(now.getFullYear() + 2, 11, 31);
+
+  let calDeleted = 0;
+  cal.getEvents(now, future).forEach(ev => {
+    if ((ev.getDescription() || '').includes(`群組: ${groupId}`)) {
+      ev.deleteEvent();
+      calDeleted++;
+    }
+  });
+
+  const sheet = getSheet_();
+  const d = sheet.getDataRange().getValues(), h = d[0];
+  const colStatus = h.indexOf('status'), colIsClosed = h.indexOf('isClosed'), colDate = h.indexOf('date'), colGroup = h.indexOf('group_id');
+  const todayStr  = Utilities.formatDate(now, "Asia/Taipei", "yyyy-MM-dd");
+  let sheetCancelled = 0;
+  for (let i = 1; i < d.length; i++) {
+    if (colGroup < 0 || String(d[i][colGroup]) !== String(groupId)) continue;
+    if (d[i][colStatus] === '已取消') continue;
+    let rDate = (d[i][colDate] instanceof Date) ? Utilities.formatDate(d[i][colDate],"Asia/Taipei","yyyy-MM-dd") : String(d[i][colDate]).trim();
+    if (rDate < todayStr) continue;
+    sheet.getRange(i+1, colStatus+1).setValue('已取消');
+    sheet.getRange(i+1, colIsClosed+1).setValue(1);
+    sheetCancelled++;
+  }
+
+  return { success: true, calDeleted, sheetCancelled };
+}
+
+function getSheet_() { const ss = SpreadsheetApp.openById(CONFIG.CENTRAL_SHEET_ID); return ss.getSheetByName(CONFIG.SHEET_NAME) || ss.insertSheet(CONFIG.SHEET_NAME); }
+function getNextId_(s) { const d = s.getDataRange().getValues(); return d.length <= 1 ? 1 : Math.max(...d.slice(1).map(r => Number(r[0]) || 0)) + 1; }
+function replyWithQuickReplies_(tk, txt, opts) { const items = opts.map(o => ({ type: 'action', action: { type: 'message', label: o, text: o } })); UrlFetchApp.fetch('https://api.line.me/v2/bot/message/reply', { method: 'post', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + CONFIG.LINE_CHANNEL_ACCESS_TOKEN }, payload: JSON.stringify({ replyToken: tk, messages: [{ type: 'text', text: txt, quickReply: { items: items } }] }), muteHttpExceptions: true }); }
+function replyToLine_(tk, txt) { UrlFetchApp.fetch('https://api.line.me/v2/bot/message/reply', { method: 'post', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + CONFIG.LINE_CHANNEL_ACCESS_TOKEN }, payload: JSON.stringify({ replyToken: tk, messages: [{ type: 'text', text: String(txt) }] }), muteHttpExceptions: true }); }
+function pushToLine_(to, txt) { UrlFetchApp.fetch('https://api.line.me/v2/bot/message/push', { method: 'post', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + CONFIG.LINE_CHANNEL_ACCESS_TOKEN }, payload: JSON.stringify({ to: to, messages: [{ type: 'text', text: String(txt) }] }), muteHttpExceptions: true }); }
+function jsonResponse(d) { return ContentService.createTextOutput(JSON.stringify(d)).setMimeType(ContentService.MimeType.JSON); }
+
+const MAX_GROUPS = 3; // 圖書館每節最多幾組
+const MAIN_PLACE = '圖書館';
+const OTHER_PLACES = []; // 要在網頁多加固定地點時填這裡，例如 ['會議室']；圖書館以外的地點不限組數，也不佔圖書館名額
+
+const HOLIDAYS = {
+  '2026-12-25': '行憲紀念日',
+  '2027-01-01': '元旦',
+  '2027-02-04': '春節', '2027-02-05': '春節', '2027-02-08': '春節', '2027-02-09': '春節', '2027-02-10': '春節',
+  '2027-03-01': '和平紀念日補假',
+  '2027-04-05': '清明節', '2027-04-06': '兒童節補假',
+  '2027-04-30': '勞動節補假',
+  '2027-06-09': '端午節',
+  '2027-09-15': '中秋節',
+  '2027-09-28': '教師節',
+  '2027-10-11': '國慶日補假',
+  '2027-10-25': '光復節',
+  '2027-12-24': '行憲紀念日補假',
+  '2027-12-31': '元旦補假'
+};
+
+function isAdmin_(password) {
+  const saved = PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD') || '';
+  if (saved.length < 8) throw new Error('尚未設定管理密碼（指令碼屬性 ADMIN_PASSWORD，至少 8 個字）');
+  if (String(password || '') === saved) return true;
+  Utilities.sleep(1000);
+  return false;
+}
+
+function setTheme(value, password) {
+  if (!isAdmin_(password)) return { success: false, error: '密碼錯誤' };
+  if (!/^(plain|scene|pic|classic|gallery)\|(auto|spring|summer|autumn|winter|xmas|newyear)$/.test(String(value))) return { success: false, error: '佈景有誤' };
+  PropertiesService.getScriptProperties().setProperty('THEME', String(value));
+  return { success: true };
+}
+
+function getThemePic(name) {
+  if (!/^(winter|c_spring|c_summer|c_autumn|c_winter|c_base)$/.test(String(name))) return '';
+  return HtmlService.createHtmlOutputFromFile('pic_' + name).getContent();
+}
+
+function isLineAdmin_(uid) {
+  return !!uid && String(CONFIG.ADMIN_IDS).split(',').map(s => s.trim()).includes(String(uid));
+}
+
+function fmtDate_(d) { return Utilities.formatDate(d, 'Asia/Taipei', 'yyyy-MM-dd'); }
+function at_(dateStr, hhmm) { return new Date(dateStr.replace(/-/g, '/') + ' ' + hhmm); }
+function rowDate_(v) {
+  const d = v instanceof Date ? v : new Date(String(v).trim().replace(/-/g, '/'));
+  return isNaN(d.getTime()) ? '' : fmtDate_(d);
+}
+function sameId_(a, b) {
+  const n = v => String(v == null ? '' : v).trim().toUpperCase().replace(/^0+(?=.)/, '');
+  const na = n(a), nb = n(b);
+  return !!na && na === nb;
+}
+function sameName_(a, b) {
+  const n = v => String(v == null ? '' : v).normalize('NFKC').trim().replace(/\s+/g, ' ').replace(/\s*(老師|同學|學生)$/, '').toLowerCase();
+  const na = n(a), nb = n(b);
+  return !!na && na === nb;
+}
+function sameClass_(a, b) {
+  const n = v => String(v == null ? '' : v).normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+  const na = n(a), nb = n(b);
+  return !!na && na === nb;
+}
+function sameOrderId_(rowId, q) {
+  const s = String(q == null ? '' : q).normalize('NFKC').trim().replace(/^#/, '');
+  return /^\d+$/.test(s) && String(rowId).trim() === String(Number(s));
+}
+function sameOwner_(row, h, q) {
+  if (!String(q == null ? '' : q).trim()) return false;
+  const colSid = h.indexOf('student_id'), colName = h.indexOf('name'), colId = h.indexOf('id'), colClass = h.indexOf('class_name');
+  return (colSid >= 0 && sameId_(row[colSid], q)) || (colName >= 0 && sameName_(row[colName], q)) || (colId >= 0 && sameOrderId_(row[colId], q)) || (colClass >= 0 && sameClass_(row[colClass], q));
+}
+
+function cleanData_(data) {
+  const out = {};
+  ['student_id', 'name', 'role', 'date', 'time_slot', 'purpose', 'class_name', '_reporterLineId'].forEach(k => {
+    out[k] = String(data[k] == null ? '' : data[k]).replace(/[\r\n\t]+/g, ' ').trim().replace(/^[=+\-@]+/, '').slice(0, 80);
+  });
+  out.place = cleanPlace_(data.place);
+  return out;
+}
+
+function slotKeys_(slot) {
+  if (!slot) return null;
+  if (!slot.slotKey2) return [slot.slotKey];
+  const i = PERIOD_ORDER.indexOf(slot.slotKey);
+  return PERIOD_ORDER[i + 1] === slot.slotKey2 ? [slot.slotKey, slot.slotKey2] : null;
+}
+
+function getClosedDays_() {
+  const days = Object.assign({}, HOLIDAYS);
+  const tab = SpreadsheetApp.openById(CONFIG.CENTRAL_SHEET_ID).getSheetByName('休館日');
+  if (tab) tab.getDataRange().getValues().forEach(r => {
+    const d = r[0] instanceof Date ? fmtDate_(r[0]) : String(r[0]).trim().replace(/\//g, '-');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) days[d] = String(r[1] || '休館');
+  });
+  return days;
+}
+
+function closedReason_(dateStr, closedDays) {
+  const dow = at_(dateStr, '12:00').getDay();
+  return dow === 0 || dow === 6 ? '週末休館' : (closedDays[dateStr] || '');
+}
+
+function countsForCapacity_(ev) {
+  return !ev.isAllDayEvent() && !/^\s*[\[【]?\s*(備註|※)/.test(ev.getTitle() || '');
+}
+function dayEvents_(cal, dateStr) { return cal.getEvents(at_(dateStr, '00:00'), at_(dateStr, '23:59')); }
+
+function cleanPlace_(v) {
+  return String(v == null ? '' : v).normalize('NFKC').replace(/[\s\[\]@]+/g, '').replace(/^[=+\-]+/, '').slice(0, 20) || MAIN_PLACE;
+}
+function eventPlace_(ev) {
+  const m = String(ev.getDescription() || '').match(/(?:^|\n)地點: (.+)/);
+  if (m) return cleanPlace_(m[1]);
+  const rawLoc = String(ev.getLocation() || '').trim();
+  if (!rawLoc) return MAIN_PLACE;
+  const loc = cleanPlace_(rawLoc);
+  const hit = OTHER_PLACES.find(p => loc.includes(p));
+  if (hit) return hit;
+  return loc.includes(MAIN_PLACE) ? MAIN_PLACE : loc;
+}
+function eventOptions_(place, text) { return { description: text + (place === MAIN_PLACE ? '' : `\n地點: ${place}`), location: place }; }
+function placeTag_(place) { return place === MAIN_PLACE ? '' : ` @${place}`; }
+
+function seatsLeft_(events, dateStr, keys, place) {
+  if (place && place !== MAIN_PLACE) return Infinity;
+  return Math.min(...keys.map(k => {
+    const s = at_(dateStr, TIME_MAP[k].start), e = at_(dateStr, TIME_MAP[k].end);
+    return MAX_GROUPS - events.filter(ev => countsForCapacity_(ev) && eventPlace_(ev) === MAIN_PLACE && ev.getStartTime() < e && ev.getEndTime() > s).length;
+  }));
+}
+
+function findDuplicate_(rows, data, dateStr, keys) {
+  const h = rows[0];
+  const sid = String(typeof data === 'string' ? data : (data && data.student_id) || '').trim();
+  const name = typeof data === 'string' ? '' : (data && data.name);
+  const cls = typeof data === 'string' ? '' : (data && data.class_name);
+  const colStatus = h.indexOf('status'), colSid = h.indexOf('student_id'), colName = h.indexOf('name'),
+        colClass = h.indexOf('class_name'), colDate = h.indexOf('date'), colSlot = h.indexOf('time_slot'), colId = h.indexOf('id');
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    if (r[colStatus] !== '已預約') continue;
+    const sameWho = sid ? sameId_(r[colSid], sid) : (sameName_(r[colName], name) && (!cls || sameClass_(r[colClass], cls)));
+    if (!sameWho) continue;
+    if (rowDate_(r[colDate]) === dateStr && keys.some(k => String(r[colSlot]).includes(k))) return r[colId];
+  }
+  return null;
+}
+
+function cancelCodeCol_(sheet) {
+  const last = Math.max(sheet.getLastColumn(), 15);
+  const i = sheet.getRange(1, 1, 1, last).getValues()[0].indexOf('cancel_code');
+  if (i >= 0) return i;
+  if (sheet.getMaxColumns() < last + 1) sheet.insertColumnsAfter(sheet.getMaxColumns(), last + 1 - sheet.getMaxColumns());
+  sheet.getRange(1, last + 1).setValue('cancel_code');
+  return last;
+}
+function placeCol_(sheet) {
+  const last = sheet.getLastColumn(), i = sheet.getRange(1, 1, 1, last).getValues()[0].indexOf('place');
+  if (i >= 0) return i;
+  if (sheet.getMaxColumns() < last + 1) sheet.insertColumnsAfter(sheet.getMaxColumns(), 1);
+  sheet.getRange(1, last + 1).setValue('place');
+  return last;
+}
+function cleanCancelCode_(v) {
+  const s = String(v == null ? '' : v).normalize('NFKC').trim();
+  return /^\d{4}$/.test(s) ? s : '';
+}
+function newCancelCode_() {
+  const set = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', hex = Utilities.getUuid().replace(/-/g, '');
+  return 'K' + [0, 4, 8, 20, 24].map(i => set[parseInt(hex.substr(i, 4), 16) % set.length]).join('');
+}
+
+function ensureCol_(sheet, name) {
+  const last = Math.max(sheet.getLastColumn(), 1);
+  const h = sheet.getRange(1, 1, 1, last).getValues()[0];
+  const i = h.indexOf(name);
+  if (i >= 0) return i;
+  if (sheet.getMaxColumns() < last + 1) sheet.insertColumnsAfter(sheet.getMaxColumns(), 1);
+  sheet.getRange(1, last + 1).setValue(name);
+  return last;
+}
+function appendBooking_(sheet, codeCol, id, now, data, dateStr, groupId, code) {
+  const t = Utilities.formatDate(now, 'Asia/Taipei', 'yyyy-MM-dd HH:mm:ss');
+  ensureCol_(sheet, 'cancel_code');
+  ensureCol_(sheet, 'place');
+  ensureCol_(sheet, 'role');
+  const h = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  const values = {
+    id: id,
+    bookingTime: t,
+    student_id: data.student_id,
+    name: data.name,
+    date: dateStr,
+    time_slot: data.time_slot,
+    purpose: data.purpose,
+    status: '已預約',
+    isClosed: 0,
+    assignedPerson: '',
+    createdAt: t,
+    updated_at: t,
+    class_name: data.class_name,
+    reporterLineId: data._reporterLineId,
+    group_id: groupId,
+    cancel_code: /^\d{4}$/.test(String(code)) ? "'" + code : code,
+    place: data.place,
+    role: data.role
+  };
+  sheet.appendRow(h.map(col => (col in values ? values[col] : '')));
+}
+function repairShiftedRows() {
+  const sheet = getSheet_();
+  const colRole = ensureCol_(sheet, 'role');
+  const range = sheet.getDataRange();
+  const d = range.getValues(), h = d[0];
+  const colBTime = h.indexOf('bookingTime');
+  const colDate = h.indexOf('date');
+  const colSlot = h.indexOf('time_slot');
+  const colPurpose = h.indexOf('purpose');
+  const colStatus = h.indexOf('status');
+  const colIsClosed = h.indexOf('isClosed');
+  const colAssigned = h.indexOf('assignedPerson');
+  const colCreated = h.indexOf('createdAt');
+  let fixed = 0;
+  for (let i = 1; i < d.length; i++) {
+    const r = d[i];
+    if (rowDate_(r[colDate]) || !rowDate_(r[colSlot])) continue;
+    const oldRole = r[colDate];
+    const oldDate = rowDate_(r[colSlot]);
+    const oldSlot = r[colPurpose];
+    const isCancelled = (r[colStatus] === '已取消' || r[colIsClosed] === 1 || String(r[colIsClosed]) === '1');
+    const oldPurpose = isCancelled ? '' : r[colStatus];
+    const newStatus = isCancelled ? '已取消' : (r[colIsClosed] || '已預約');
+    const newClosed = isCancelled ? 1 : (r[colAssigned] === '' ? 0 : r[colAssigned]);
+    r[colDate] = oldDate;
+    r[colSlot] = oldSlot;
+    r[colPurpose] = oldPurpose;
+    r[colStatus] = newStatus;
+    r[colIsClosed] = newClosed;
+    r[colAssigned] = '';
+    r[colCreated] = r[colBTime];
+    r[colRole] = oldRole;
+    fixed++;
+  }
+  if (fixed > 0) range.setValues(d);
+  console.log('已修復錯位列數：' + fixed);
+}
+
+function unitName_(title) {
+  const t = String(title || '').trim();
+  const m = t.match(/^\s*\[(?:預約|學期)\]\s*\[([^\]]+)\]/) || t.match(/^\s*\[([^\]]+)\]/);
+  if (m) return m[1].trim();
+  return t ? t.slice(0, 30) : '其他使用';
+}
+
+function snap_(ev) {
+  const all = ev.isAllDayEvent(), title = ev.getTitle(), s = ev.getStartTime(), e = ev.getEndTime(), text = ev.getDescription(), loc = ev.getLocation();
+  return { isAllDayEvent: () => all, getTitle: () => title, getStartTime: () => s, getEndTime: () => e, getDescription: () => text, getLocation: () => loc };
+}
+
+function dayInfo_(events, dateStr, closedDays) {
+  const closed = closedReason_(dateStr, closedDays), now = new Date(), left = {}, units = {}, places = {};
+  PERIOD_ORDER.forEach(k => {
+    const s = at_(dateStr, TIME_MAP[k].start), e = at_(dateStr, TIME_MAP[k].end);
+    left[k] = (closed || s < now) ? 0 : Math.max(0, seatsLeft_(events, dateStr, [k]));
+    units[k] = [];
+    if (!closed) events.filter(ev => countsForCapacity_(ev) && ev.getStartTime() < e && ev.getEndTime() > s).forEach(ev => {
+      const p = eventPlace_(ev);
+      const list = p === MAIN_PLACE ? units : (places[p] = places[p] || {});
+      (list[k] = list[k] || []).push(unitName_(ev.getTitle()));
+    });
+  });
+  return { date: dateStr, closed: closed, left: left, units: units, places: places };
+}
+
+const VISIT_SHEET = '來訪紀錄';
+function maskIp_(ip) {
+  ip = String(ip || '').trim();
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) return ip.replace(/\.\d+$/, '.x');
+  if (/^[0-9a-f:]+$/i.test(ip) && ip.indexOf(':') >= 0) return ip.split(':').slice(0, 3).join(':') + ':…';
+  return '';
+}
+function logVisit(v) {
+  try {
+    v = v || {};
+    const c = x => String(x == null ? '' : x).replace(/[\r\n\t]+/g, ' ').trim().replace(/^[=+\-@]+/, '').slice(0, 60);
+    const ss = SpreadsheetApp.openById(CONFIG.CENTRAL_SHEET_ID);
+    let sh = ss.getSheetByName(VISIT_SHEET);
+    if (!sh) { sh = ss.insertSheet(VISIT_SHEET); sh.appendRow(['time', 'visitor', 'device', 'os', 'browser', 'ip', 'city', 'region', 'country', 'network']); }
+    sh.appendRow([new Date(), c(v.vid).slice(0, 12), c(v.dev), c(v.os), c(v.br), maskIp_(v.ip), c(v.city), c(v.region), c(v.country), c(v.isp)]);
+  } catch (e) {}
+  return true;
+}
+function getVisitStats(days, password) {
+  if (!isAdmin_(password)) throw new Error('管理密碼錯誤');
+  days = Math.min(Math.max(Number(days) || 7, 1), 366);
+  const since = new Date(Date.now() - days * 864e5), tz = 'Asia/Taipei';
+  const ss = SpreadsheetApp.openById(CONFIG.CENTRAL_SHEET_ID), sh = ss.getSheetByName(VISIT_SHEET);
+  const rows = sh ? sh.getDataRange().getValues().slice(1).filter(r => r[0] instanceof Date && r[0] >= since) : [];
+  const count = (f, top) => { const m = {}; rows.forEach(r => { const k = f(r) || '不明'; m[k] = (m[k] || 0) + 1; }); return Object.keys(m).map(k => [k, m[k]]).sort((a, b) => b[1] - a[1]).slice(0, top || 20); };
+  const byDay = {}; rows.forEach(r => { const k = Utilities.formatDate(r[0], tz, 'MM/dd'); byDay[k] = (byDay[k] || 0) + 1; });
+  const place = r => [r[6], r[7] && r[7] !== r[6] ? r[7] : '', r[8] && r[8] !== 'Taiwan' ? r[8] : ''].filter(Boolean).join('，');
+  const ips = {}; rows.forEach(r => { if (!r[5]) return; const k = r[5]; ips[k] = ips[k] || { n: 0, where: place(r), net: r[9] }; ips[k].n++; });
+  let booked = 0;
+  try {
+    const b = getSheet_().getDataRange().getValues(), h = b[0], ct = h.indexOf('bookingTime'), seen = {};
+    b.slice(1).forEach(r => { const t = r[ct], d = t instanceof Date ? t : new Date(String(t).replace(/-/g, '/')); if (d >= since && !seen[String(t)]) { seen[String(t)] = 1; booked++; } });
+  } catch (e) {}
+  return {
+    days: days, total: rows.length, people: Object.keys(rows.reduce((m, r) => (m[r[1] || ('?' + r[0].getTime())] = 1, m), {})).length, booked: booked,
+    byDay: Object.keys(byDay).sort().map(k => [k, byDay[k]]),
+    byDevice: count(r => r[2]), byOs: count(r => r[3]), byBrowser: count(r => r[4]),
+    byPlace: count(place, 15), byNet: count(r => r[9], 15),
+    byIp: Object.keys(ips).map(k => [k, ips[k].n, ips[k].where, ips[k].net]).sort((a, b) => b[1] - a[1]).slice(0, 20)
+  };
+}
+
+function getBookingInit() {
+  const today = fmtDate_(new Date()), days = {}, closedDays = getClosedDays_();
+  const day = n => { const d = at_(today, '12:00'); d.setDate(d.getDate() + n); return fmtDate_(d); };
+  const last = day(CONFIG.MAX_DAYS_AHEAD);
+  const events = CalendarApp.getCalendarById(CONFIG.CALENDAR_ID).getEvents(at_(today, '00:00'), at_(last, '23:59')).map(snap_);
+  for (let n = 0; n <= CONFIG.MAX_DAYS_AHEAD; n++) days[day(n)] = dayInfo_(events, day(n), closedDays);
+  return { today: today, last: last, semesterEnd: CONFIG.SEMESTER_END_DATE, days: days, otherPlaces: OTHER_PLACES, theme: PropertiesService.getScriptProperties().getProperty('THEME') || 'plain|auto', quote: resolveQuote_() };
+}
+
+function getSlotAvailability(dateStr) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr))) return null;
+  return dayInfo_(dayEvents_(CalendarApp.getCalendarById(CONFIG.CALENDAR_ID), dateStr).map(snap_), dateStr, getClosedDays_());
+}
+
+const MAX_WRONG_CODES = 10;
+function myRows_(d, query, code) {
+  const h = d[0], c = h.indexOf('cancel_code'), key = String(code || '').normalize('NFKC').trim().toUpperCase(), now = new Date(), out = [];
+  if (c < 0 || !/^(\d{4}|K([0-9A-F]{8}|[2-9A-HJKMNP-Z]{5}))$/.test(key)) return out;
+  const cache = CacheService.getScriptCache(), lockKey = 'wrong_' + String(query).normalize('NFKC').trim().toUpperCase().replace(/^0+(?=.)/, '').slice(0, 60);
+  const wrong = Number(cache.get(lockKey)) || 0;
+  if (wrong >= MAX_WRONG_CODES) throw new Error('取消碼輸錯太多次，請 15 分鐘後再試，或洽圖書館館員協助刪除。');
+  let known = false;
+  for (let i = 1; i < d.length; i++) {
+    const rawCode = d[i][c];
+    const cellCode = typeof rawCode === 'number' ? String(Math.round(rawCode)).padStart(4, '0') : String(rawCode || '').normalize('NFKC').trim().toUpperCase();
+    if (cellCode !== key || !sameOwner_(d[i], h, query)) continue;
+    known = true;
+    if (d[i][h.indexOf('status')] !== '已預約') continue;
+    const slot = parseSlot(d[i][h.indexOf('time_slot')]), date = rowDate_(d[i][h.indexOf('date')]);
+    if (slot && date && at_(date, slot.startTime) > now) out.push({ i: i, id: d[i][h.indexOf('id')], date: date, slot: slot.label, place: String(d[i][h.indexOf('place')] || MAIN_PLACE) });
+  }
+  if (!known) cache.put(lockKey, String(wrong + 1), 900);
+  return out;
+}
+function findMyBookings(studentId) {
+  const sid = String(studentId || '').trim();
+  if (!sid) return [];
+  const d = getSheet_().getDataRange().getValues(), h = d[0], now = new Date(), out = [];
+  const colId = h.indexOf('id'), colSid = h.indexOf('student_id'), colStatus = h.indexOf('status'),
+        colSlot = h.indexOf('time_slot'), colDate = h.indexOf('date'), colPlace = h.indexOf('place'),
+        colClass = h.indexOf('class_name'), colName = h.indexOf('name'), colRole = h.indexOf('role'), colPurpose = h.indexOf('purpose');
+  for (let i = 1; i < d.length; i++) {
+    if (d[i][colStatus] !== '已預約' || !sameOwner_(d[i], h, sid)) continue;
+    const slot = parseSlot(d[i][colSlot]), date = rowDate_(d[i][colDate]);
+    if (slot && date && at_(date, slot.startTime) > now) {
+      out.push({ id: d[i][colId], date: date, slot: slot.label, place: String(colPlace >= 0 && d[i][colPlace] || MAIN_PLACE), className: String(colClass >= 0 && d[i][colClass] || ''), name: String(colName >= 0 && d[i][colName] || ''), role: String(colRole >= 0 && d[i][colRole] || ''), purpose: String(colPurpose >= 0 && d[i][colPurpose] || '') });
+    }
+  }
+  return out.concat(findCalendarOnly_(sid));
+}
+
+function findCalendarOnly_(q) {
+  const n = v => String(v == null ? '' : v).normalize('NFKC').replace(/\s+/g, '').replace(/(老師|同學)$/, '').toLowerCase();
+  const key = n(q);
+  if (key.length < 2 || /^#?\d+$/.test(key) && key.length > 4) return [];
+  try {
+    const now = new Date(), end = new Date(now.getTime() + 120 * 864e5);
+    return CalendarApp.getCalendarById(CONFIG.CALENDAR_ID).getEvents(now, end).filter(ev => {
+      const t = ev.getTitle() || '';
+      if (ev.isAllDayEvent() || /^\s*\[(預約|學期)\]/.test(t) || /^\s*(備註|※)/.test(t)) return false;
+      const words = n(t);
+      return /^\d+$/.test(key) ? new RegExp('\\[' + key + '\\]').test(words) : words.indexOf(key) >= 0;
+    }).slice(0, 30).map(ev => {
+      const s = ev.getStartTime(), e = ev.getEndTime(), hm = x => Utilities.formatDate(x, 'Asia/Taipei', 'HH:mm');
+      const hit = PERIOD_ORDER.filter(k => at_(Utilities.formatDate(s, 'Asia/Taipei', 'yyyy-MM-dd'), TIME_MAP[k].start) < e && at_(Utilities.formatDate(s, 'Asia/Taipei', 'yyyy-MM-dd'), TIME_MAP[k].end) > s);
+      return { cal: true, id: '', date: Utilities.formatDate(s, 'Asia/Taipei', 'yyyy-MM-dd'), slot: hit.length ? hit.join('+') : hm(s) + '–' + hm(e), title: ev.getTitle(), place: eventPlace_(ev) };
+    });
+  } catch (err) { return []; }
+}
+function cancelMyBooking(studentId, code, id) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+    const sheet = getSheet_(), d = sheet.getDataRange().getValues();
+    const rows = myRows_(d, studentId, code).filter(r => id === 'ALL' || String(r.id) === String(id));
+    rows.forEach(r => cancelRow_(sheet, d, r.i));
+    return rows.length ? { success: true, count: rows.length } : { success: false, error: '取消碼不正確或找不到可取消的預約，忘記取消碼請洽圖書館館員協助刪除。' };
+  } catch (err) { return { success: false, error: err.message }; }
+  finally { lock.releaseLock(); }
+}
+
+
+const MONTHLY_QUOTES_12 = [
+  ['紙上得來終覺淺，絕知此事要躬行。', '陸游〈冬夜讀書示子聿〉'],
+  ['問渠那得清如許，為有源頭活水來。', '朱熹〈觀書有感〉'],
+  ['讀書不覺已春深，一寸光陰一寸金。', '王貞白〈白鹿洞〉'],
+  ['讀書破萬卷，下筆如有神。', '杜甫〈奉贈韋左丞丈〉'],
+  ['學而不思則罔，思而不學則殆。', '《論語・為政》'],
+  ['長風破浪會有時，直掛雲帆濟滄海。', '李白〈行路難〉'],
+  ['書卷多情似故人，晨昏憂樂每相親。', '于謙〈觀書〉'],
+  ['盡信書，則不如無書。', '《孟子・盡心下》'],
+  ['學而時習之，不亦說乎。', '《論語・學而》'],
+  ['舊書不厭百回讀，熟讀深思子自知。', '蘇軾〈送安惇秀才失解西歸〉'],
+  ['溫故而知新，可以為師矣。', '《論語・為政》'],
+  ['古人學問無遺力，少壯工夫老始成。', '陸游〈冬夜讀書示子聿〉']
+];
+
+const WESTERN_QUOTES_12 = [
+  ['求知是人的天性。', '亞里斯多德《形上學》', '求知'],
+  ['讀一切好書，就像和過去幾世紀最優秀的人談話。', '笛卡兒《談談方法》', '讀書'],
+  ['讀書使人充實，討論使人機敏，寫作使人精確。', '培根〈論讀書〉', '讀書'],
+  ['有些書淺嘗即可，有些書可以吞下，少數的書要細細咀嚼、消化。', '培根〈論讀書〉', '讀書'],
+  ['人只是一根蘆葦，是自然界最脆弱的東西；但他是一根會思考的蘆葦。', '帕斯卡《思想錄》', '思考'],
+  ['未經省察的人生，不值得活。', '蘇格拉底，見柏拉圖《申辯篇》', '省思'],
+  ['人不可能學會他自以為已經懂的東西。', '愛比克泰德《語錄》', '學習'],
+  ['教人的時候，我們也在學習。', '塞內卡《道德書簡》', '教學'],
+  ['你平常想些什麼，你的心就會變成什麼樣子。', '馬可·奧理略《沉思錄》', '心靈'],
+  ['哲學是心靈的耕耘。', '西塞羅《圖斯庫蘭論辯》', '哲學'],
+  ['勇於求知。', '賀拉斯《書信集》', '勇氣'],
+  ['書是世界珍藏的財富，是世代與國族應得的遺產。', '梭羅《湖濱散記》', '書']
+];
+
+const QUOTES_365 = [
+  ['紙上得來終覺淺，絕知此事要躬行。', '陸游〈冬夜讀書示子聿〉'],
+  ['問渠那得清如許，為有源頭活水來。', '朱熹〈觀書有感〉'],
+  ['讀書不覺已春深，一寸光陰一寸金。', '王貞白〈白鹿洞〉'],
+  ['讀書破萬卷，下筆如有神。', '杜甫〈奉贈韋左丞丈〉'],
+  ['學而不思則罔，思而不學則殆。', '《論語・為政》'],
+  ['長風破浪會有時，直掛雲帆濟滄海。', '李白〈行路難〉'],
+  ['書卷多情似故人，晨昏憂樂每相親。', '于謙〈觀書〉'],
+  ['盡信書，則不如無書。', '《孟子・盡心下》'],
+  ['學而時習之，不亦說乎。', '《論語・學而》'],
+  ['舊書不厭百回讀，熟讀深思子自知。', '蘇軾〈送安惇秀才失解西歸〉'],
+  ['溫故而知新，可以為師矣。', '《論語・為政》'],
+  ['古人學問無遺力，少壯工夫老始成。', '陸游〈冬夜讀書示子聿〉'],
+
+  ['知之為知之，不知為不知，是知也。', '《論語・為政》'],
+  ['三人行，必有我師焉；擇其善者而從之，其不善者而改之。', '《論語・述而》'],
+  ['知之者不如好之者，好之者不如樂之者。', '《論語・雍也》'],
+  ['敏而好學，不恥下問。', '《論語・公冶長》'],
+  ['君子和而不同，小人同而不和。', '《論語・子路》'],
+  ['己所不欲，勿施於人。', '《論語・衛靈公》'],
+  ['人無遠慮，必有近憂。', '《論語・衛靈公》'],
+  ['工欲善其事，必先利其器。', '《論語・衛靈公》'],
+  ['歲寒，然後知松柏之後凋也。', '《論語・子罕》'],
+  ['三軍可奪帥也，匹夫不可奪志也。', '《論語・子罕》'],
+  ['士不可以不弘毅，任重而道遠。', '《論語・泰伯》'],
+  ['博學而篤志，切問而近思，仁在其中矣。', '《論語・子張》'],
+  ['見賢思齊焉，見不賢而內自省也。', '《論語・里仁》'],
+  ['德不孤，必有鄰。', '《論語・里仁》'],
+  ['不患人之不己知，患不知人也。', '《論語・學而》'],
+  ['往者不可諫，來者猶可追。', '《論語・微子》'],
+  ['發憤忘食，樂以忘憂，不知老之將至。', '《論語・述而》'],
+  ['君子坦蕩蕩，小人長戚戚。', '《論語・述而》'],
+  ['有朋自遠方來，不亦樂乎。', '《論語・學而》'],
+  ['人不知而不慍，不亦君子乎。', '《論語・學而》'],
+  ['生於憂患，死於安樂。', '《孟子・告子下》'],
+  ['窮則獨善其身，達則兼善天下。', '《孟子・盡心上》'],
+  ['富貴不能淫，貧賤不能移，威武不能屈。', '《孟子・滕文公下》'],
+  ['天時不如地利，地利不如人和。', '《孟子・公孫丑下》'],
+  ['得道者多助，失道者寡助。', '《孟子・公孫丑下》'],
+  ['老吾老以及人之老，幼吾幼以及人之幼。', '《孟子・梁惠王上》'],
+  ['不以規矩，不能成方圓。', '《孟子・離婁上》'],
+  ['人之患，在好為人師。', '《孟子・離婁上》'],
+  ['千里之行，始於足下。', '《老子・第六十四章》'],
+  ['上善若水，水善利萬物而不爭。', '《老子・第八章》'],
+  ['知人者智，自知者明；勝人者有力，自勝者強。', '《老子・第三十三章》'],
+  ['合抱之木，生於毫末；九層之臺，起於累土。', '《老子・第六十四章》'],
+  ['天下難事，必作於易；天下大事，必作於細。', '《老子・第六十三章》'],
+  ['大音希聲，大象無形。', '《老子・第四十一章》'],
+  ['禍兮福之所倚，福兮禍之所伏。', '《老子・第五十八章》'],
+  ['知足不辱，知止不殆，可以長久。', '《老子・第四十四章》'],
+  ['吾生也有涯，而知也無涯。', '《莊子・養生主》'],
+  ['相濡以沫，不如相忘於江湖。', '《莊子・大宗師》'],
+  ['君子之交淡若水，小人之交甘若醴。', '《莊子・山木》'],
+  ['井蛙不可以語於海者，拘於虛也；夏蟲不可以語於冰者，篤於時也。', '《莊子・秋水》'],
+  ['哀莫大於心死，而人死亦次之。', '《莊子・田子方》'],
+  ['樸素而天下莫能與之爭美。', '《莊子・天道》'],
+  ['青，取之於藍，而青於藍；冰，水為之，而寒於水。', '《荀子・勸學》'],
+  ['不積跬步，無以至千里；不積小流，無以成江海。', '《荀子・勸學》'],
+  ['鍥而舍之，朽木不折；鍥而不舍，金石可鏤。', '《荀子・勸學》'],
+  ['學不可以已。', '《荀子・勸學》'],
+  ['君子生非異也，善假於物也。', '《荀子・勸學》'],
+  ['不登高山，不知天之高也；不臨深谿，不知地之厚也。', '《荀子・勸學》'],
+  ['玉不琢，不成器；人不學，不知道。', '《禮記・學記》'],
+  ['教學相長也。', '《禮記・學記》'],
+  ['獨學而無友，則孤陋而寡聞。', '《禮記・學記》'],
+  ['凡事豫則立，不豫則廢。', '《禮記・中庸》'],
+  ['博學之，審問之，慎思之，明辨之，篤行之。', '《禮記・中庸》'],
+  ['苟日新，日日新，又日新。', '《禮記・大學》'],
+  ['知止而後有定，定而後能靜，靜而後能安。', '《禮記・大學》'],
+  ['天行健，君子以自強不息。', '《周易・乾卦》'],
+  ['地勢坤，君子以厚德載物。', '《周易・坤卦》'],
+  ['窮則變，變則通，通則久。', '《周易・繫辭下》'],
+  ['君子以見善則遷，有過則改。', '《周易・益卦》'],
+  ['同聲相應，同氣相求。', '《周易・乾卦》'],
+  ['他山之石，可以攻玉。', '《詩經・小雅・鶴鳴》'],
+  ['如切如磋，如琢如磨。', '《詩經・衛風・淇奧》'],
+  ['靡不有初，鮮克有終。', '《詩經・大雅・蕩》'],
+  ['言者無罪，聞者足戒。', '《詩經・大序》'],
+  ['知彼知己，百戰不殆。', '《孫子兵法・謀攻》'],
+  ['路漫漫其修遠兮，吾將上下而求索。', '屈原〈離騷〉'],
+  ['亦余心之所善兮，雖九死其猶未悔。', '屈原〈離騷〉'],
+  ['尺有所短，寸有所長。', '屈原〈卜居〉'],
+  ['居安思危，思則有備，有備無患。', '《左傳・襄公十一年》'],
+  ['輔車相依，唇亡齒寒。', '《左傳・僖公五年》'],
+  ['行百里者半九十。', '《戰國策・秦策五》'],
+  ['前事之不忘，後事之師也。', '《戰國策・趙策一》'],
+  ['亡羊而補牢，未為遲也。', '《戰國策・楚策四》'],
+  ['滿招損，謙受益。', '《尚書・大禹謨》'],
+  ['為山九仞，功虧一簣。', '《尚書・旅獒》'],
+
+  ['桃李不言，下自成蹊。', '司馬遷《史記・李將軍列傳》'],
+  ['智者千慮，必有一失；愚者千慮，必有一得。', '司馬遷《史記・淮陰侯列傳》'],
+  ['燕雀安知鴻鵠之志哉。', '司馬遷《史記・陳涉世家》'],
+  ['高山仰止，景行行止。', '司馬遷《史記・孔子世家》'],
+  ['少壯不努力，老大徒傷悲。', '漢樂府〈長歌行〉'],
+  ['非淡泊無以明志，非寧靜無以致遠。', '諸葛亮〈誡子書〉'],
+  ['非學無以廣才，非志無以成學。', '諸葛亮〈誡子書〉'],
+  ['勿以惡小而為之，勿以善小而不為。', '陳壽《三國志・蜀書・先主傳》'],
+  ['老驥伏櫪，志在千里；烈士暮年，壯心不已。', '曹操〈龜雖壽〉'],
+  ['盛年不重來，一日難再晨；及時當勉勵，歲月不待人。', '陶淵明〈雜詩〉'],
+  ['好讀書，不求甚解；每有會意，便欣然忘食。', '陶淵明〈五柳先生傳〉'],
+  ['採菊東籬下，悠然見南山。', '陶淵明〈飲酒〉'],
+  ['奇文共欣賞，疑義相與析。', '陶淵明〈移居〉'],
+  ['木欣欣以向榮，泉涓涓而始流。', '陶淵明〈歸去來兮辭〉'],
+  ['落霞與孤鶩齊飛，秋水共長天一色。', '王勃〈滕王閣序〉'],
+  ['海內存知己，天涯若比鄰。', '王勃〈送杜少府之任蜀州〉'],
+  ['老當益壯，寧移白首之心；窮且益堅，不墜青雲之志。', '王勃〈滕王閣序〉'],
+  ['欲窮千里目，更上一層樓。', '王之渙〈登鸛雀樓〉'],
+  ['天生我材必有用，千金散盡還復來。', '李白〈將進酒〉'],
+  ['仰天大笑出門去，我輩豈是蓬蒿人。', '李白〈南陵別兒童入京〉'],
+  ['清水出芙蓉，天然去雕飾。', '李白〈經亂離後天恩流夜郎憶舊遊書懷贈江夏韋太守良宰〉'],
+  ['會當凌絕頂，一覽眾山小。', '杜甫〈望嶽〉'],
+  ['隨風潛入夜，潤物細無聲。', '杜甫〈春夜喜雨〉'],
+  ['文章千古事，得失寸心知。', '杜甫〈偶題〉'],
+  ['行到水窮處，坐看雲起時。', '王維〈終南別業〉'],
+  ['明月松間照，清泉石上流。', '王維〈山居秋暝〉'],
+  ['業精於勤，荒於嬉；行成於思，毀於隨。', '韓愈〈進學解〉'],
+  ['書山有路勤為徑，學海無涯苦作舟。', '韓愈（後世題贈集句）'],
+  ['師者，所以傳道、受業、解惑也。', '韓愈〈師說〉'],
+  ['聞道有先後，術業有專攻。', '韓愈〈師說〉'],
+  ['世有伯樂，然後有千里馬。', '韓愈〈雜說四〉'],
+  ['沉舟側畔千帆過，病樹前頭萬木春。', '劉禹錫〈酬樂天揚州初逢席上見贈〉'],
+  ['山不在高，有仙則名；水不在深，有龍則靈。', '劉禹錫〈陋室銘〉'],
+  ['千淘萬漉雖辛苦，吹盡狂沙始到金。', '劉禹錫〈浪淘沙〉'],
+  ['晴空一鶴排雲上，便引詩情到碧霄。', '劉禹錫〈秋詞〉'],
+  ['野火燒不盡，春風吹又生。', '白居易〈賦得古原草送別〉'],
+  ['文章合為時而著，歌詩合為事而作。', '白居易〈與元九書〉'],
+  ['試玉要燒三日滿，辨材須待七年期。', '白居易〈放言〉'],
+  ['誰言寸草心，報得三春暉。', '孟郊〈遊子吟〉'],
+  ['黑髮不知勤學早，白首方悔讀書遲。', '顏真卿〈勸學〉'],
+  ['三更燈火五更雞，正是男兒讀書時。', '顏真卿〈勸學〉'],
+  ['春蠶到死絲方盡，蠟炬成灰淚始乾。', '李商隱〈無題〉'],
+  ['夕陽無限好，只是近黃昏。', '李商隱〈登樂遊原〉'],
+  ['歷覽前賢國與家，成由勤儉破由奢。', '李商隱〈詠史〉'],
+  ['寶劍鋒從磨礪出，梅花香自苦寒來。', '《警世賢文》'],
+  ['先天下之憂而憂，後天下之樂而樂。', '范仲淹〈岳陽樓記〉'],
+  ['不以物喜，不以己悲。', '范仲淹〈岳陽樓記〉'],
+  ['醉翁之意不在酒，在乎山水之間也。', '歐陽修〈醉翁亭記〉'],
+  ['憂勞可以興國，逸豫可以亡身。', '歐陽修〈伶官傳序〉'],
+  ['立身以立學為先，立學以讀書為本。', '歐陽修〈送徐無黨南歸序〉'],
+  ['不畏浮雲遮望眼，自緣身在最高層。', '王安石〈登飛來峰〉'],
+  ['春風又綠江南岸，明月何時照我還。', '王安石〈泊船瓜洲〉'],
+  ['盡吾志也而不能至者，可以無悔矣。', '王安石〈遊褒禪山記〉'],
+  ['不識廬山真面目，只緣身在此山中。', '蘇軾〈題西林壁〉'],
+  ['人有悲歡離合，月有陰晴圓缺，此事古難全。', '蘇軾〈水調歌頭〉'],
+  ['竹杖芒鞋輕勝馬，誰怕？一蓑煙雨任平生。', '蘇軾〈定風波〉'],
+  ['回首向來蕭瑟處，歸去，也無風雨也無晴。', '蘇軾〈定風波〉'],
+  ['粗繒大布裹生涯，腹有詩書氣自華。', '蘇軾〈和董傳留別〉'],
+  ['博觀而約取，厚積而薄發。', '蘇軾〈稼說送張琥〉'],
+  ['古之立大事者，不惟有超世之才，亦必有堅忍不拔之志。', '蘇軾〈晁錯論〉'],
+  ['人生到處知何似，應似飛鴻踏雪泥。', '蘇軾〈和子由澠池懷舊〉'],
+  ['發奮識遍天下字，立志讀盡人間書。', '蘇軾（題聯）'],
+  ['山重水複疑無路，柳暗花明又一村。', '陸游〈遊山西村〉'],
+  ['小樓一夜聽春雨，深巷明朝賣杏花。', '陸游〈臨安春雨初霽〉'],
+  ['位卑未敢忘憂國。', '陸游〈病起書懷〉'],
+  ['汝果欲學詩，工夫在詩外。', '陸游〈示子遹〉'],
+  ['眾裡尋他千百度，驀然回首，那人卻在，燈火闌珊處。', '辛棄疾〈青玉案・元夕〉'],
+  ['少年不識愁滋味，愛上層樓。', '辛棄疾〈醜奴兒〉'],
+  ['等閒識得東風面，萬紫千紅總是春。', '朱熹〈春日〉'],
+  ['少年易學老難成，一寸光陰不可輕。', '朱熹〈偶成〉'],
+  ['讀書之法，在循序而漸進，熟讀而精思。', '朱熹《朱子語類》'],
+  ['出淤泥而不染，濯清漣而不妖。', '周敦頤〈愛蓮說〉'],
+  ['衣帶漸寬終不悔，為伊消得人憔悴。', '柳永〈蝶戀花〉'],
+  ['昨夜西風凋碧樹，獨上高樓，望盡天涯路。', '晏殊〈蝶戀花〉'],
+  ['無可奈何花落去，似曾相識燕歸來。', '晏殊〈浣溪沙〉'],
+  ['為天地立心，為生民立命，為往聖繼絕學，為萬世開太平。', '張載〈橫渠四句〉'],
+  ['生當作人傑，死亦為鬼雄。', '李清照〈夏日絕句〉'],
+  ['小荷才露尖尖角，早有蜻蜓立上頭。', '楊萬里〈小池〉'],
+  ['接天蓮葉無窮碧，映日荷花別樣紅。', '楊萬里〈曉出淨慈寺送林子方〉'],
+  ['春色滿園關不住，一枝紅杏出牆來。', '葉紹翁〈遊園不值〉'],
+  ['人生自古誰無死，留取丹心照汗青。', '文天祥〈過零丁洋〉'],
+  ['不要人誇好顏色，只留清氣滿乾坤。', '王冕〈墨梅〉'],
+  ['知行合一。', '王守仁《傳習錄》'],
+  ['志不立，天下無可成之事。', '王守仁〈教條示龍場諸生〉'],
+  ['破山中賊易，破心中賊難。', '王守仁《王文成公全書》'],
+  ['讀萬卷書，行萬里路。', '董其昌《畫禪室隨筆》'],
+  ['天下興亡，匹夫有責。', '顧炎武《日知錄》'],
+  ['風聲雨聲讀書聲，聲聲入耳；家事國事天下事，事事關心。', '顧憲成（東林書院聯）'],
+  ['千磨萬擊還堅勁，任爾東西南北風。', '鄭燮〈竹石〉'],
+  ['難得糊塗。', '鄭燮（題額）'],
+  ['江山代有才人出，各領風騷數百年。', '趙翼〈論詩〉'],
+  ['落紅不是無情物，化作春泥更護花。', '龔自珍〈己亥雜詩〉'],
+  ['海納百川，有容乃大；壁立千仞，無欲則剛。', '林則徐（廳堂聯）'],
+  ['世事洞明皆學問，人情練達即文章。', '曹雪芹《紅樓夢》'],
+  ['咬得菜根，則百事可做。', '洪應明《菜根譚》'],
+  ['寵辱不驚，閒看庭前花開花落；去留無意，漫隨天外雲卷雲舒。', '洪應明《菜根譚》'],
+  ['靜中靜非真靜，動處靜得來，才是性天之真境。', '洪應明《菜根譚》'],
+  ['路徑窄處，留一步與人行；滋味濃的，減三分讓人嘗。', '洪應明《菜根譚》'],
+  ['心不可不虛，虛則義理來居；心不可不實，實則物欲不入。', '王永彬《圍爐夜話》'],
+  ['讀書以明理，明理以致用。', '王永彬《圍爐夜話》'],
+  ['凡人做一事，便須全副精神注在此一事，首尾不懈。', '曾國藩《曾國藩家書》'],
+  ['天下古今之庸人，皆以一惰字致敗。', '曾國藩《曾國藩家書》'],
+  ['莫問收穫，但問耕耘。', '曾國藩《曾國藩家書》'],
+  ['一日不讀書，塵生其中；兩日不讀書，言語乏味；三日不讀書，面目可憎。', '黃庭堅（見《山谷集》流傳語）'],
+  ['書到用時方恨少，事非經過不知難。', '《增廣賢文》'],
+  ['近朱者赤，近墨者黑。', '傅玄〈太子少傅箴〉'],
+  ['少而好學，如日出之陽；壯而好學，如日中之光；老而好學，如炳燭之明。', '劉向《說苑・建本》'],
+  ['鳥欲高飛先振翅，人求上進先讀書。', '李苦禪（題語）'],
+  ['立志宜思真品格，讀書須盡苦功夫。', '阮元（格言）'],
+  ['不經一番寒徹骨，怎得梅花撲鼻香。', '黃檗希運〈上堂開示頌〉'],
+  ['萬物靜觀皆自得，四時佳興與人同。', '程顥〈秋日偶成〉'],
+
+  ['要怎麼收穫，先那麼栽。', '胡適〈贈與今年的大學畢業生〉'],
+  ['大膽的假設，小心的求證。', '胡適〈清代學者的治學方法〉'],
+  ['做學問要在不疑處有疑，待人要在有疑處不疑。', '胡適〈治學的方法與材料〉'],
+  ['怕什麼真理無窮，進一寸有一寸的歡喜。', '胡適〈介紹我自己的思想〉'],
+  ['有幾分證據，說幾分話。', '胡適〈清代學者的治學方法〉'],
+  ['讀書使人得到一種優雅和風味，這就是讀書的整個目的。', '林語堂《生活的藝術》'],
+  ['智者閱讀群書，亦閱歷人生。', '林語堂《生活的藝術》'],
+  ['如果一個人沒有養成讀書的習慣，他就被囚禁在眼前的世界中。', '林語堂《生活的藝術》'],
+  ['人生的藝術，在於懂得什麼時候放手，什麼時候堅持。', '林語堂《生活的藝術》'],
+  ['少年智則國智，少年強則國強。', '梁啟超〈少年中國說〉'],
+  ['人生須知負責任的苦處，才能知道盡責任的樂趣。', '梁啟超〈最苦與最樂〉'],
+  ['敬業即是責任心，樂業即是趣味。', '梁啟超〈敬業與樂業〉'],
+  ['循思想自由原則，取兼容並包主義。', '蔡元培〈北京大學月刊發刊詞〉'],
+  ['美育者，應用美學之理論於教育，以陶養感情為目的者也。', '蔡元培〈美育代宗教說〉'],
+  ['讀書者，非徒記誦章句而已，必也涵泳其義理。', '王國維《人間詞話》'],
+  ['慢慢走，欣賞啊！', '朱光潛〈談美〉'],
+  ['你若愛生活，生活也會愛你。', '朱光潛〈談美書簡〉'],
+  ['無所為而為的玩索，才是真正的欣賞。', '朱光潛〈談美〉'],
+  ['不亂於心，不困於情，不畏將來，不念過往。', '豐子愷（散文集萃）'],
+  ['既然無處可逃，不如喜悅；既然沒有淨土，不如靜心。', '豐子愷《豁然開朗》'],
+  ['你若愛，生活哪裡都可愛。', '豐子愷《緣緣堂隨筆》'],
+  ['圍在城裡的人想逃出來，城外的人想衝進去。', '錢鍾書《圍城》'],
+  ['如果不讀書，行萬里路也不過是個郵差。', '錢鍾書（談讀書）'],
+  ['世界上的事情，最忌諱的就是個十全十美。', '莫言《檀香刑》'],
+  ['讀書是為了成為一個有溫度、懂情趣、會思考的人。', '楊絳（談讀書）'],
+  ['我們曾如此渴望命運的波瀾，到最後才發現，人生最曼妙的風景，竟是內心的淡定與從容。', '楊絳《一百歲感言》'],
+  ['讀書好，好讀書，讀好書。', '冰心（題語）'],
+  ['成功的花，人們只驚羨她現時的明豔，然而當初她的芽兒，浸透了奮鬥的淚泉。', '冰心《繁星・春水》'],
+  ['旅行是空間的閱讀，閱讀是心靈的旅行。', '余光中（演講語）'],
+  ['當你站在高山之巔，你就會發現所有的路都是通往遠方的。', '余光中（散文）'],
+  ['美，是回來做自己。', '蔣勳《美的覺醒》'],
+  ['閱讀是一場與自己靈魂的對話，也是一次安靜的遠行。', '蔣勳（談閱讀）'],
+  ['孤獨沒什麼不好，使孤獨變得不好，是因為你害怕孤獨。', '蔣勳《孤獨六講》'],
+  ['孩子，我要求你讀書用功，是因為我希望你將來會擁有選擇的權利。', '龍應台《親愛的安德烈》'],
+  ['有些事，只能一個人做；有些關，只能一個人過；有些路啊，只能一個人走。', '龍應台《目送》'],
+  ['每一本書都是一扇窗，推開它，世界就大了一點。', '林文月（談翻譯與閱讀）'],
+  ['讀書不是為了應付考試，而是為了讓生命多出許多雙眼睛。', '簡媜（散文）'],
+  ['把日子過成一首詩，需要一點靜氣，還有一點好奇心。', '張曉風（散文）'],
+  ['讀書多了，容顏自然改變，許多時候，自己可能以為看過的書籍都成過眼雲煙，其實它們仍是潛在氣質裡。', '三毛《送你一匹馬》'],
+  ['心若沒有棲息的地方，到哪裡都是在流浪。', '三毛《撒哈拉的故事》'],
+  ['所有的結局都已寫好，所有的淚水也都已啟程。', '席慕蓉〈青春〉'],
+  ['青春是一本太倉促的書，我們含著淚，一讀再讀。', '席慕蓉〈青春〉'],
+  ['我們必須把時間花在真正讓心靈成長的事物上。', '林清玄（散文）'],
+  ['以清淨心看世界，以歡喜心過生活。', '林清玄《林清玄散文集》'],
+  ['人生沒有白走的路，每一步都算數。', '李宗盛（訪談語）'],
+  ['把簡單的事做好就是不簡單，把平凡的事做好就是不平凡。', '張瑞敏（管理語錄）'],
+  ['時間花在哪裡，成就就在哪裡。', '張忠謀（演講語）'],
+  ['終身學習是有系統、有計畫、有紀律的學習。', '張忠謀（演講語）'],
+  ['因為需要感謝的人太多了，就感謝天罷。', '陳之藩〈謝天〉'],
+  ['無論什麼事，得之於人者太多，出之於己者太少。', '陳之藩〈謝天〉'],
+  ['安靜下來，才能聽見書頁翻動與自己內心的聲音。', '舒國治（散文）'],
+  ['與其追趕別人的腳步，不如找到自己的節奏。', '張曼娟（散文）'],
+
+  ['未經審視的人生是不值得過的。', '蘇格拉底（柏拉圖《申辯篇》）'],
+  ['我唯一知道的事，就是我一無所知。', '蘇格拉底'],
+  ['教育不是灌輸，而是點燃火焰。', '普魯塔克《道德論叢》'],
+  ['良好的開端，是成功的一半。', '柏拉圖《理想國》'],
+  ['驚奇是哲學的開端。', '柏拉圖《泰阿泰德篇》'],
+  ['我們反覆做的事情造就了我們；因此，卓越不是一種行為，而是一種習慣。', '威爾・杜蘭特（詮釋亞里斯多德《尼各馬科倫理學》）'],
+  ['教育的根是苦的，但其果實是甜的。', '亞里斯多德'],
+  ['求知是人類的本性。', '亞里斯多德《形上學》'],
+  ['沒有書的房間，就像沒有靈魂的身體。', '西塞羅'],
+  ['如果你擁有一座花園和一座圖書館，你便擁有了所需的一切。', '西塞羅《致友人書》'],
+  ['不是因為事情困難我們才不敢做，而是因為我們不敢做，事情才變得困難。', '塞內卡《道德書簡》'],
+  ['只要你懂得善用，生命其實很長。', '塞內卡《論生命之短暫》'],
+  ['你讀過什麼書，遠不如你如何消化它們重要。', '塞內卡《道德書簡》'],
+  ['你心靈的幸福，取決於你思想的品質。', '馬可・奧勒留《沉思錄》'],
+  ['阻礙行動的事物，反而推進了行動；擋在路上的，最終成為道路本身。', '馬可・奧勒留《沉思錄》'],
+  ['把每一天都當作生命的最後一天來認真生活，既不慌張，也不懈怠。', '馬可・奧勒留《沉思錄》'],
+  ['知識就是力量。', '法蘭西斯・培根《沉思錄》'],
+  ['讀史使人明智，讀詩使人靈秀，數學使人周密，科學使人深刻。', '法蘭西斯・培根〈論讀書〉'],
+  ['有些書可供一嘗，有些書可以吞下，有不多的幾部書則應當咀嚼消化。', '法蘭西斯・培根〈論讀書〉'],
+  ['閱讀使人充實，會談使人敏捷，寫作使人精確。', '法蘭西斯・培根〈論讀書〉'],
+  ['閱讀所有好書，就像和過去幾個世紀最優秀的人物對話。', '笛卡兒《談談方法》'],
+  ['我思，故我在。', '笛卡兒《談談方法》'],
+  ['人只是一根葦草，是自然界最脆弱的東西，但他是一根能思想的葦草。', '布萊茲・帕斯卡《思想錄》'],
+  ['我們全部的尊嚴就在於思想。', '布萊茲・帕斯卡《思想錄》'],
+  ['我雖然不同意你的觀點，但我誓死捍衛你說話的權利。', '伊芙琳・比阿特麗斯・霍爾（總結伏爾泰精神）'],
+  ['我們必須耕耘自己的花園。', '伏爾泰《老實人》'],
+  ['忍耐是苦澀的，但它的果實卻是甘甜的。', '盧梭《愛彌兒》'],
+  ['世界上有兩件東西能夠深深地震撼人們的心靈：我們心中崇高的道德法則，和頭頂燦爛的星空。', '康德《實踐理性批判》'],
+  ['敢於運用你自己的理智！', '康德〈何謂啟蒙〉'],
+  ['讀一本好書，就是和許多高尚的人談話。', '歌德'],
+  ['凡事只要開始去做，勇氣與力量便隨之而來。', '歌德《浮士德》'],
+  ['人之所以會犯錯，是因為他一直在努力前進。', '歌德《浮士德》'],
+  ['即使在最黑暗的夜晚，太陽依然會升起。', '雨果《悲慘世界》'],
+  ['書籍是造就靈魂的工具。', '雨果'],
+  ['世界上最寬闊的是海洋，比海洋更寬闊的是天空，比天空更寬闊的是人的胸懷。', '雨果《悲慘世界》'],
+  ['相信你自己，你所知道的比你以為的還要多。', '愛默生〈論自助〉'],
+  ['每一堵牆都是一扇門。', '愛默生〈論自助〉'],
+  ['不要走別人走過的路，去沒有路的地方，留下一條足跡。', '穆里爾・斯特羅德（常歸於愛默生風格）'],
+  ['我步入叢林，因為我希望生活得有意義，吸取生命中所有的精髓。', '梭羅《湖濱散記》'],
+  ['有多少人因為讀了一本書，而展開了生命的新紀元。', '梭羅《湖濱散記》'],
+  ['簡化，簡化，再簡化。', '梭羅《湖濱散記》'],
+  ['不讀好書的人，並不比不識字的人更有優勢。', '馬克・吐溫'],
+  ['勇氣是對恐懼的抵抗與掌控，而不是沒有恐懼。', '馬克・吐溫《傻瓜威爾遜》'],
+  ['前進的秘訣，就是開始行動。', '馬克・吐溫'],
+  ['我們都生活在陰溝裡，但仍有人仰望星空。', '奧斯卡・王爾德《溫夫人的扇子》'],
+  ['做你自己，因為別人都已經有人做了。', '奧斯卡・王爾德'],
+  ['經驗是人們給自己犯過的錯誤起的名字。', '奧斯卡・王爾德《溫夫人的扇子》'],
+  ['幸福的家庭都是相似的，不幸的家庭各有各的不幸。', '托爾斯泰《安娜・卡列尼娜》'],
+  ['每個人都想改變世界，卻很少人想著改變自己。', '托爾斯泰'],
+  ['最偉大的真理往往是最簡單的。', '托爾斯泰'],
+  ['美將拯救世界。', '杜斯妥也夫斯基《白癡》'],
+  ['人的一切都應該是美麗的：面貌、衣裳、心靈、思想。', '契訶夫《萬尼亞舅舅》'],
+  ['簡潔是天才的姊妹。', '契訶夫《致兄長書》'],
+  ['生如夏花之絢爛，死如秋葉之靜美。', '泰戈爾《飛鳥集》'],
+  ['世界以痛吻我，要我報之以歌。', '泰戈爾《飛鳥集》'],
+  ['如果你因錯過太陽而流淚，那麼你也將錯過群星。', '泰戈爾《飛鳥集》'],
+  ['你看不見你自己，你所看見的只是你的影子。', '泰戈爾《飛鳥集》'],
+  ['我心裡一直都在暗暗設想，天堂應該是圖書館的模樣。', '博爾赫斯〈關於天賜的詩〉'],
+  ['別人以他們寫過的書為傲，我以我讀過的書為傲。', '博爾赫斯'],
+  ['一本書應該是一把鑿開我們心中冰封海洋的斧子。', '卡夫卡《致奧斯卡・波拉克書》'],
+  ['鳥要掙脫出殼；蛋就是世界。誰要誕生，就必須毀掉一個世界。', '赫曼・赫塞《德米安》'],
+  ['在隆冬，我終於知道，我身上有一個不可戰勝的夏天。', '阿爾貝・卡繆〈重返蒂帕薩〉'],
+  ['真正重要的東西，用眼睛是看不見的，必須用心去感受。', '聖修伯里《小王子》'],
+  ['正是你為你的玫瑰花費的時間，才使你的玫瑰變得如此重要。', '聖修伯里《小王子》'],
+  ['星星發亮是為了讓每一個人有一天都能找到屬於自己的星星。', '聖修伯里《小王子》'],
+  ['經典是每次重讀都像初讀那樣帶來發現的書。', '伊塔羅・卡爾維諾《為什麼讀經典》'],
+  ['經典是永遠不會耗盡它要向讀者說的一切的書。', '伊塔羅・卡爾維諾《為什麼讀經典》'],
+  ['如果只讀別人都在讀的書，你就只能想到別人都在想的事。', '村上春樹《挪威的森林》'],
+  ['痛是難免的，苦卻是自己選的。', '村上春樹《關於跑步，我說的其實是……》'],
+  ['暴風雨結束後，你不會記得自己是怎麼活下來的，但你已不再是原來那個人。', '村上春樹《海邊的卡夫卡》'],
+  ['學習永遠不會讓心智疲憊。', '李奧納多・達文西《筆記》'],
+  ['簡約是極致的複雜。', '李奧納多・達文西（歸名格言）'],
+  ['如果我看得比別人更遠，那是因為我站在巨人的肩膀上。', '艾薩克・牛頓《致虎克書》'],
+  ['想像力比知識更重要，因為知識是有限的，而想像力概括著世界上的一切。', '阿爾伯特・愛因斯坦（1929年訪談）'],
+  ['邏輯會帶你從 A 點到 B 點，想像力會帶你去任何地方。', '阿爾伯特・愛因斯坦'],
+  ['在困難的中央，蘊藏著機會。', '阿爾伯特・愛因斯坦'],
+  ['我沒有什麼特別的才能，我只是充滿熱情的好奇。', '阿爾伯特・愛因斯坦《致卡爾・塞利格書》'],
+  ['生命中沒有什麼值得畏懼的，只有值得去理解的。', '瑪麗・居禮（居禮夫人）'],
+  ['我們必須相信自己有某種天賦，而且無論代價如何，都必須達成它。', '瑪麗・居禮（居禮夫人）'],
+  ['科學的第一條原則是你決不能欺騙自己，而你自己正是最好騙的人。', '理查・費曼（1974年加州理工畢業演說）'],
+  ['學習一件事最好的方式，就是試著把它講給別人聽。', '理查・費曼（費曼學習法精神）'],
+  ['在某個地方，總有不可思議的事物正等著被發現。', '卡爾・薩根'],
+  ['一本書證明了人類能夠施展魔法。', '卡爾・薩根《宇宙》'],
+  ['好奇心是所有知識的起點。', '卡爾・薩根《魔鬼出沒的世界》'],
+  ['機會總是留給有準備的頭腦。', '路易・巴斯德（1854年演講）'],
+  ['能夠生存下來的物種，不是最強壯的，也不是最聰明的，而是最能適應變化的。', '里昂・梅金森（詮釋達爾文演化學說）'],
+  ['求知若飢，虛心若愚。', '《全球概覽》／史蒂夫・賈伯斯（史丹佛畢業演說）'],
+  ['你無法預先將點點滴滴串連起來，只有在未來回顧時，你才會明白它們是如何串連在一起的。', '史蒂夫・賈伯斯（史丹佛畢業演說）'],
+  ['唯有熱愛你所做的事，才能做出真正偉大的工作。', '史蒂夫・賈伯斯（史丹佛畢業演說）'],
+  ['仰望星空，而不是低頭看自己的腳；試著去理解你所看到的，保持好奇心。', '史蒂芬・霍金'],
+  ['無論生活看起來多麼艱難，總有你能做且能成功的事。', '史蒂芬・霍金'],
+  ['一個讀者死前能活過一千次人生；從不閱讀的人只活一次。', '喬治・R・R・馬丁《與龍共舞》'],
+  ['書是獨特且可隨身攜帶的魔法。', '史蒂芬・金《寫作這回事》'],
+  ['如果你想成為作家，有兩件事必須做到：多讀、多寫。', '史蒂芬・金《寫作這回事》'],
+  ['決定我們成為什麼樣人的，不是我們的能力，而是我們的選擇。', 'J・K・羅琳《哈利波特：消失的密室》'],
+  ['如果懷疑，就去圖書館。', 'J・K・羅琳《哈利波特：消失的密室》'],
+  ['當你真心渴望某樣東西時，整個宇宙都會聯合起來幫助你完成。', '保羅・科爾賀《牧羊少年奇幻之旅》'],
+  ['我們閱讀，是為了知道自己並不孤單。', 'C・S・路易斯（電影《影子大地》詮釋）'],
+  ['閱讀是一種與未曾謀面的人建立深刻連結的方式。', '尼爾・蓋曼（閱讀演說）'],
+  ['圖書館是通往未來的大門。', '尼爾・蓋曼（英國閱讀協會演講）'],
+  ['一個孩子、一位老師、一本書、一支筆，可以改變世界。', '馬拉拉・優素福扎伊（聯合國演說）'],
+  ['教育是你能用來改變世界的最強大武器。', '納爾遜・曼德拉'],
+  ['在事情完成之前，它看起來總是不可能的。', '納爾遜・曼德拉'],
+  ['像明天就會死去一樣生活，像會永遠活著一樣學習。', '聖雄甘地'],
+  ['黑暗無法驅散黑暗，只有光明可以做到。', '馬丁・路德・金恩《愛的力氣》'],
+  ['把你的臉迎向陽光，你就不會看到陰影。', '海倫・凱勒'],
+  ['人生要麼是一場大膽的冒險，要麼什麼都不是。', '海倫・凱勒《讓這份信心充滿我們》'],
+  ['人可以被毀滅，但不能被打敗。', '海明威《老人與海》'],
+  ['沒有哪個朋友像一本書那樣忠誠。', '海明威'],
+  ['一個人知道自己為什麼而活，就可以忍受任何一種生活。', '尼采《偶像的黃昏》'],
+  ['書是人類進步的階梯。', '高爾基'],
+  ['世界上只有一種真正的英雄主義，那就是在認清生活的真相之後依然熱愛生活。', '羅曼・羅蘭《米開朗基羅傳》'],
+  ['一天裡最美好的時光，就是安靜翻開一本好書的時候。', '維吉尼亞・吳爾芙（談閱讀）'],
+  ['真正的發現之旅不在於尋找新風景，而在於擁有新眼光。', '馬塞爾・普魯斯特《追憶似水年華》'],
+  ['專注是一種對當下最溫柔的尊重。', '一行禪師《正念的奇蹟》']
+];
+
+function dayOfYear_(d) {
+  const start = new Date(d.getFullYear(), 0, 0);
+  return Math.floor((d - start) / 86400000);
+}
+
+function getQuoteCfg_() {
+  const raw = PropertiesService.getScriptProperties().getProperty('QUOTE_CFG');
+  if (!raw) return { mode: 'daily', idx: 0, text: '', author: '' };
+  try {
+    const o = JSON.parse(raw);
+    return {
+      mode: /^(daily|monthly|western|pick|custom)$/.test(o.mode) ? o.mode : 'daily',
+      idx: Math.max(0, Math.min(QUOTES_365.length - 1, Number(o.idx) || 0)),
+      text: String(o.text || '').trim().slice(0, 140),
+      author: String(o.author || '').trim().slice(0, 60)
+    };
+  } catch (e) {
+    return { mode: 'daily', idx: 0, text: '', author: '' };
+  }
+}
+
+function resolveQuote_(cfg) {
+  const c = cfg || getQuoteCfg_();
+  const now = new Date();
+  if (c.mode === 'custom' && c.text) return { text: c.text, author: c.author };
+  if (c.mode === 'pick') {
+    const q = QUOTES_365[c.idx] || QUOTES_365[0];
+    return { text: q[0], author: q[1] };
+  }
+  if (c.mode === 'western') {
+    const m = Number(Utilities.formatDate(now, 'Asia/Taipei', 'M')) || 1;
+    const q = WESTERN_QUOTES_12[m - 1] || WESTERN_QUOTES_12[0];
+    return { text: q[0], author: q[1], tag: q[2] };
+  }
+  if (c.mode === 'monthly') {
+    const m = Number(Utilities.formatDate(now, 'Asia/Taipei', 'M')) || 1;
+    const q = MONTHLY_QUOTES_12[m - 1] || MONTHLY_QUOTES_12[0];
+    return { text: q[0], author: q[1] };
+  }
+  const taipei = new Date(Utilities.formatDate(now, 'Asia/Taipei', 'yyyy/MM/dd 12:00:00'));
+  const doy = dayOfYear_(taipei);
+  const q = QUOTES_365[(doy - 1 + QUOTES_365.length) % QUOTES_365.length];
+  return { text: q[0], author: q[1] };
+}
+
+function getQuoteCatalog(password) {
+  if (!isAdmin_(password)) return { success: false, error: '密碼錯誤' };
+  return { success: true, cfg: getQuoteCfg_(), list: QUOTES_365 };
+}
+
+function setQuoteConfig(cfg, password) {
+  if (!isAdmin_(password)) return { success: false, error: '密碼錯誤' };
+  const mode = cfg && /^(daily|monthly|western|pick|custom)$/.test(String(cfg.mode)) ? String(cfg.mode) : 'daily';
+  const idx = Math.max(0, Math.min(QUOTES_365.length - 1, Number(cfg && cfg.idx) || 0));
+  const text = String(cfg && cfg.text || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 140);
+  const author = String(cfg && cfg.author || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 60);
+  if (mode === 'custom' && !text) return { success: false, error: '請輸入要顯示的文句' };
+  const saved = { mode: mode, idx: idx, text: text, author: author };
+  PropertiesService.getScriptProperties().setProperty('QUOTE_CFG', JSON.stringify(saved));
+  return { success: true, cfg: saved, quote: resolveQuote_(saved) };
+}
+return {addReport, addReport_, addSemesterReport, adminCancelBooking, adminCancelGroup, appendBooking_, at_, calcSemesterEndDate, cancelBooking_, cancelCodeCol_, cancelMyBooking, cancelRow_, cleanCancelCode_, cleanData_, cleanPlace_, closedReason_, countsForCapacity_, dayEvents_, dayInfo_, dayOfYear_, debugCalendar, debugStats, doGet, doPost, ensureCol_, eventOptions_, eventPlace_, findCalendarOnly_, findDuplicate_, findMyBookings, fmtDate_, getAddressBookSheet_, getBookingInit, getClosedDays_, getMonthBookings, getNextId_, getQuoteCatalog, getQuoteCfg_, getSemesterEndDate, getSheet_, getSlotAvailability, getStatistics, getThemePic, getVisitStats, isAdmin_, isLineAdmin_, jsonResponse, listMyBookings_, logVisit, lookupAddressBook_, maskIp_, myRows_, newCancelCode_, parseBindCommand, parseSlot, placeCol_, placeTag_, pushToLine_, queryAvailability, repairShiftedRows, replyToLine_, replyWithQuickReplies_, resolveQuote_, rowDate_, sameClass_, sameId_, sameName_, sameOrderId_, sameOwner_, saveToAddressBook_, seatsLeft_, setQuoteConfig, setTheme, slotKeys_, snap_, touchAddressBook_, unitName_};
+})();
+</script>
+<script>
+/* 空堂預約示範版：假資料（未來兩週的預約、一組學期借用、日曆上的課、來訪紀錄） */
+(function () {
+  var S = window.DEMO_STORE, VER = 2, G = window.__GAS;
+  var HEAD = ['id', 'bookingTime', 'student_id', 'name', 'date', 'time_slot', 'purpose', 'status', 'isClosed', 'assignedPerson', 'createdAt',
+    'updated_at', 'class_name', 'reporterLineId', 'group_id', 'cancel_code', 'place', 'role'];
+  var T = [['王怡君', '101', '自修看書'], ['林志明', '203', '班級借閱'], ['陳雅婷', '302', '電腦查資料'], ['張家豪', '702', '小組討論'],
+    ['李淑慧', '801', '公播區'], ['黃建宏', '104', '自修看書'], ['吳佩珊', '901', '班級借閱'], ['周俊廷', '202', '小組討論']];
+  var STU = [['許芷瑜', '410233', '204', '小組討論'], ['鄭冠廷', '410517', '303', '電腦查資料']];
+  var SLOTS = ['第一節', '第二節', '第三節', '第四節', '第五節', '第六節', '第七節', '第八節'];
+  function day(n) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; }
+  function key(d) { return Utilities.formatDate(d, '', 'yyyy-MM-dd'); }
+  function weekday(n) { var d = day(n).getDay(); return d > 0 && d < 6; }
+  function seed() {
+    S.reset();
+    S.set('props', { ADMIN_PASSWORD: 'demo1234', THEME: 'classic|auto' });
+    S.set('sheet:借用紀錄', [HEAD]);
+    var r = 7;
+    function rnd(n) { r = (r * 9301 + 49297) % 233280; return Math.floor(r / 233280 * n); }
+    for (var n = 1; n <= 13; n++) {
+      if (!weekday(n)) continue;
+      var k = key(day(n)), count = 2 + rnd(4);
+      for (var i = 0; i < count; i++) {
+        var t = T[rnd(T.length)], s = SLOTS[rnd(8)];
+        G.addReport({ role: '老師', name: t[0], class_name: t[1], student_id: '', date: k, time_slot: s, purpose: t[2], place: '圖書館' });
+      }
+      if (rnd(3) === 0) { var u = STU[rnd(2)]; G.addReport({ role: '學生', name: u[0], student_id: u[1], class_name: u[2], date: k, time_slot: SLOTS[rnd(8)], purpose: u[3], place: '圖書館' }); }
+    }
+    // 第三天的第五節排滿 3 組，看得到「已滿」
+    for (var m = 2; m <= 8; m++) {
+      var full = key(day(m)), ok = 0;
+      [T[0], T[3], T[5]].forEach(function (t) { if (G.addReport({ role: '老師', name: t[0], class_name: t[1], student_id: '', date: full, time_slot: '第五節', purpose: t[2], place: '圖書館' }).success) ok++; });
+      if (ok) break;
+    }
+    // 一組學期借用（每週同一節）
+    for (var w = 1; w <= 8; w++) {
+      var sr = {}; try { sr = G.addSemesterReport({ role: '老師', name: '何美玲', class_name: '102', student_id: '', date: key(day(w)), time_slot: '第三節', purpose: '班級借閱', place: '圖書館' }) || {}; } catch (e) {}
+      if (sr.success) break;
+    }
+    // 給訪客試「查詢/取消」用的一筆：編號 T000、取消碼 2468
+    for (var x = 2; x <= 10; x++) {
+      if (G.addReport({ role: '老師', name: '示範老師', class_name: '示範班', student_id: 'T000', date: key(day(x)), time_slot: '第六節+第七節', purpose: '小組討論', place: '圖書館', cancel_code: '2468' }).success) break;
+    }
+    // 日曆上直接排的閱讀課（不佔名額的備註也放一筆）
+    var cal = CalendarApp.getCalendarById('demo');
+    for (var y = 1; y <= 10; y++) if (weekday(y) && day(y).getDay() === 3) {
+      var d0 = key(day(y)).replace(/-/g, '/');
+      cal.createEvent('[103] 閱讀課 - 王怡君', new Date(d0 + ' 13:50'), new Date(d0 + ' 14:40'), {});
+      cal.createEvent('※ 館員研習（照常開放）', new Date(d0 + ' 08:10'), new Date(d0 + ' 09:00'), {});
+    }
+    // 來訪紀錄（統計頁用）
+    var devs = [['手機', 'iOS／iPadOS', 'Safari'], ['手機', 'Android', 'Chrome'], ['電腦', 'Windows', 'Chrome'], ['電腦', 'Mac', 'Safari'], ['手機', 'iOS／iPadOS', 'LINE 內建'], ['平板', 'iOS／iPadOS', 'Safari']];
+    var rows = [['time', 'visitor', 'device', 'os', 'browser', 'ip', 'city', 'region', 'country', 'network']];
+    for (var b = 30; b >= 0; b--) {
+      var dd = day(-b); if (!weekday(-b)) continue;
+      var c = 4 + rnd(14);
+      for (var j = 0; j < c; j++) {
+        var dv = devs[rnd(devs.length)], at = new Date(dd); at.setHours(7 + rnd(10), rnd(60), rnd(60));
+        rows.push([Utilities.formatDate(at, '', 'yyyy/MM/dd HH:mm:ss'), 'v' + (100 + rnd(60)), dv[0], dv[1], dv[2], '203.0.113.x', '示範市', '', 'Taiwan', '示範網路']);
+      }
+    }
+    S.set('sheet:來訪紀錄', rows);
+    S.set('ver', VER);
+  }
+  if (S.get('ver', 0) !== VER || !S.get('sheet:借用紀錄', null)) seed();
+  window.DEMO_RESEED = seed;
+})();
+
+</script>
+<style>
+/* VOICE everyday tool for teachers between classes
+   IDEA a library window: the season outside, books on the sill
+   PICTURE the window scene as a slim header; the week grid and period board are the page
+   COLOUR iOS grouped grey, white cards, one blue; the scene brings the season
+   TYPE system face, large title
+   LAYOUT one column, submit bar in thumb reach; calendar beside it on a computer */
+:root{color-scheme:light;--bg:#b9cae6;--card:#ffffff85;--edge:#ffffffb8;--ink:#05080f;--mute:#2f3644;--line:#5f78a038;--fill:#5d7fb54d;--blue:#0057c2;--on:#fff;--tint:#7fb2f57a;--deep:#003a80;--thumb:#ffffffc4;--off:#a3adbf;--bar:#e6eefab3;--red:#c4221a;--ok:#0a6427;--dim:0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0c1220;--card:#ffffff17;--edge:#ffffff2e;--ink:#f5f5f7;--mute:#a8a8b0;--line:#ffffff24;--fill:#ffffff1f;--thumb:#636369;--off:#48484d;--bar:#141b2bb8;--blue:#6cb4ff;--on:#00182f;--tint:#4a90e24d;--deep:#b9dcff;--red:#ff8a80;--ok:#6fdc8c;--dim:.22;--wash:.28;--night:#0c1220;--pane:#1a2336;--mix:screen;--flip:invert(1) hue-rotate(180deg)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c1220;--card:#ffffff17;--edge:#ffffff2e;--ink:#f5f5f7;--mute:#a8a8b0;--line:#ffffff24;--fill:#ffffff1f;--thumb:#636369;--off:#48484d;--bar:#141b2bb8;--blue:#6cb4ff;--on:#00182f;--tint:#4a90e24d;--deep:#b9dcff;--red:#ff8a80;--ok:#6fdc8c;--dim:.22;--wash:.28;--night:#0c1220;--pane:#1a2336;--mix:screen;--flip:invert(1) hue-rotate(180deg)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+/* 玻璃卡片後面的季節色：--a 左上、--b 右側、--c 左下 */
+html{background:var(--night,var(--day));--day:#b9cae6;--a:#8fb4ea;--b:#b9b2e6;--c:#f0c9a4}html[data-s=spring]{--day:#e3c9d8;--a:#f5a9c0;--b:#a9cdf0;--c:#bfe0a8}html[data-s=summer]{--day:#b3dce8;--a:#74bdf2;--b:#8fdcc4;--c:#f7e08a}html[data-s=autumn]{--day:#ecd2b4;--a:#f3b36b;--b:#e79a80;--c:#f2dc9a}html[data-s=newyear]{--day:#f0c8b4;--a:#f39a84;--b:#f5c27c;--c:#f3b0bd}
+body::before{content:"";position:fixed;inset:0;z-index:-1;opacity:var(--wash,1);background:radial-gradient(90% 55% at 0 25%,var(--a),#0000),radial-gradient(80% 50% at 100% 55%,var(--b),#0000),radial-gradient(90% 45% at 10% 100%,var(--c),#0000)}
+.card,.slots button,.chips button{box-shadow:inset 0 0 0 1px var(--edge),0 4px 14px #1f3a6614}
+body{margin:0;color:var(--ink);font:17px/1.45 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:disabled{cursor:not-allowed}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:560px;margin:auto;padding:0 16px}.card{background:var(--card);border-radius:22px;padding:14px 18px;margin:0 0 10px}
+h2{font-size:20px;margin:28px 18px 8px;line-height:1.3}.note{font-size:14px;color:var(--mute);margin:6px 18px}.card .note,.card.note{margin-left:0;margin-right:0}button{transition:transform .15s,background-color .2s}button:not(:disabled):active{transform:scale(.96)}.err{color:var(--red)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.head{position:relative;margin-bottom:12px;height:148px;overflow:hidden;background:#cfe3f5}.head svg{position:absolute;bottom:0;right:0;width:560px;height:148px;overflow:visible}.dim{fill:#000;opacity:var(--dim)}
+/* 插畫標頭：整張圖滿版。手機標題在上方；寬螢幕標題放在杯子和桌曆之間的窗景 */
+.photo{height:186px;background:#dde6f3 center 25%/cover no-repeat}.photo svg{width:100%;height:100%}.photo::after{content:"";position:absolute;inset:0;background:radial-gradient(64% 42% at 27% 22%,#edf3fbb8 30%,#edf3fb00)}.head.photo .wrap{z-index:1;padding-top:14px}.photo h1,.photo .now{text-shadow:0 0 5px #f4f8fd,0 0 10px #f4f8fd}
+@media(min-width:600px){html[data-look=scene]{--hh:148px}html[data-look=pic]{--hh:clamp(186px,21vw,min(270px,30vh))}.photo{height:var(--hh)}.photo svg{top:0;left:50%;right:auto;bottom:auto;transform:translateX(-50%);max-width:1360px;height:calc(100% + min(4.5vw,61px))}.photo::after{background:radial-gradient(26% 50% at 56% 34%,#edf3fbb8 25%,#edf3fb00)}.head.photo .wrap,.live .head.photo .wrap{max-width:1360px;padding:clamp(34px,4.6vw,62px) 0 0 min(42vw,571px)}}
+@media(min-width:1000px){.head.photo h1{font-size:32px}.head.photo .now{font-size:17px}}
+@media(min-width:1361px){.photo svg{-webkit-mask:linear-gradient(90deg,#0000,#000 8%,#000 92%,#0000);mask:linear-gradient(90deg,#0000,#000 8%,#000 92%,#0000)}}
+.fall{animation:fall 14s linear infinite}.slow{animation-duration:22s}.sway{animation:sway 6s ease-in-out infinite alternate}.glow{animation:glow 1.8s ease-in-out infinite alternate}.drift{animation:drift 16s ease-in-out infinite alternate}
+.steam{opacity:0;transform-box:fill-box;transform-origin:50% 100%;animation:steam 5.1s ease-out infinite}@keyframes steam{0%{opacity:0;transform:translateY(16px) scale(.6,.35)}25%{opacity:1}65%{opacity:.75}100%{opacity:0;transform:translate(14px,-62px) scale(1.5,1.1)}}.flake{animation:flake 24s linear infinite}.back{animation-duration:38s}@keyframes flake{to{transform:translateY(520px)}}@keyframes fall{to{transform:translateY(148px)}}@keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}@keyframes glow{to{opacity:.35}}@keyframes drift{to{transform:translateX(-34px)}}
+.head .wrap{position:relative;padding-top:30px}.head .now{position:absolute;left:0;right:0;bottom:34px;font-size:15px;line-height:20px;padding-top:0;padding-bottom:0;margin:0 auto;text-align:right;font-weight:600;color:#081a33}.head:not(.plain) p.now.wrap{position:relative;bottom:auto;text-align:left;padding-top:4px;padding-bottom:0}.photo h1{font-size:25px}.plain{height:126px;margin-bottom:12px}.head.plain>div{padding-top:13px;text-align:center}.plain h1{display:inline-block;font-size:24px;line-height:46px;padding:0 24px;border-radius:99px;background:#ffffff73;box-shadow:inset 0 0 0 1px #ffffffa6,0 3px 10px #1f3a6626}h1{font-size:27px;line-height:1.15;margin:0;color:#081a33}.hi{text-align:center;color:var(--mute);font-size:16px;line-height:1.6;margin:28px 0 8px}.hi small{display:block;font-size:14px}.qt{display:block;width:max-content;margin:0 auto 6px;padding:1px 12px;border-radius:99px;font-size:13px;letter-spacing:.2em;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}.by{text-align:center;font-size:12px;color:var(--mute);opacity:.7;margin:18px 0 0}
+.seg{display:flex;background:var(--fill);border-radius:99px;padding:3px}.seg button{flex:1;min-height:44px;border-radius:99px;font-size:16px;font-weight:500}
+.seg [aria-pressed=true]{background:var(--thumb);font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.14),0 0 1px rgba(0,0,0,.2)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;list-style:none;font-weight:500}summary::-webkit-details-marker{display:none}
+summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg)}details[open]>summary::after{transform:rotate(225deg)}
+details.card{padding:4px 18px}details ul{margin:0 0 12px;padding-left:1.2em}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.days span{text-align:center;font-size:14px;color:var(--mute)}
+.days button{width:52px;height:52px;max-width:100%;margin:auto;border-radius:50%;font-size:16px;background:var(--tint);color:var(--deep);font-weight:600;line-height:1.15;padding:2px 0}.days small{display:block;font-size:13px}
+.days button:disabled{background:none;color:var(--mute);font-weight:400;opacity:.7}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.slots button{background:var(--card);font-weight:600;border-radius:18px;min-height:62px;padding:6px 2px;text-align:center;line-height:1.35}
+.slots b{display:block;min-height:20px;font-size:14px;color:var(--ok);white-space:nowrap}.times{text-align:center;font-weight:600;margin:10px 0 0}
+.slots button:disabled{background:var(--fill);color:var(--mute);font-weight:400}.slots button:disabled b{color:inherit;font-weight:500}
+.days [aria-pressed=true],.slots [aria-pressed=true],.chips [aria-pressed=true]{background:var(--blue);color:var(--on);font-weight:600}.slots [aria-pressed=true] *{color:inherit}
+.sw{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}.sw span{flex:1}
+.sw input{-webkit-appearance:none;appearance:none;flex:none;width:51px;height:31px;margin:0;border-radius:16px;background:var(--off);position:relative;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
+.sw input:checked{background:#30b454}.sw input:checked::after{transform:translateX(20px)}
+.rows{padding:0 18px}.row{display:flex;align-items:center;min-height:52px;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row label{flex:none;width:6.2em}
+#look{margin-top:20px}
+/* 館員專區：手機從下方滑出，電腦置中 */
+.go{display:flex;align-items:center;width:100%;min-height:52px;margin-top:28px;text-align:left;font-weight:500}.go::after{content:"";margin-left:auto;width:9px;height:9px;border:solid var(--mute);border-width:2px 2px 0 0;transform:rotate(45deg)}
+dialog{position:fixed;inset:auto 0 0;z-index:3;width:100%;max-width:560px;max-height:74vh;margin:0 auto;padding:0;border:0;border-radius:26px 26px 0 0;color:var(--ink);background:var(--pane,linear-gradient(#ffffff9e,#ffffff9e),linear-gradient(160deg,var(--a),var(--b) 70%,var(--c)));box-shadow:0 -6px 40px #0b1a3559;overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#0b1a3547}dialog[open]{animation:up .28s ease-out}@keyframes up{from{transform:translateY(60px);opacity:0}}
+dialog .top{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:4px 8px 0 20px;font-size:19px;background:var(--bar);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}dialog .top .del{color:var(--blue)}#staffBody{padding:6px 20px calc(24px + env(safe-area-inset-bottom))}#staffBody .note{margin-left:0;margin-right:0}
+@media(min-width:600px){dialog{inset:0;margin:auto;height:fit-content;max-width:480px;max-height:80vh;border-radius:26px}}#sty,#sea,#weeks{flex:1;width:100%;min-height:48px;border:0;background:none;color:var(--blue);font:inherit;font-weight:600;text-align:right;text-align-last:right}#sty option,#sea option,#weeks option{color:#05080f;background:#fff}#weekRow{margin-top:10px}#place{padding-left:0}#place:focus{outline:0}#placeRow:focus-within{box-shadow:inset 0 0 0 2.5px var(--blue)}#pickRow{padding-bottom:14px}input[type=date]{-webkit-appearance:none;appearance:none;border:0;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge);padding:0 14px;margin-top:2px}input[type=text],input[type=password]{flex:1;width:100%;border:0;background:none;min-height:48px;padding:0 4px;font-size:17px;border-radius:6px}::placeholder{color:var(--mute);opacity:.85}.row.bad label{color:var(--red)}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.chips button{min-height:46px;border-radius:99px;background:var(--card);font-size:16px;font-weight:500;padding:2px}
+.main{display:block;width:100%;min-height:50px;border-radius:99px;background:var(--blue);color:var(--on);font-weight:600;padding:0 22px}.main:disabled{opacity:.6}
+a.main{line-height:50px;text-align:center;text-decoration:none}.days a{display:flex;align-items:center;justify-content:center;width:52px;height:52px;max-width:100%;margin:auto;border-radius:50%;background:var(--tint);color:var(--deep);font-size:16px;font-weight:600;text-decoration:none}.days a:visited,.days a.did{background:var(--fill);color:var(--mute)}.soft{display:block;width:100%;min-height:50px;border-radius:99px;background:var(--tint);color:var(--blue);font-weight:600;margin-top:10px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bar);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);border-top:.5px solid var(--line);padding:10px 0 calc(12px + env(safe-area-inset-bottom));z-index:2}.bar .wrap{display:flex;align-items:center;gap:12px}.bar .main{width:auto;flex:none}
+#sum{flex:1;font-weight:600;line-height:1.3}#sum small{display:block;font-weight:400;font-size:15px;color:var(--mute)}
+.item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item div{flex:1;overflow-wrap:anywhere}.item small{color:var(--mute);font-size:14px}
+.del{flex:none;min-height:44px;padding:0 12px;color:var(--red);font-weight:600}.code{font:700 34px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.03em;margin:4px 0 8px}
+#book{padding-bottom:110px}#cal{display:none}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:6px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right}
+@media(min-width:960px){.live .cols{display:grid;grid-template-columns:480px minmax(0,1fr);max-width:1360px;margin:auto}.live #cal{display:block;padding:0 16px 24px 0}.live .pane{position:sticky;top:12px;height:calc(100vh - 96px - var(--hh,126px));min-height:340px;max-height:860px;padding:10px;border-radius:22px;overflow:hidden;background:var(--pane,linear-gradient(#ffffff8f,#ffffff8f),linear-gradient(155deg,var(--a),var(--b) 60%,var(--c)));box-shadow:inset 0 0 0 1px var(--edge),0 4px 14px #1f3a6614}.live .pane iframe{display:block;width:100%;height:100%;border:0;color-scheme:light;mix-blend-mode:var(--mix,multiply);filter:var(--flip,none)}.live .head .wrap{max-width:1360px}.live .bar .wrap{max-width:1360px;justify-content:flex-start}.live .bar #sum{flex:0 0 316px}.live .bar .main{width:120px;padding:0}}
+@media(max-width:350px){.slots{gap:6px}.slots button{font-size:16px}.slots b{font-size:13px}}
+
+/* 名畫背景：畫鋪滿整頁、淡淡蓋一層紗；卡片是霧面玻璃，卡片外的字加柔光 */
+html[data-look=bg]{--veil:#f7f2ea70;--glow:#fffaf2;--card:#fffdf8c4;--fill:#efe7dbcc;--edge:#ffffffb3;--thumb:#fffffff2;--bar:#fbf7f0cc;--pane:#fffdf8d6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light])[data-look=bg]{--veil:#0b1020b8;--glow:#0b1020;--card:#141b2bcc;--fill:#ffffff24;--edge:#ffffff2e;--thumb:#636369;--bar:#101626d9;--pane:#141b2bdb}}
+html[data-look=bg] body::before{opacity:1;background:linear-gradient(var(--veil),var(--veil)),var(--bgimg) center/cover no-repeat}
+@media(min-width:960px){html[data-look=bg] body::before{background:linear-gradient(90deg,#0000,var(--veil) 14%,var(--veil) 86%,#0000),var(--bgimg) center/cover no-repeat}}
+html[data-look=bg] .card,html[data-look=bg] .seg,html[data-look=bg] .chips button,html[data-look=bg] .slots button,html[data-look=bg] .pane{-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
+html[data-look=bg] .seg{background:var(--fill)}
+html[data-look=bg] .head.plain{background:none}html[data-look=bg] .head .now{color:var(--ink)}html[data-look=bg] .head.plain svg{display:none}
+html[data-look=bg] h2,html[data-look=bg] main>.note,html[data-look=bg] .hi,html[data-look=bg] .by,html[data-look=bg] .head .now,html[data-look=bg] #slotHint{text-shadow:0 0 3px var(--glow),0 0 8px var(--glow),0 0 16px var(--glow)}
+</style>
+</head>
+<body>
+<div style="position:sticky;top:0;z-index:50;padding:8px 14px;text-align:center;background:#fff8e1f2;color:#7a4b00;font:600 14px/1.5 -apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;border-bottom:1px solid #b4780040">🧪 示範版・全部是假資料，只存在你的瀏覽器・查詢取消可用編號 <code>T000</code>、取消碼 <code>2468</code>・館員專區密碼 <code>demo1234</code> <button onclick="if(confirm('把示範資料恢復成一開始的樣子？')){DEMO_RESEED();location.reload()}" style="font:inherit;color:#2f54c4;background:#fffc;border:1px solid #2f54c440;border-radius:999px;padding:1px 10px;cursor:pointer">重設示範資料</button></div>
+<header class="head"><svg id="scene" viewBox="0 0 560 148" aria-hidden="true"></svg>
+  <div class="wrap"><h1><span aria-hidden="true">📚</span> 圖書館空堂預約</h1></div><p class="wrap now" id="now"></p></header>
+<div class="cols"><div>
+<div class="wrap">
+  <div class="seg" id="tabs"><button type="button" data-v="book" aria-pressed="true">我要預約</button><button type="button" data-v="mine" aria-pressed="false">我的預約</button></div>
+</div>
+<main class="wrap" id="book">
+  <details class="card" style="margin-top:12px"><summary>入館須知</summary><ul>
+    <li>當天可預約尚未開始的時段。</li><li>請在館外排隊，依序進入，不得搶先。</li><li>進館後請全程保持安靜。</li>
+    <li>週一至週五開放，週末休館。</li><li>上課期間請勿讓學生單獨入館或在館內徘徊，有特殊需求須由老師帶領。</li><li>愛閱護照：持學生證到櫃台借書，再蓋章認證。蓋章時請務必出示學生證。</li></ul></details>
+  <div class="seg" id="types"><button type="button" data-v="single" aria-pressed="true">單次預約</button><button type="button" data-v="semester" aria-pressed="false">學期預約</button></div>
+  <p class="note" id="typeNote" hidden></p>
+  <h2 id="hPlace">地點</h2>
+  <div class="seg" id="places"></div>
+  <div class="card rows" id="placeRow" style="margin-top:10px" hidden><input type="text" id="place" maxlength="20" autocomplete="off" aria-label="自訂地點" placeholder="請輸入地點，例如：會議室"></div>
+  <h2 id="hDay">選日期</h2>
+  <div class="card"><div class="days" id="days"></div><label class="sw" id="multiRow" style="margin-top:6px"><span>一次選多天</span><input type="checkbox" id="multi"></label><div id="farRow" hidden><label class="note" for="far">其他開始日期</label><br><input type="date" id="far" style="font-size:17px;min-height:44px;width:100%"></div></div>
+  <div class="card rows" id="weekRow" hidden><div class="row"><label for="weeks">約幾週</label><select id="weeks"></select></div><div id="pickRow" hidden><p class="note" style="margin-top:0">點要借的日期，可以複選</p><div class="days" id="picks"></div></div></div>
+  <h2 id="hSlot">選節次</h2>
+  <p class="note" id="slotHint" aria-live="polite">載入名額中…</p>
+  <div class="slots" id="slots"></div>
+  <p class="times" id="times" aria-live="polite" hidden></p>
+  <label class="sw card" id="twoRow" style="margin-top:8px" hidden><span id="twoText"></span><input type="checkbox" id="two"></label>
+  <details class="card" id="dayBox" style="margin-top:8px"><summary>看當天誰已預約</summary><div id="dayList"></div></details>
+  <h2>填資料</h2>
+  <div class="seg" id="roles" role="group" aria-label="身分" style="margin-bottom:8px"><button type="button" data-v="老師" aria-pressed="true">教職員</button><button type="button" data-v="學生" aria-pressed="false">學生</button></div>
+  <div class="card rows">
+    <div class="row"><label for="cls" id="lCls">處室</label><input type="text" id="cls" maxlength="30" autocomplete="off" placeholder="例如：教務處、實習處"></div>
+    <div class="row" id="sidRow" hidden><label for="sid" id="lSid">學號</label><input type="text" id="sid" maxlength="20" autocomplete="off" placeholder="請輸入學號"></div>
+    <div class="row"><label for="who">姓名</label><input type="text" id="who" maxlength="20" autocomplete="off" placeholder="請填真實姓名"></div>
+      <div class="row"><label for="pin">自訂取消碼</label><input type="text" id="pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 位數字（查刪預約用，勿用重要密碼）"></div>
+  </div>
+  <label class="sw card"><span>記住我的資料<br><small class="note" style="margin:0">公用裝置請勿開啟</small></span><input type="checkbox" id="keep"></label>
+  <h2 id="hUse">使用目的</h2>
+  <div class="chips" id="uses"></div>
+  <div class="card rows" id="otherRow" style="margin-top:8px" hidden><input type="text" id="other" maxlength="50" aria-label="其他用途" placeholder="請說明用途"></div>
+  <p class="note err" id="msg" role="alert"></p>
+  <button type="button" class="card go" id="bStaff" aria-haspopup="dialog">館員專區</button>
+  <p class="hi"></p>
+  <p class="by">v117　開發者 Matt</p>
+</main>
+<main class="wrap" id="done" hidden>
+  <h2 id="doneTitle" tabindex="-1" style="outline:0">預約成功</h2>
+  <div class="card"><b id="doneWhat"></b><p class="note" id="doneMore" style="margin:4px 0 14px"></p>取消碼<div class="code" id="code"></div><p class="note" style="margin:0">請截圖或複製保存，取消預約時要用；忘記取消碼請洽圖書館館員協助刪除。</p></div>
+  <p class="note" id="doneLib">入館前請在館外排隊，並全程保持安靜。</p>
+  <div id="gcal"></div><button type="button" class="soft" id="copy">複製取消碼</button><button type="button" class="soft" id="again">再借一筆</button>
+  <p class="hi"></p>
+</main>
+<main class="wrap" id="mine" hidden style="padding-bottom:40px">
+  <h2>查詢或取消</h2>
+  <form id="fm"><div class="card rows"><div class="row"><label for="mSid">查詢條件</label><input type="text" id="mSid" autocomplete="off" placeholder="學號、姓名、班級／處室或單號（如 #165）"></div></div>
+  <button class="main" style="margin-top:12px">查詢</button></form>
+  <p class="note" id="mMsg" aria-live="polite">輸入編號、姓名、班級或單號即可查詢未來的預約；取消時需輸入取消碼（忘記取消碼請洽圖書館館員協助刪除）。</p><div class="card" id="mList" hidden></div>
+  <div class="card" id="mCancelBox" hidden><p id="mCancelPrompt" style="margin:0 0 8px;font-weight:600"></p><div class="card rows" style="background:var(--fill);box-shadow:none;margin:0 0 10px"><div class="row"><label for="mCode">取消碼</label><input type="text" id="mCode" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="自訂的 4 位數字（或舊版 K 開頭碼）"></div></div><div style="display:flex;gap:8px"><button type="button" class="del" id="mCancelOk" style="flex:1;padding:10px;border-radius:14px;background:var(--fill);font-weight:600">確認取消</button><button type="button" class="soft" id="mCancelBack" style="flex:1;margin:0">返回</button></div><p class="note" style="margin:8px 0 0">忘記取消碼請洽圖書館館員協助刪除。</p></div>
+  <p class="by">v117　開發者 Matt</p>
+</main>
+</div><aside id="cal" aria-label="預約日曆"></aside></div>
+<dialog id="staff" aria-labelledby="staffT"><div class="top"><b id="staffT">館員專區</b><button type="button" class="del" id="bClose">完成</button></div><div id="staffBody">
+    <button type="button" class="soft" id="bStats">來館統計</button><div id="stats"></div>
+    <form id="login" style="margin-top:14px"><div class="card rows" style="background:var(--fill)"><input type="password" id="pw" aria-label="管理密碼" autocomplete="off" placeholder="管理密碼"></div><button class="soft" id="bLogin">進入管理模式</button></form>
+    <div id="admin" hidden><div style="display:flex;align-items:center;margin-top:8px"><button type="button" class="del" style="color:var(--blue)" data-m="-1">上個月</button><b id="aTitle" style="flex:1;text-align:center"></b><button type="button" class="del" style="color:var(--blue)" data-m="1">下個月</button></div></div>
+    <p class="note" id="aMsg" aria-live="polite"></p><div id="aList"></div>
+    <div id="look" hidden><b>佈景</b><div class="row"><label for="sty">樣式</label><select id="sty"><option value="plain">簡潔</option><option value="scene">季節圖（樹、雪、書）</option><option value="pic">冬天插畫</option><option value="classic">古典插畫</option><option value="gallery">名畫背景（整頁）</option></select></div><div class="row"><label for="sea">季節</label><select id="sea"><option value="auto">自動（依日期）</option><option value="spring">春天</option><option value="summer">夏天</option><option value="autumn">秋天</option><option value="winter">冬天</option><option value="xmas">聖誕</option><option value="newyear">春節</option></select></div><p class="note">選了先預覽，按儲存後大家才會看到。冬天插畫只有冬天和聖誕，其他季節用簡潔；古典插畫和名畫背景四季都有。</p><button type="button" class="soft" id="bLook">儲存佈景</button><p class="note" id="lookMsg" aria-live="polite"></p></div><div id="vBox" hidden style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><b>來訪統計</b><div class="row"><label for="vDays">期間</label><select id="vDays"><option value="1">今天（24 小時）</option><option value="7" selected>最近 7 天</option><option value="30">最近 30 天</option><option value="120">最近 120 天</option></select></div><button type="button" class="soft" id="bVisit">查看</button><div id="vOut"></div><p class="note">IP 只記前 3 段；地區和網路業者是依 IP 推估的，手機網路常會顯示成別的縣市。</p></div><div id="qBox" hidden style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><b>頁尾名句（365 句古今中外）</b><div class="row"><label for="qMode">模式</label><select id="qMode"><option value="daily">每日一句（365 句自動輪播）</option><option value="monthly">每月一句（原版 12 句）</option><option value="western">西方經典（每月一句，附標題）</option><option value="pick">館員自選（365 句）</option><option value="custom">自己打</option></select></div><div id="qPickWrap" hidden><div class="row"><label for="qSearch">篩選</label><input type="text" id="qSearch" autocomplete="off" placeholder="輸入關鍵字或作者（如 杜甫、培根、閱讀）"></div><div class="row"><label for="qSel">名句</label><select id="qSel" style="max-width:100%"></select></div></div><div id="qCustWrap" hidden><div class="row"><label for="qText">文句</label><input type="text" id="qText" maxlength="140" autocomplete="off" placeholder="輸入要顯示在頁尾的文句"></div><div class="row"><label for="qAuth">出處</label><input type="text" id="qAuth" maxlength="60" autocomplete="off" placeholder="作者或出處（選填）"></div></div><p class="note">切換或輸入時會先預覽，按「儲存名句」後全校才會看到。</p><button type="button" class="soft" id="bQuote">儲存名句</button><p class="note" id="qMsg" aria-live="polite"></p></div></div></dialog>
+<div class="bar" id="bar"><div class="wrap"><div id="sum" aria-live="polite">請先選日期</div><button type="button" class="main" id="send">送出預約</button></div></div>
+<script>
+(function(){
+// 佈景由館員專區設定。STYLE：plain 簡潔、scene 樹雪書、pic 插畫（沒有該季插畫時用簡潔）；DECOR：auto 依日期，或 spring summer autumn winter xmas newyear
+var STYLE='plain',DECOR='auto',SCENE=false;
+var CAL_SRC='';
+var MOCK=window.MOCK||null,P=[['第一節','08:10–09:00'],['第二節','09:10–10:00'],['第三節','10:10–11:00'],['第四節','11:05–11:55'],['第五節','12:50–13:40'],['第六節','13:50–14:40'],['第七節','14:50–15:40'],['第八節','15:55–16:45']];
+var USES=['自修看書','電腦查資料','小組討論','公播區','班級借閱','其他'],S={type:'single',day:'',slot:-1,two:false,role:'老師',use:'',init:null,days:{},picks:{},multi:{},place:'圖書館'};
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function call(fn){var a=[].slice.call(arguments,1);return new Promise(function(ok,no){if(MOCK)return setTimeout(function(){try{ok(MOCK[fn].apply(MOCK,a))}catch(e){no(e)}},250);var r=google.script.run.withSuccessHandler(ok).withFailureHandler(no);r[fn].apply(r,a)})}
+function dt(k){var a=k.split('-');return new Date(+a[0],a[1]-1,+a[2])}
+function key(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function show(k){var d=dt(k);return (d.getMonth()+1)+'/'+d.getDate()+'（'+'日一二三四五六'.charAt(d.getDay())+'）'}
+function press(box,v){[].forEach.call($(box).querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',b.dataset.v===v)})}
+function pick(box,f){$(box).addEventListener('click',function(e){var b=e.target.closest('button');if(b&&!b.disabled)f(b.dataset.v,b)})}
+function txt(e){return String(e&&e.message||e).replace(/^Error:\s*/,'')}
+
+// —— 台灣日期時間與節氣（由太陽黃經推算，不用每年更新）——
+var TERM='春分清明穀雨立夏小滿芒種夏至小暑大暑立秋處暑白露秋分寒露霜降立冬小雪大雪冬至小寒大寒立春雨水驚蟄';
+function sun(ms){var d=(ms+69000)/864e5-10957.5,r=Math.PI/180,g=(357.52911+.98560028*d)*r,t=d/36525,l=280.46646+.98564736*d+.0003032*t*t+(1.914602-.004817*t)*Math.sin(g)+.019993*Math.sin(2*g)+.000289*Math.sin(3*g)-.00569-.00478*Math.sin((125.04-.05295*d)*r);return(l%360+360)%360}
+function term(ms){var a=Math.floor((ms+288e5)/864e5)*864e5-288e5,x=Math.floor(sun(a)/15),y=Math.floor(sun(a+864e5)/15);return{name:TERM.substr(y*2,2),today:x!==y}}window.term=term;
+function clock(){var ms=Date.now(),d=new Date(ms+288e5),t=term(ms);$('now').textContent=(d.getUTCMonth()+1)+'/'+d.getUTCDate()+'（'+'日一二三四五六'.charAt(d.getUTCDay())+'）'+('0'+d.getUTCHours()).slice(-2)+':'+('0'+d.getUTCMinutes()).slice(-2)+'　'+(t.today?'今天':'')+t.name}clock();setInterval(clock,5000);
+// —— 每月一句（1 到 12 月：上句、下句、出處）——
+var QUOTE=[['紙上得來終覺淺','絕知此事要躬行','陸游〈冬夜讀書示子聿〉'],['問渠那得清如許','為有源頭活水來','朱熹〈觀書有感〉'],['讀書不覺已春深','一寸光陰一寸金','王貞白〈白鹿洞〉'],['讀書破萬卷','下筆如有神','杜甫〈奉贈韋左丞丈〉'],['學而不思則罔','思而不學則殆','《論語・為政》'],['長風破浪會有時','直掛雲帆濟滄海','李白〈行路難〉'],['書卷多情似故人','晨昏憂樂每相親','于謙〈觀書〉'],['盡信書','則不如無書','《孟子・盡心下》'],['學而時習之','不亦說乎','《論語・學而》'],['舊書不厭百回讀','熟讀深思子自知','蘇軾〈送安惇秀才失解西歸〉'],['溫故而知新','可以為師矣','《論語・為政》'],['古人學問無遺力','少壯工夫老始成','陸游〈冬夜讀書示子聿〉']];
+function quote(m){var q=QUOTE[(m||new Date().getMonth()+1)-1];[].forEach.call(document.querySelectorAll('.hi'),function(e){e.innerHTML=q[0]+'，'+q[1]+'<small>'+q[2]+'</small>'})}window.quote=quote;
+// —— 季節佈置 ——
+var DECO={spring:['','#a9d6f0','#fbd3de','#6fae57','#4d8d40','#ee7fa1'],summer:['','#62bdf0','#c4eafb','#46a04c','#2c7c3b','#1f7a38'],autumn:['','#f7c47c','#fde3b8','#bf862c','#94651f','#cf4f16'],winter:['','#82b4de','#cfe3f5','#fff','#b9d2e9','#8fa5ba'],xmas:['','#74abd9','#c5def3','#fff','#b3cee7','#13703f'],newyear:['','#f9a987','#fdd9bd','#cf4631','#a32c1d','#ee7fa1']};
+function season(){var d=new Date(),m=d.getMonth()+1,k=key(d);if(k>='2027-01-30'&&k<='2027-02-20')return 'newyear';if(m===12&&d.getDate()<=25)return 'xmas';return m<3||m===12?'winter':m<6?'spring':m<9?'summer':'autumn'}
+// 插畫：網頁只帶模糊小圖，高畫質圖用到才向後台要一次，存在瀏覽器裡
+var TINY={"winter": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wgARCAAXADADASIAAhEBAxEB/8QAGQAAAwEBAQAAAAAAAAAAAAAAAAIDBAEF/8QAGAEAAwEBAAAAAAAAAAAAAAAAAQIEAAP/2gAMAwEAAhADEAAAAb6sl0bS017JZeJh5W0JaauBHeAV/8QAHBAAAgIDAQEAAAAAAAAAAAAAAAECERIhMSJB/9oACAEBAAEFAoyZmmJliGxJ5Lv193WxKF5xMos8l0R7/8QAGBEAAwEBAAAAAAAAAAAAAAAAAAESEBH/2gAIAQMBAT8BHkolHD//xAAYEQEBAQEBAAAAAAAAAAAAAAABAAIQEv/aAAgBAgEBPwGOOmNN6b//xAAbEAACAwADAAAAAAAAAAAAAAAAARAhMQJxgf/aAAgBAQAGPwJcWkYelj7hWbOGC2NNZTj/xAAeEAEAAgICAwEAAAAAAAAAAAABABEhMUFRYXGBwf/aAAgBAQABPyG4gvNkapYR5lF12mkIBbgZ6ghrmLmeGLhWsKJL51Hzh5IRsae5dpfs5i+QZkfohyzvOJ//2gAMAwEAAgADAAAAEP1B4vP/AP/EABgRAQEBAQEAAAAAAAAAAAAAAAEAMRAR/9oACAEDAQE/EPBtcAyYTf/EABkRAAMBAQEAAAAAAAAAAAAAAAABESEQMf/aAAgBAgEBPxDU8ZMKhj18Cgf/xAAhEAEAAgIBBAMBAAAAAAAAAAABABEhMUFRcYGhscHRkf/aAAgBAQABPxA6EFErjXqK4XGmHyRRqv6JUyB8zSpbA71LVqjwLUIlkMlprfMDoNbhWJZkJur6SiDRa018QqB2w37xLFwWaLPZLqEVEHFj+VEn0XoINUT3fk4D+X8hm/qFYTbQarOXzP/Z", "c_spring": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wgARCAAgADADASIAAhEBAxEB/8QAGAAAAwEBAAAAAAAAAAAAAAAAAwQFAgD/xAAWAQEBAQAAAAAAAAAAAAAAAAAAAQL/2gAMAwEAAhADEAAAAaLOtYohMhJSFefndUyG0aT4i7RaUj//xAAfEAACAgEFAQEAAAAAAAAAAAABAgMSABAREyEiMTL/2gAIAQEAAQUCUE5XbRwCK9EEMF60YjPiSfpZTbl2xpqqsosK0kfzypnLHnmQhmqXJBWw/8QAFxEAAwEAAAAAAAAAAAAAAAAAAAEQEf/aAAgBAwEBPwEVyf/EABYRAQEBAAAAAAAAAAAAAAAAAAEAIP/aAAgBAgEBPwElz//EAB0QAAMAAgIDAAAAAAAAAAAAAAABESAhEjJCcaH/2gAIAQEABj8C248lVho0obNoo2M4nVnVlX1HjBpEs9n/xAAfEAEAAgICAgMAAAAAAAAAAAABABEhUTFBYZFxgaH/2gAIAQEAAT8hwNS0eYdK1qVFN89Rs8blaK+YDUWeOIyplB9wbnlDeMKtauoFdWpYOR6qHY9R6141FcRjY/UNhDXxUUldQ5VQ8J+Q4S+F1LWhbE//2gAMAwEAAgADAAAAEDZ1KxJ//8QAGBEAAwEBAAAAAAAAAAAAAAAAAAERECH/2gAIAQMBAT8QYnSExT//xAAZEQACAwEAAAAAAAAAAAAAAAAAARARITH/2gAIAQIBAT8QwKovTRu+x//EACEQAQADAAEEAgMAAAAAAAAAAAEAESExQVFxgZGxYcHw/9oACAEBAAE/ECOSwto/XPxCSI6VweI04yIeaaqIyyClvjPqXb4hc98RNzSGHsgiUtgggoIDoVFLDZGy6s7ReFJCCT4lfsTdLoP8zF+kAx0rWG7gwV1oSe2OrDlTfCTAOt21fcI6I/OsN3HOXBJ4gtL1wurl454j4GMneeAKHeqmi2W8m/HGfc//2Q==", "c_summer": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wgARCAAgADADASIAAhEBAxEB/8QAGAABAAMBAAAAAAAAAAAAAAAAAwABBAL/xAAXAQEBAQEAAAAAAAAAAAAAAAABAgAD/9oADAMBAAIQAxAAAAHfAbnTYtJuCrqa5XrMm46MSSQf/8QAHRABAAMAAgMBAAAAAAAAAAAAAQACEQMxECEyEv/aAAgBAQABBQJ+eP5TYnvqNoWh0LLd3Pfig5OTGE6D8EubbNErKkd3/8QAFxEAAwEAAAAAAAAAAAAAAAAAAAEQEf/aAAgBAwEBPwG4JT//xAAWEQEBAQAAAAAAAAAAAAAAAAAQETH/2gAIAQIBAT8Bxr//xAAcEAACAgMBAQAAAAAAAAAAAAAAIQExEBFBIDL/2gAIAQEABj8CnE5UFIReIZw3A58aR9CKOlnD/8QAIBABAAICAQQDAAAAAAAAAAAAAQARITFRQWFxoYGx8f/aAAgBAQABPyHOjmVAXTcoWLz0mZUs2v4iawcsduhlzKOS+06D0mSrggaGogLQsVaykHQQ1hzmPmPR0hH8j9hiPUV4WWLTGoJVT4SGcUe8ydvuZmbeJ//aAAwDAQACAAMAAAAQd/eMFv8A/8QAGBEBAQEBAQAAAAAAAAAAAAAAAQAREDH/2gAIAQMBAT8Q3b0gl8Qb/8QAGBEBAQEBAQAAAAAAAAAAAAAAAQAhEWH/2gAIAQIBAT8QRyxjLshfLsu3/8QAHhABAAMAAgMBAQAAAAAAAAAAAQARITFBUWFxgaH/2gAIAQEAAT8Qew2qh3xLEe3nOTqZACEfjxKxaKDX5AQtLuIsqC1Tqpx5EIdvG8/kN0KPDn59jbUC+IKg+4+RXaVawCLFEeAeoUqSWr/h5mlDOnt5GWaqlJx2w2hutFvPUUFoornCdzhZNe/mwW2TTZyAxRR6ZyTYnVmQ/YOrzixAWFWl2eUwBFYpSyf/2Q==", "c_autumn": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wgARCAAgADADASIAAhEBAxEB/8QAGQABAAMBAQAAAAAAAAAAAAAABAADBQIB/8QAFwEBAQEBAAAAAAAAAAAAAAAAAAECA//aAAwDAQACEAMQAAABU3IZy2kTqTOqQRWzN9TYgOpaebqT/8QAHBAAAgMBAQEBAAAAAAAAAAAAAQIAAxEhEjEi/9oACAEBAAEFAg37HwjYyw/DKj0glmbhjYVOha2wNepmgqzcVPcsJJ9z2ILeC9oLMOrv/8QAFhEAAwAAAAAAAAAAAAAAAAAAAAEg/9oACAEDAQE/ART/AP/EABYRAAMAAAAAAAAAAAAAAAAAAAABIP/aAAgBAgEBPwEc/wD/xAAeEAACAgICAwAAAAAAAAAAAAAAAREhECIxMkFRkf/aAAgBAQAGPwK/RZeaKNsMYpQ2/GFAxXGeprKOWTbZw/p//8QAHBAAAgMBAQEBAAAAAAAAAAAAAREAITFBUXGB/9oACAEBAAE/IWtmwXfsM3BGLkYiWuFQUf2BTxDAxUnq2IPWQQpsC0lRIbxwSyHANC/UJ5XqyBmE1sQQu5UXAeRT4KcAI6B5sz1+w4w/AoB1+wJTCCZhuQf/2gAMAwEAAgADAAAAEMpnF12//8QAFxEAAwEAAAAAAAAAAAAAAAAAAAEREP/aAAgBAwEBPxCUUaKt/8QAFxEBAQEBAAAAAAAAAAAAAAAAAQAREP/aAAgBAgEBPxDcnDYzz//EACEQAQACAgIBBQEAAAAAAAAAAAEAESFBMVFhcYGhscGR/9oACAEBAAE/EBNQFhcHXaucdyqHfXr5gCLXcLaMj5md6/csKZErmEglRvjxqA2aVE6N3MxlrzfFSwaGeH0gAddgOJVACi9npMn6avJ7K3qGy6Ci74SlDcKZzCLBwMeIdU3lZLLs4KWwhif3cJ9oUJ6m62+0FiBtp9QuqngP5H7tJAw+0bjUXaf/2Q==", "c_winter": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wgARCAAgADADASIAAhEBAxEB/8QAGAABAAMBAAAAAAAAAAAAAAAABAEDBQL/xAAXAQEBAQEAAAAAAAAAAAAAAAAAAgED/9oADAMBAAIQAxAAAAHX7zm87krRECcSa7Rl3GySidXliid//8QAHRAAAgMAAwEBAAAAAAAAAAAAAQIAAxESITEiM//aAAgBAQABBQJD8HslBM1swZEt7DaBH6b1GBVRYK4L1aCWej8+ZhcGCyoKL1hsUxnUzV4//8QAFxEBAQEBAAAAAAAAAAAAAAAAABEBMf/aAAgBAwEBPwFnGIiP/8QAGBEAAwEBAAAAAAAAAAAAAAAAAAEREDH/2gAIAQIBAT8BTH0ZS5//xAAhEAABAgQHAAAAAAAAAAAAAAAAARECICEyEBIiMVGRwf/aAAgBAQAGPwITBiI9KiSOvRy8q6irlpsxeNnL6n//xAAhEAADAAIBAwUAAAAAAAAAAAAAAREhMXEQQVFhgZGhsf/aAAgBAQABPyHCekQ6xzSFxCJiEzWLd0Z8RcCIMDfpkRirZtfZEtb0OyZLh0jLKfBuukzVrHn1MFe1D9dvxDbDfI/F8h2KhY0hcjpnA2f/2gAMAwEAAgADAAAAEJj162p//8QAFxEBAQEBAAAAAAAAAAAAAAAAAQARIf/aAAgBAwEBPxBM6Sg5JXYYZCL/xAAXEQEBAQEAAAAAAAAAAAAAAAABABEh/9oACAECAQE/ENOMIsYYZJXZRv/EAB0QAQEAAgIDAQAAAAAAAAAAAAERACExQVFhgbH/2gAIAQEAAT8QLYKaUl3zgIBK/mBUgWJ1h0MU57ckGgI/ZjNtNbL8yyT2Q0Nca79YkCLQ9b3hsPRn3GulVrim1TeCSOKantwcEWuEPnDCH+cILQ2d8YYUQq947Eh2wuKF8UzaF00fmFA9+v25eBGqtZDbt6lx+QbIp8wC3qCN++N5/9k=", "c_base": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wgARCAAgADADASIAAhEBAxEB/8QAGAABAAMBAAAAAAAAAAAAAAAABAECAwX/xAAWAQEBAQAAAAAAAAAAAAAAAAACAQP/2gAMAwEAAhADEAAAAWIwRlpvS0snIskumvISb1pwlGoXFK//xAAdEAACAgIDAQAAAAAAAAAAAAAAAQISETEDISJB/9oACAEBAAEFAoWZ90bJ9DJN2jsRybY36vFSTGT7JC43mcbNSWGzI82//8QAFBEBAAAAAAAAAAAAAAAAAAAAIP/aAAgBAwEBPwFf/8QAFxEBAAMAAAAAAAAAAAAAAAAAAAEgIf/aAAgBAgEBPwGmJf/EAB0QAAEEAgMAAAAAAAAAAAAAAAABESAhEjEyQVH/2gAIAQEABj8CGhQ3UrMdLJFTaGz04j0f/8QAIRAAAwACAQMFAAAAAAAAAAAAAAERIUFREDGBYXGRscH/2gAIAQEAAT8hoy/DJVESYFWIZ0t4w9RCTwRgux5E6UbfgXC7Psm0uA5hoiOwZprXszLXfJY8ZsYSwzg/Bl3T5EeyWaP/2gAMAwEAAgADAAAAEO1JZ31//8QAGREAAwADAAAAAAAAAAAAAAAAAAERECFB/9oACAEDAQE/EJEdxuEYlD//xAAYEQADAQEAAAAAAAAAAAAAAAAAEUEBEP/aAAgBAgEBPxBsnKMaZ//EACAQAQADAQABBAMAAAAAAAAAAAEAESExUUFxgZFhwdH/2gAIAQEAAT8QYnXbwus/sL00PZx4QaHIRlRXiJAaJ7oCoAr28wNxaGMfASguXrVXZFQzdx6/UuHQMotDOQSB6/qDzrzD/Mx0oshhXTmmShpqi0+Tz9sKK+CagHaPWcafJjRwHO4JDtAW2P7n/9k="},FULL={},WANT={},PIC={};
+Object.keys(TINY).forEach(function(k){Object.defineProperty(PIC,k,{get:function(){want(k);return FULL[k]||TINY[k]}})});
+function want(k){if(FULL[k]||WANT[k])return;WANT[k]=1;var key='libPic_'+k+'_1';try{var c=localStorage.getItem(key);if(c){FULL[k]=c;return}}catch(e){}
+  if(MOCK||!window.google||!google.script)return;google.script.run.withSuccessHandler(function(d){if(!/^data:image\/jpeg;base64,/.test(d||''))return;FULL[k]=d;try{localStorage.setItem(key,d)}catch(e){}decorate(DECOR)}).withFailureHandler(function(){WANT[k]=0}).getThemePic(k)}
+// 熱茶的煙：三縷輪流上升、散開、消失
+function steam(){return '<filter id="mist" filterUnits="userSpaceOnUse" x="360" y="200" width="280" height="290"><feGaussianBlur stdDeviation="3"/></filter><g filter="url(#mist)">'+[[448,0],[482,-1.7],[512,-3.4]].map(function(a){return '<path class="steam" style="animation-delay:'+a[1]+'s" d="M'+a[0]+' 462c-26-34 24-52 2-88s14-44 4-66" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/>'}).join('')+'</g>'}
+function snow(R){
+  // 兩層遠近不同的雪，只在玻璃後面；避開桌曆，接近雪地時淡出
+  function layer(k,n,a,b,o){var g='',i;for(i=0;i<n;i++)g+='<circle cx="'+(650+R()*886)+'" cy="'+R()*520+'" r="'+(a+R()*b)+'"/>';return '<g class="flake '+k+'" opacity="'+o+'">'+g+'<g transform="translate(0 -520)">'+g+'</g></g>'}
+  return '<defs><linearGradient id="snowFade" x1="0" y1="0" x2="0" y2="1"><stop offset=".78" stop-color="#fff"/><stop offset=".97" stop-color="#000"/></linearGradient><mask id="glass" maskUnits="userSpaceOnUse" x="0" y="0" width="1536" height="740"><path d="M652 0H1068V500H652ZM1120 0H1536V500H1452L1432 384H1238L1222 336H1180L1144 358V500H1120Z" fill="url(#snowFade)"/></mask><filter id="soft" filterUnits="userSpaceOnUse" x="640" y="0" width="896" height="500"><feGaussianBlur stdDeviation="1.1"/></filter></defs><g mask="url(#glass)"><g filter="url(#soft)" fill="#fff">'+layer('back',60,1.6,1.4,.75)+layer('',26,2.8,1.8,.85)+'</g></g>'}
+// 名畫背景：整頁鋪一幅古典插畫，內容放在霧面卡片上
+function decorate(n){var g=STYLE==='gallery',h=document.documentElement;if(g)STYLE='plain';decorate0(n);if(!g){h.style.removeProperty('--bgimg');return}
+  STYLE='gallery';var m=DECO[n]?n:season(),q=PIC['c_'+m]||PIC[m==='xmas'?'c_winter':'c_base'];$('scene').innerHTML='';h.setAttribute('data-look','bg');h.style.setProperty('--bgimg','url('+q+')')}
+function decorate0(n){if(!DECO[n])n=season();document.documentElement.setAttribute('data-s',n);var c=DECO[n],s='',r=7,i,v=$('scene'),p=STYLE==='pic'?PIC[n]||(n==='xmas'&&PIC.winter)||'':STYLE==='classic'?PIC['c_'+n]||PIC[n==='xmas'?'c_winter':'c_base']:'';SCENE=STYLE==='scene'||!!p;function R(){r=r*16807%2147483647;return r/2147483647}
+  document.documentElement.setAttribute('data-look',p?'pic':SCENE?'scene':'plain');v.parentNode.classList.toggle('plain',!SCENE);
+  v.parentNode.classList.toggle('photo',!!p);v.setAttribute('viewBox',p?'0 0 1536 740':'0 0 560 148');v.setAttribute('preserveAspectRatio',p?'xMaxYMax slice':'xMidYMid meet');v.parentNode.style.backgroundImage=STYLE==='classic'&&p?'url('+p+')':'';
+  if(p&&STYLE==='classic'){v.innerHTML='';return}
+  if(p){v.innerHTML='<image href="'+p+'" width="1536" height="740"/>'+(STYLE!=='pic'||n==='summer'?'':steam())+(STYLE==='pic'&&(n==='winter'||n==='xmas')?snow(R):'')+'<rect class="dim" width="1536" height="740"/>';return}
+  s+='<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c[1]+'"/><stop offset="1" stop-color="'+c[2]+'"/></linearGradient></defs><rect x="-3000" y="-40" width="3560" height="188" fill="url(#sky)"/>';
+  if(SCENE&&n==='summer')s+='<circle cx="522" cy="26" r="17" fill="#ffd84d"/><g class="drift" fill="#fff"><path d="M506 50a9 9 0 0 1 4-17a13 13 0 0 1 24-2a10 10 0 0 1 6 19Z"/></g>';
+  s+='<g transform="translate(0 '+(SCENE?0:4)+')"><path d="M-3000 118H0Q140 100 290 116T560 98V168H-3000Z" transform="translate(0 '+(SCENE?0:9)+')" fill="'+c[4]+'"/><path d="M-3000 130H0Q200 116 360 128T560 118V168H-3000Z" fill="'+c[3]+'"/></g>';
+  if(SCENE){s+='<g transform="translate(18 0)">';
+  if(n==='xmas'){s+='<rect x="437" y="112" width="10" height="16" fill="#7a5236"/>';[[92,38,30],[70,31,27],[49,23,24]].forEach(function(t){s+='<path d="M442 '+(t[0]-t[2])+'L'+(442+t[1])+' '+(t[0]+23)+'H'+(442-t[1])+'Z" fill="'+c[5]+'"/><path d="M442 '+(t[0]-t[2])+'L'+(442+t[1])+' '+(t[0]+23)+'H450Z" fill="#17633b"/>'});
+    [[428,104,'#e2453c'],[456,108,'#ffd45c'],[440,88,'#ffd45c'],[452,78,'#e2453c'],[434,66,'#e2453c'],[446,54,'#ffd45c']].forEach(function(o){s+='<circle cx="'+o[0]+'" cy="'+o[1]+'" r="4" class="glow" style="animation-delay:-'+o[0]%7/3+'s" fill="'+o[2]+'"/>'});s+='<circle cx="442" cy="25" r="6" fill="#ffd45c"/>'}
+  else{s+='<path d="M436 130Q441 96 438 74L446 74Q444 98 450 130Z" fill="#7a5236"/><path d="M441 92L420 70M443 86L466 64" stroke="#7a5236" stroke-width="5" stroke-linecap="round"/>';
+    if(n==='winter')s+='<path d="M442 78L432 44M443 78L456 40M424 74L412 58M462 68L476 52" stroke="#7a5236" stroke-width="3.5" stroke-linecap="round"/><path d="M412 57l8 10M457 61l10-7" stroke="#fff" stroke-width="4" stroke-linecap="round"/>';
+    else{s+='<g class="sway" style="transform-origin:442px 90px">';[[442,48,27],[418,60,19],[466,57,20],[430,36,17],[456,36,17]].forEach(function(o){s+='<circle cx="'+o[0]+'" cy="'+o[1]+'" r="'+o[2]+'" fill="'+c[5]+'"/>'});for(i=0;i<16;i++)s+='<circle cx="'+(408+R()*70)+'" cy="'+(28+R()*42)+'" r="'+(2+R()*3)+'" fill="#fff" opacity=".28"/>';s+='</g>'}}
+  s+='</g>';
+  // 飄落：上下兩份相同圖樣，移動一個高度後接回原點
+  var f='';if(n==='winter'||n==='xmas')for(i=0;i<26;i++)f+='<circle cx="'+(424+R()*134)+'" cy="'+(R()*148)+'" r="'+(1.3+R()*1.8)+'" fill="#fff"/>';
+  if(n==='spring'||n==='autumn'||n==='newyear')for(i=0;i<11;i++){var x=424+R()*130,y=R()*148;f+='<ellipse cx="'+x+'" cy="'+y+'" rx="4.5" ry="2.4" transform="rotate('+R()*180+' '+x+' '+y+')" fill="'+c[5]+'"/>'}
+  if(f)s+='<g class="fall'+(n==='winter'||n==='xmas'?'':' slow')+'">'+f+'<g transform="translate(0 -148)">'+f+'</g></g>';
+  if(n==='newyear')[[516,0,26],[545,0,10]].forEach(function(o){s+='<g class="sway" style="transform-origin:'+o[0]+'px 0"><path d="M'+o[0]+' -40V'+o[2]+'" stroke="#a5341f" stroke-width="2"/><ellipse cx="'+o[0]+'" cy="'+(o[2]+12)+'" rx="14" ry="12" fill="#d5281f"/><path d="M'+(o[0]-7)+' '+(o[2]+1)+'h14M'+(o[0]-7)+' '+(o[2]+23)+'h14" stroke="#f6c244" stroke-width="3"/><path d="M'+o[0]+' '+(o[2]+24)+'v12" stroke="#f6c244" stroke-width="2.5"/></g>'});
+  [['#c8452f',64,0],['#f0b43c',56,4],['#2d62a8',60,1]].forEach(function(b,j){var y=128-j*11;s+='<rect x="'+(488+b[2])+'" y="'+y+'" width="'+b[1]+'" height="11" rx="2" fill="'+b[0]+'"/><rect x="'+(488+b[2]+b[1]-9)+'" y="'+(y+2)+'" width="9" height="7" fill="#fff6e3"/>'});
+  }
+  s+='<rect x="-3000" y="139" width="3560" height="9" fill="#b98a5e"/><rect x="-3000" y="139" width="3560" height="2" fill="#dcb48a"/>';s+='<rect class="dim" x="-3000" y="-40" width="3560" height="188"/>';$('scene').innerHTML=s}
+function theme(v){v=String(v||'').split('|');STYLE=/^(scene|pic|classic|gallery)$/.test(v[0])?v[0]:'plain';DECOR=DECO[v[1]]?v[1]:'auto';decorate(DECOR);$('sty').value=STYLE;$('sea').value=DECOR}
+// 西方經典名言（作者皆為百年以上古人，譯文自譯），預覽用；正式內容由後台決定
+var QUOTE_W=[['求知是人的天性。','亞里斯多德《形上學》','求知'],['讀一切好書，就像和過去幾世紀最優秀的人談話。','笛卡兒《談談方法》','讀書'],['讀書使人充實，討論使人機敏，寫作使人精確。','培根〈論讀書〉','讀書'],['有些書淺嘗即可，有些書可以吞下，少數的書要細細咀嚼、消化。','培根〈論讀書〉','讀書'],['人只是一根蘆葦，是自然界最脆弱的東西；但他是一根會思考的蘆葦。','帕斯卡《思想錄》','思考'],['未經省察的人生，不值得活。','蘇格拉底，見柏拉圖《申辯篇》','省思'],['人不可能學會他自以為已經懂的東西。','愛比克泰德《語錄》','學習'],['教人的時候，我們也在學習。','塞內卡《道德書簡》','教學'],['你平常想些什麼，你的心就會變成什麼樣子。','馬可·奧理略《沉思錄》','心靈'],['哲學是心靈的耕耘。','西塞羅《圖斯庫蘭論辯》','哲學'],['勇於求知。','賀拉斯《書信集》','勇氣'],['書是世界珍藏的財富，是世代與國族應得的遺產。','梭羅《湖濱散記》','書']];
+function renderQuote(q){if(!q||!q.text)return;[].forEach.call(document.querySelectorAll('.hi'),function(e){e.textContent='';if(q.tag){var t=document.createElement('b');t.className='qt';t.textContent=q.tag;e.appendChild(t)}e.appendChild(document.createTextNode(q.text));if(q.author){var s=document.createElement('small');s.textContent=q.author;e.appendChild(s)}})}
+var savedQ=null;function keepQuote(q){savedQ=q;try{if(!MOCK)localStorage.setItem('libQuote',JSON.stringify(q))}catch(e){}}
+window.theme=theme;var was='';try{was=MOCK?'':localStorage.getItem('libTheme')||'';savedQ=MOCK?null:JSON.parse(localStorage.getItem('libQuote')||'null')}catch(e){}theme(was);if(savedQ&&savedQ.text)renderQuote(savedQ);else quote();
+
+// —— 日期與節次 ——
+function info(){return S.days[S.day]||null}
+// 地點：圖書館每節 3 組，其他地點不限組數
+function place(){return S.place==='其他地點'?$('place').value.normalize('NFKC').replace(/[\s\[\]@]+/g,'').replace(/^[=+\-]+/,''):S.place}
+function lib(){return place()==='圖書館'||!place()}
+function units(i){var d=info(),k=P[i][0];return (lib()?d.units[k]:((d.places||{})[place()]||{})[k])||[]}
+// 一次選多天：名額取其中最少的一天
+function chosen(){return $('multi').checked?Object.keys(S.multi).filter(function(k){return S.multi[k]}).sort():S.day?[S.day]:[]}
+function left(i){var d=info();return !d?null:lib()?Math.min.apply(0,chosen().map(function(k){return S.days[k]?S.days[k].left[P[i][0]]:0})):d.closed?0:99}
+function drawPlaces(){$('places').innerHTML=['圖書館'].concat(S.init&&S.init.otherPlaces||[],'其他地點').map(function(x){return '<button type="button" data-v="'+esc(x)+'" aria-pressed="'+(x===S.place)+'">'+esc(x)+'</button>'}).join('');$('placeRow').hidden=S.place!=='其他地點'}
+function canTwo(){return S.slot>=0&&S.slot<7&&!!info()&&(S.type==='semester'||left(S.slot+1)>0)}
+function slotName(){return S.slot<0?'':P[S.slot][0]+(S.two?'+'+P[S.slot+1][0]:'')}
+function drawDays(){if(!S.init)return;var t=dt(S.init.today),end=S.init.last,d=new Date(t);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);d.setDate(d.getDate()-d.getDay()+1);
+  var h='一二三四五'.split('').map(function(x){return '<span>'+x+'</span>'}).join('');
+  for(;key(d)<=end;d.setDate(d.getDate()+7))for(var i=0;i<5;i++){var x=new Date(d);x.setDate(x.getDate()+i);var k=key(x),a=S.days[k],in_=k>=S.init.today&&k<=end,why=in_&&a?a.closed:'';
+    h+='<button type="button" data-v="'+k+'"'+(!in_||why?' disabled':'')+' aria-label="'+show(k)+esc(why)+'" aria-pressed="'+(chosen().indexOf(k)>=0)+'">'+(x.getMonth()+1)+'/'+x.getDate()+(why?'<small>休館</small>':'')+'</button>'}
+  $('days').innerHTML=h}
+function draw(){var d=info();if(S.type==='single'&&S.slot>=0&&d&&left(S.slot)<1)S.slot=-1;if(!canTwo())S.two=false;
+  if(S.init)$('slotHint').textContent=!S.day?'先選日期，就會顯示每節剩餘名額。':!d?'載入名額中…':(chosen().length>1?'共 '+chosen().length+' 天':show(S.day))+' '+(place()||'圖書館')+(S.type==='semester'?lib()?'，第一週的名額':'，第一週的狀況':lib()?(chosen().length>1?'，顯示名額最少那天':'，每節最多 3 組'):'，不限組數');
+  $('slots').innerHTML=P.map(function(p,i){var n=left(i),off=!d||(n<1&&S.type==='single');return '<button type="button" data-v="'+i+'"'+(off?' disabled':'')+' aria-pressed="'+(S.slot===i||(S.two&&S.slot===i-1))+'" title="'+p[1]+'"><span>'+p[0]+'</span><b>'+(n===null?'':n>0?(lib()?'剩 '+n+' 組':units(i).length?'有 '+units(i).length+' 組':'可約'):'已滿')+'</b></button>'}).join('');
+  var t=S.slot<0?'':slotName()+'　'+P[S.slot][1].split('–')[0]+'–'+P[S.slot+(S.two?1:0)][1].split('–')[1];$('times').hidden=!t;if($('times').textContent!==t)$('times').textContent=t;
+  $('twoRow').hidden=!canTwo();$('two').checked=S.two;if(canTwo())$('twoText').textContent='連下一節一起借（'+P[S.slot+1][0]+'）';
+  $('dayBox').hidden=!d||chosen().length>1;if(d)$('dayList').innerHTML=P.map(function(p){var k=p[0],arr=(d.units[k]||[]).map(esc);Object.keys(d.places||{}).sort().forEach(function(pl){((d.places[pl]||{})[k]||[]).forEach(function(u){arr.push(esc(u)+' <span style="color:var(--mute)">@'+esc(pl)+'</span>')})});return arr.length?'<div class="item"><b>'+k+'</b><div>'+arr.join('、')+'</div></div>':''}).join('')||'<p class="note">這天還沒有人預約</p>';
+  $('sum').innerHTML=!S.day?'請先選日期':(sel()?'自選日期':chosen().length>1?'共 '+chosen().length+' 天':show(S.day)+(S.type==='semester'?'起每週':''))+'<small>'+(lib()?'':esc(place())+'，')+(S.slot<0?'請選節次':slotName())+(S.type==='semester'&&S.init&&$('weeks').value!=='0'&&$('weeks').value?'，'+wanted().length+(sel()?' 天':' 週'):'')+'</small>'}
+// 學期預約：0 到學期末，數字是連續幾週，pick 是自己選日期
+function weekList(){var a=[],d=dt(S.day);while(key(d)<=S.init.semesterEnd){a.push(key(d));d.setDate(d.getDate()+7)}return a}
+function wanted(){var v=$('weeks').value;return v==='pick'?weekList().filter(function(k){return S.picks[k]}):+v?weekList().slice(0,+v):[]}
+function sel(){return S.type==='semester'&&$('weeks').value==='pick'}
+function drawPicks(){$('pickRow').hidden=$('weeks').value!=='pick';$('picks').innerHTML=weekList().map(function(k){return '<button type="button" data-v="'+k+'" aria-label="'+show(k)+'" aria-pressed="'+!!S.picks[k]+'">'+(+k.slice(5,7))+'/'+(+k.slice(8))+'</button>'}).join('')}
+function drawWeeks(){var on=S.type==='semester'&&!!S.day&&!!S.init,v=$('weeks').value;$('weekRow').hidden=!on;if(!on)return;var a=weekList(),n=a.length,h='<option value="0">到學期末，共 '+n+' 週</option><option value="pick">自己選日期</option>';
+  for(var i=2;i<n;i++)h+='<option value="'+i+'">'+i+' 週，到 '+show(a[i-1])+'</option>';$('weeks').innerHTML=h;$('weeks').value=v==='pick'||(+v>1&&+v<n)?v:'0';S.picks={};S.picks[S.day]=1;drawPicks()}
+function setDay(k){S.day=k;drawDays();drawWeeks();draw();if(k&&!S.days[k])call('getSlotAvailability',k).then(function(r){if(!r)return;if(r.closed){if(S.day===k){S.day='';$('far').value='';drawDays();draw();$('slotHint').textContent=show(k)+' '+r.closed+'，請改選其他日期。'}return}S.days[k]=r;if(S.day===k)draw()},function(){if(S.day===k)$('slotHint').textContent='名額載入失敗，請重新選日期。'})}
+drawPlaces();pick('places',function(v){S.place=v;drawPlaces();draw();if(v==='其他地點')$('place').focus()});$('place').addEventListener('input',draw);
+function keepTheme(v){was=v;try{if(!MOCK)localStorage.setItem('libTheme',v)}catch(e){}}
+function load(){return call('getBookingInit').then(function(r){S.init=r;if(r.theme&&r.theme!==was){keepTheme(r.theme);theme(r.theme)}if(r.quote&&r.quote.text){keepQuote(r.quote);renderQuote(r.quote)}drawPlaces();S.days=r.days;$('far').min=r.today;$('far').max=r.semesterEnd;drawDays();drawWeeks();draw();if(S.day&&!S.days[S.day])setDay(S.day)},function(){$('slotHint').textContent='名額載入失敗，請重新整理網頁。'})}
+
+pick('tabs',go);pick('days',function(v){$('far').value='';if($('multi').checked){S.multi[v]=!S.multi[v];v=chosen()[0]||''}setDay(v)});
+$('multi').addEventListener('change',function(){S.multi={};if(S.day)S.multi[S.day]=1;drawDays();draw()});
+pick('types',function(v){S.type=v;press('types',v);$('typeNote').hidden=v==='single';$('typeNote').textContent='從選的那天起，每週同一節，可以約到學期末或只約幾週。放假、已滿或重複的週次會自動跳過。';$('hDay').textContent=v==='single'?'選日期':'從哪一天開始';$('farRow').hidden=v==='single';$('multiRow').hidden=v!=='single';$('multi').checked=false;S.multi={};if(v==='single'&&S.init&&S.day>S.init.last){S.day='';$('far').value=''}drawDays();drawWeeks();draw()});
+$('weeks').addEventListener('change',function(){drawPicks();draw()});pick('picks',function(v){S.picks[v]=!S.picks[v];drawPicks();draw()});
+$('far').addEventListener('change',function(){var v=this.value;if(v&&S.init&&v>=S.init.today&&v<=S.init.semesterEnd)setDay(v)});
+pick('slots',function(v){S.slot=+v;S.two=false;draw();$('slots').children[S.slot].focus({preventScroll:true})});
+$('two').addEventListener('change',function(){S.two=this.checked;draw()});
+function syncRole(){var isStu=S.role==='學生';$('lCls').textContent=isStu?'班級':'處室';$('cls').placeholder=isStu?'例如：101、203':'例如：教務處、實習處';$('sidRow').hidden=!isStu;$('lSid').textContent='學號';$('sid').placeholder='請輸入學號';$('sidRow').classList.remove('bad')}function role(v){S.role=v;press('roles',v);syncRole()}pick('roles',role);
+$('uses').innerHTML=USES.map(function(u){return '<button type="button" data-v="'+u+'" aria-pressed="false">'+u+'</button>'}).join('');
+pick('uses',function(v){S.use=v;press('uses',v);$('otherRow').hidden=v!=='其他';$('msg').textContent='';draw();if(v==='其他')$('other').focus()});
+function go(v){['book','done','mine'].forEach(function(x){$(x).hidden=x!==v});$('bar').hidden=v!=='book';press('tabs',v==='mine'?'mine':'book');window.scrollTo(0,0)}
+
+// —— 記住資料（只存在這支手機，可能被瀏覽器清除）——
+try{var m=!MOCK&&JSON.parse(localStorage.getItem('libBooking')||'null');if(m){$('cls').value=m.cls;$('sid').value=m.sid;$('who').value=m.who;role(m.role);$('keep').checked=true}}catch(e){}
+try{var fb=m&&(m.role==='學生'?m.sid:m.who);var mc=!MOCK&&JSON.parse(localStorage.getItem('libBookingCode')||'null');if(mc){if(mc.sid||fb)$('mSid').value=mc.sid||fb||'';if(mc.code){$('mCode').value=mc.code;if(/^\d{4}$/.test(mc.code))$('pin').value=mc.code}}else if(fb){$('mSid').value=fb}}catch(e){}syncRole();
+function remember(){if(MOCK)return;try{if($('keep').checked)localStorage.setItem('libBooking',JSON.stringify({cls:$('cls').value,sid:$('sid').value,who:$('who').value,role:S.role}));else localStorage.removeItem('libBooking')}catch(e){}}
+$('keep').addEventListener('change',function(){if(!this.checked)remember()});
+['cls','sid','who','pin'].forEach(function(i){$(i).addEventListener('input',function(){this.parentNode.classList.remove('bad');$('msg').textContent='';draw()})});
+
+// —— 加到自己的 Google 日曆 ——（每週固定用重複行程，不規則的日期逐天加）
+function gcal(days,slot,two,title,where,note){
+  function stamp(k,t){return k.replace(/-/g,'')+'T'+t.replace(':','')+'00'}
+  function url(k,n){return 'https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=Asia/Taipei&text='+encodeURIComponent(title)+'&dates='+stamp(k,P[slot][1].split('–')[0])+'/'+stamp(k,P[slot+(two?1:0)][1].split('–')[1])+'&location='+encodeURIComponent(where)+'&details='+encodeURIComponent(note)+(n>1?'&recur='+encodeURIComponent('RRULE:FREQ=WEEKLY;COUNT='+n):'')}
+  var even=days.every(function(k,i){return !i||Math.round((dt(k)-dt(days[i-1]))/864e5)===7});
+  function a(k,n,c,t){return '<a target="_blank" rel="noopener" class="'+c+'" href="'+esc(url(k,n))+'">'+t+'</a>'}
+  $('gcal').innerHTML=even?a(days[0],days.length,'main','加到我的 Google 日曆'):'<div class="card"><b>加到我的 Google 日曆</b><p class="note">點每個日期，各加一次</p><div class="days">'+days.map(function(k){return a(k,1,'',+k.slice(5,7)+'/'+(+k.slice(8)))}).join('')+'</div></div>'}
+$('gcal').addEventListener('click',function(e){if(e.target.parentNode.className==='days')e.target.className='did'});
+
+// —— 送出 ——
+$('send').addEventListener('click',function(){
+  if(!place()){$('sum').innerHTML='<span class="err">請輸入地點</span>';$('place').focus({preventScroll:true});$('hPlace').scrollIntoView({block:'start'});return}
+  if(!S.day||!info()||S.slot<0){$(S.day?'hSlot':'hDay').scrollIntoView({block:'start'});$('sum').innerHTML='<span class="err">'+(S.day?(info()?'請選節次':'名額載入中'):'請先選日期')+'</span>';return}
+  if(sel()&&!wanted().length){$('weekRow').scrollIntoView({block:'center'});$('sum').innerHTML='<span class="err">請點要借的日期</span>';return}
+  var isStu=S.role==='學生',req=isStu?['cls','sid','who']:['cls','who'],bad=null;$('sidRow').classList.remove('bad');req.forEach(function(i){var e=!$(i).value.trim();$(i).parentNode.classList.toggle('bad',e);if(e&&!bad)bad=$(i)});
+  if(bad){var errMsg=bad.id==='cls'?(isStu?'請輸入班級':'請輸入處室'):bad.id==='sid'?'請輸入學號':'請填紅字的欄位';$('msg').textContent=errMsg;$('sum').innerHTML='<span class="err">'+errMsg+'</span>';bad.focus({preventScroll:true});bad.scrollIntoView({block:'center'});return}
+  var pin=($('pin').value||'').normalize('NFKC').trim(),pinBad=!/^\d{4}$/.test(pin);$('pin').parentNode.classList.toggle('bad',pinBad);if(pinBad){$('msg').textContent='請設定 4 位數字取消碼';$('sum').innerHTML='<span class="err">請設定 4 位數字取消碼</span>';$('pin').focus({preventScroll:true});$('pin').scrollIntoView({block:'center'});return}
+  if(!S.use||(S.use==='其他'&&!$('other').value.trim())){$('msg').textContent=S.use?'請說明用途':'請選使用目的';$('sum').innerHTML='<span class="err">'+$('msg').textContent+'</span>';$('hUse').scrollIntoView({block:'center'});return}
+  var b=this,many=chosen().length>1&&S.type==='single',sem=many||S.type==='semester',list=many?chosen():sem?wanted():[],what=(many||sel()?list.map(show).join('、'):show(S.day)+(sem?'起每週':''))+' '+slotName()+'，'+place();b.disabled=true;b.textContent='處理中…';$('msg').textContent='';
+  call(sem?'addSemesterReport':'addReport',{role:S.role,class_name:$('cls').value.trim(),student_id:isStu?$('sid').value.trim():'',name:$('who').value.trim(),cancel_code:pin,date:list[0]||S.day,time_slot:slotName(),purpose:S.use==='其他'?'其他：'+$('other').value.trim():S.use,dates:list,multi:many,place:place()}).then(function(r){
+    if(!r.success){$('msg').textContent=r.error;$('msg').scrollIntoView({block:'center'});draw();load();return}
+    remember();$('doneTitle').textContent=sem&&!many?'學期預約成功':'預約成功';$('doneWhat').textContent=what+'，'+$('cls').value.trim();
+    $('doneMore').textContent=sem?'共 '+r.count+' 次，到 '+r.semesterEnd+(r.skippedList&&r.skippedList.length?'。跳過：'+r.skippedList.join('、'):''):'單號 #'+r.id;
+    var skip=(r.skippedList||[]).map(function(x){return x.slice(0,10)}),got=(list.length?list:sem?weekList():[S.day]).filter(function(k){return skip.indexOf(k)<0});
+    gcal(got,S.slot,S.two,place()+'預約 '+$('cls').value.trim(),place(),slotName()+'，取消碼 '+r.cancelCode);$('doneLib').hidden=!lib();$('code').textContent=r.cancelCode;$('copy').textContent='複製取消碼';var myKey=isStu?$('sid').value.trim():$('who').value.trim();$('mSid').value=myKey;$('mCode').value=r.cancelCode;$('mList').hidden=true;$('mCancelBox').hidden=true;try{if(!MOCK)localStorage.setItem('libBookingCode',JSON.stringify({sid:myKey,code:r.cancelCode}))}catch(_){}go('done');$('doneTitle').focus({preventScroll:true});load();recal()
+  },function(e){$('msg').textContent='送出失敗：'+txt(e)+'。請先到日曆或櫃台確認是否已預約，再重送。';$('msg').scrollIntoView({block:'center'})}).then(function(){b.disabled=false;b.textContent='送出預約'})});
+$('copy').addEventListener('click',function(){var b=this,t=$('code').textContent;function ok(){b.textContent='已複製 ✓';setTimeout(function(){if(b.isConnected)b.textContent='複製取消碼'},2000)}function old(){var i=document.createElement('textarea');i.value=t;i.setAttribute('readonly','');i.style.position='fixed';i.style.opacity='0';document.body.appendChild(i);i.select();var c=false;try{c=document.execCommand('copy')}catch(e){}i.remove();if(c)ok();else b.textContent='無法複製，請截圖保存'}
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,old);else old()});
+$('again').addEventListener('click',function(){$('multi').checked=false;S.multi={};S.place='圖書館';$('place').value='';drawPlaces();S.day='';S.slot=-1;S.two=false;S.use='';press('uses','');$('other').value='';$('otherRow').hidden=true;$('far').value='';$('weeks').value=0;if(!$('keep').checked)['cls','sid','who'].forEach(function(i){$(i).value=''});drawDays();drawWeeks();draw();go('book')});
+
+// 兩段式確認：第一次按變成「確定？」
+function sure(b){if(b.dataset.sure)return true;b.dataset.sure=1;var t=b.textContent;b.textContent='確定？';setTimeout(function(){if(b.isConnected&&!b.disabled){delete b.dataset.sure;b.textContent=t}},4000);return false}
+
+// —— 我的預約 ——
+var mTarget=null;
+function find(after){$('mCancelBox').hidden=true;mTarget=null;$('mMsg').textContent='查詢中…';$('mList').hidden=true;call('findMyBookings',$('mSid').value.trim()).then(function(l){
+  $('mMsg').textContent=after||(l.length?'共 '+l.length+' 筆':'查不到未來的預約，請確認編號、姓名、班級或單號。');$('mList').hidden=!l.length;var own=l.filter(function(b){return !b.cal});
+  $('mList').innerHTML=l.map(function(b){if(b.cal)return '<div class="item"><div><b>'+show(b.date)+' '+esc(b.slot)+(b.place&&b.place!=='圖書館'?' · '+esc(b.place):'')+'</b><br><small>'+esc(b.title)+'</small><br><small style="color:var(--sub,#8a8a8e)">日曆直接加入的行程，要取消請洽圖書館館員</small></div></div>';var who=[b.className?'['+b.className+']':'',b.name,b.role].filter(Boolean).join(' '),meta=[who,b.purpose,'#'+b.id].filter(Boolean).join(' · ');return '<div class="item"><div><b>'+show(b.date)+' '+esc(b.slot)+(b.place&&b.place!=='圖書館'?' · '+esc(b.place):'')+'</b><br><small>'+esc(meta)+'</small></div><button type="button" class="del" data-id="'+esc(b.id)+'" data-label="'+esc(show(b.date)+' '+b.slot+(who?' '+who:'')+' #'+b.id)+'">取消</button></div>'}).join('')+(own.length>1?'<button type="button" class="del" style="width:100%" data-id="ALL" data-label="全部 '+own.length+' 筆預約">全部取消</button>':'')},function(e){$('mMsg').textContent='查詢失敗：'+txt(e)})}
+$('fm').addEventListener('submit',function(e){e.preventDefault();if(!$('mSid').value.trim()){$('mMsg').textContent='請輸入編號、姓名、班級或單號';$('mSid').focus();return}find()});
+$('mList').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;mTarget=b.dataset.id;$('mCancelPrompt').textContent=mTarget==='ALL'?'確定要取消'+b.dataset.label+'嗎？':'確定要取消 '+b.dataset.label+' 嗎？';try{var mc=!MOCK&&JSON.parse(localStorage.getItem('libBookingCode')||'null');if(mc&&mc.sid===$('mSid').value.trim()&&mc.code)$('mCode').value=mc.code}catch(_){}$('mCancelBox').hidden=false;$('mCancelBox').scrollIntoView({block:'center'});$('mCode').focus()});
+$('mCancelBack').addEventListener('click',function(){$('mCancelBox').hidden=true;mTarget=null});
+$('mCancelOk').addEventListener('click',function(){var b=this,code=$('mCode').value.trim();if(!code){$('mMsg').textContent='請輸入取消碼；忘記取消碼請洽圖書館館員協助刪除。';$('mCode').focus();return}if(!mTarget)return;b.disabled=true;b.textContent='取消中…';call('cancelMyBooking',$('mSid').value.trim(),code,mTarget).then(function(r){b.disabled=false;b.textContent='確認取消';if(r.success){$('mCancelBox').hidden=true;mTarget=null;find('已取消 '+r.count+' 筆');load();recal()}else{$('mMsg').textContent=r.error}},function(x){b.disabled=false;b.textContent='確認取消';$('mMsg').textContent='取消失敗：'+txt(x)})});
+
+// —— 館員專區 ——
+$('bStats').addEventListener('click',function(){$('stats').innerHTML='<p class="note">統計中，約需 10 幾秒…</p>';call('getStatistics').then(function(d){function t(h,a){return '<h2>'+h+'</h2><table>'+a.map(function(x){return '<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td></tr>'}).join('')+'</table>'}
+  $('stats').innerHTML='<p class="note">預約總筆數 '+esc(d.total)+'</p>'+t('來館班級／單位',d.byClass)+t('使用目的',d.byPurpose)+t('月份',d.byMonth)},function(e){$('stats').innerHTML='<p class="note err">'+esc(txt(e))+'</p>'})});
+var D=$('staff');$('bStaff').addEventListener('click',function(){if(D.showModal)D.showModal();else D.setAttribute('open','')});
+function shut(){if(D.close)D.close();else D.removeAttribute('open')}
+$('bClose').addEventListener('click',shut);D.addEventListener('click',function(e){if(e.target!==D)return;var b=D.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)shut()});
+D.addEventListener('close',function(){if($('lookMsg').textContent.indexOf('預覽')===0){theme(was);$('lookMsg').textContent=''}if($('qMsg').textContent.indexOf('預覽')===0){if(savedQ&&savedQ.text)renderQuote(savedQ);else quote();$('qMsg').textContent=''}});
+var A={pw:'',d:new Date(),ev:[],n:0};A.d.setDate(1);
+function month(after){var n=++A.n,y=A.d.getFullYear(),m=A.d.getMonth()+1;$('aTitle').textContent=y+' 年 '+m+' 月';$('aMsg').textContent='載入中…';$('aList').innerHTML='';
+  return call('getMonthBookings',y,m,A.pw).then(function(l){if(n!==A.n)return;A.ev=l;$('login').hidden=true;$('admin').hidden=false;$('look').hidden=false;$('qBox').hidden=false;$('vBox').hidden=false;if(!QCAT)loadQuotesAdmin();$('aMsg').textContent=after||(l.length?'共 '+l.length+' 筆':'這個月沒有預約');
+    $('aList').innerHTML=l.map(function(b,i){return '<div class="item"><div><b>'+show(b.date)+' '+esc(b.slot)+'</b><br>'+esc([b.className,b.name].filter(Boolean).join(' '))+'<br><small>'+esc(b.purpose)+(b.id?' #'+esc(b.id):'')+'</small></div><div style="flex:none"><button type="button" class="del" data-i="'+i+'">刪除</button>'+(b.groupId?'<br><button type="button" class="del" data-g="'+i+'">刪整學期</button>':'')+'</div></div>'}).join('')},function(e){if(n===A.n)$('aMsg').textContent=txt(e)})}
+['sty','sea'].forEach(function(i){$(i).addEventListener('change',function(){theme($('sty').value+'|'+$('sea').value);$('lookMsg').textContent='預覽中，還沒儲存';scrollTo(0,0)})});
+$('bLook').addEventListener('click',function(){var b=this,v=$('sty').value+'|'+$('sea').value;b.disabled=true;call('setTheme',v,A.pw).then(function(r){$('lookMsg').textContent=r.success?'已儲存':r.error;if(r.success)keepTheme(v)},function(e){$('lookMsg').textContent='儲存失敗：'+txt(e)}).then(function(){b.disabled=false})});
+var QCAT=null;
+function fillQSel(q,keep){if(!QCAT)return;var f=(q||'').trim().toLowerCase(),cur=keep!=null?keep:Number($('qSel').value)||0,opts=[];QCAT.forEach(function(it,i){if(!f||(it[0]+' '+it[1]).toLowerCase().indexOf(f)>=0)opts.push({i:i,t:(i+1)+'. '+it[0].slice(0,22)+(it[0].length>22?'…':'')+(it[1]?' — '+it[1]:'')})});$('qSel').innerHTML='';opts.forEach(function(o){var op=document.createElement('option');op.value=o.i;op.textContent=o.t;if(o.i===cur)op.selected=true;$('qSel').appendChild(op)});if(!$('qSel').value&&opts.length)$('qSel').value=opts[0].i}
+function toggleQ(){var m=$('qMode').value;$('qPickWrap').hidden=m!=='pick';$('qCustWrap').hidden=m!=='custom'}
+function previewQ(){var m=$('qMode').value;toggleQ();if(m==='pick'&&QCAT){var it=QCAT[Number($('qSel').value)||0];if(it)renderQuote({text:it[0],author:it[1]})}else if(m==='custom'){var tx=$('qText').value.trim();if(tx)renderQuote({text:tx,author:$('qAuth').value.trim()})}else if(m==='monthly'){quote()}else if(m==='western'){var w=QUOTE_W[new Date(Date.now()+288e5).getUTCMonth()];renderQuote({text:w[0],author:w[1],tag:w[2]})}else if(m==='daily'&&QCAT){var d=new Date(Date.now()+288e5),y=d.getUTCFullYear(),doy=Math.floor((Date.UTC(y,d.getUTCMonth(),d.getUTCDate())-Date.UTC(y,0,1))/864e5),it=QCAT[doy%QCAT.length];if(it)renderQuote({text:it[0],author:it[1]})}$('qMsg').textContent='預覽中，還沒儲存'}
+function loadQuotesAdmin(){call('getQuoteCatalog',A.pw).then(function(r){if(!r||!r.list)return;QCAT=r.list;var c=r.cfg||{mode:'daily',idx:0,text:'',author:''};$('qMode').value=c.mode||'daily';$('qText').value=c.text||'';$('qAuth').value=c.author||'';fillQSel('',c.idx||0);toggleQ()},function(){})}
+$('qSearch').addEventListener('input',function(){fillQSel(this.value);previewQ()});
+['qMode','qSel'].forEach(function(i){$(i).addEventListener('change',previewQ)});
+['qText','qAuth'].forEach(function(i){$(i).addEventListener('input',previewQ)});
+$('bQuote').addEventListener('click',function(){var b=this;b.disabled=true;call('setQuoteConfig',{mode:$('qMode').value,idx:Number($('qSel').value)||0,text:$('qText').value.trim(),author:$('qAuth').value.trim()},A.pw).then(function(r){$('qMsg').textContent=r.success?'已儲存':r.error;if(r.success&&r.quote){keepQuote(r.quote);renderQuote(r.quote)}},function(e){$('qMsg').textContent='儲存失敗：'+txt(e)}).then(function(){b.disabled=false})});
+$('login').addEventListener('submit',function(e){e.preventDefault();A.pw=$('pw').value;$('pw').value='';if(A.pw)month()});
+$('admin').addEventListener('click',function(e){var b=e.target.closest('button');if(b){A.d.setMonth(A.d.getMonth()+ +b.dataset.m);month()}});
+$('aList').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled||!sure(b))return;b.disabled=true;b.textContent='刪除中';var g=b.dataset.g,v=A.ev[g||b.dataset.i];
+  (g?call('adminCancelGroup',v.groupId,A.pw):call('adminCancelBooking',v.calId,v.id,A.pw)).then(function(r){month(r.success?'已刪除':r.error);load();recal()},function(x){$('aMsg').textContent='刪除失敗：'+txt(x)})});
+
+// —— 電腦版月曆 ——
+function recal(){var f=$('cal').firstChild;if(f)setTimeout(function(){f.src=CAL_SRC},2000)}
+
+$('bVisit').addEventListener('click',function(){var o=$('vOut');o.innerHTML='<p class="note">統計中…</p>';call('getVisitStats',Number($('vDays').value),A.pw).then(function(d){
+  function t(h,a,c){return a.length?'<h2>'+h+'</h2><table>'+a.map(function(x){return '<tr>'+x.map(function(v){return '<td>'+esc(v)+'</td>'}).join('')+'</tr>'}).join('')+'</table>':''}
+  o.innerHTML='<p class="note">開啟 '+esc(d.total)+' 次，約 '+esc(d.people)+' 台裝置，同期間送出預約 '+esc(d.booked)+' 次</p>'+t('每天',d.byDay)+t('裝置',d.byDevice)+t('系統',d.byOs)+t('瀏覽器',d.byBrowser)+t('地區',d.byPlace)+t('網路業者',d.byNet)+t('IP（前 3 段）· 次數 · 地區 · 業者',d.byIp)},function(e){o.innerHTML='<p class="note err">'+esc(txt(e))+'</p>'})});
+function visit(){if(MOCK&&!MOCK.visit)return;var v='';try{v=localStorage.getItem('libVid')||'';if(!v){v=Math.random().toString(36).slice(2,10);localStorage.setItem('libVid',v)}}catch(_){}
+  var ua=navigator.userAgent||'',ipad=/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,
+  dev=/iPad|Tablet/.test(ua)||ipad||(/Android/.test(ua)&&!/Mobile/.test(ua))?'平板':/Mobi|iPhone|Android/.test(ua)?'手機':'電腦',
+  os=/CrOS/.test(ua)?'Chromebook':/iPhone|iPad/.test(ua)||ipad?'iOS／iPadOS':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac OS X/.test(ua)?'Mac':/Linux/.test(ua)?'Linux':'其他',
+  br=/ Line\//.test(ua)?'LINE 內建':/FBAN|FBAV|Instagram/.test(ua)?'FB／IG 內建':/Edg/.test(ua)?'Edge':/CriOS|Chrome\//.test(ua)?'Chrome':/FxiOS|Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'其他';
+  function send(g){g=g||{};try{google.script.run.logVisit({vid:v,dev:dev,os:os,br:br,ip:g.ip,city:g.city,region:g.region,country:g.country,isp:g.isp})}catch(_){}}
+  var day=new Date().toDateString(),c=null;try{c=JSON.parse(localStorage.getItem('libGeo')||'null')}catch(_){}
+  if(c&&c.d===day)return send(c);
+  var done=0,tm=setTimeout(function(){if(!done){done=1;send()}},3000);
+  Promise.resolve({json:function(){return {ip:'203.0.113.24',city:'示範市',region:'',country:'Taiwan',organization_name:'示範網路'}}}).then(function(r){return r.json()}).then(function(j){if(done)return;done=1;clearTimeout(tm);if(!j||!j.ip)return send();var g={d:day,ip:j.ip,city:j.city,region:j.region,country:j.country,isp:j.organization_name||j.organization||''};try{localStorage.setItem('libGeo',JSON.stringify(g))}catch(_){}send(g)})['catch'](function(){if(!done){done=1;clearTimeout(tm);send()}})}
+setTimeout(visit,1500);
+draw();load();
+})();
+</script>
+</body>
+</html>

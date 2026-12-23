@@ -1,0 +1,1274 @@
+
+<!DOCTYPE html>
+<!--
+  圖書館電腦借用系統 - kiosk.html
+  版本：v4.3  更新：2026-04-22
+  說明：學生電腦 Kiosk 頁面（純狀態顯示）
+        - 無登記表單，登記由管理員在主電腦操作
+        - 鎖定中 → JS 全螢幕，學生無法使用
+        - 登記後 → 自動退出全螢幕，學生可正常使用電腦
+        - 簽退後座位自動鎖定，Chrome 自動回到全螢幕
+        - 每 5 秒刷新一次（快速偵測管理員的開放動作）
+        - PowerShell 以 openedAt 判斷是否剛登記（5 秒內）來切換 Chrome
+  備份：kiosk.html.bak2
+-->
+<html>
+<head>
+<script>window.DEMO_NS='kiosk-demo';</script>
+<script>
+/* 示範版用的假後端：在瀏覽器裡模擬 Google Apps Script 的服務，資料只存在這台瀏覽器（localStorage）。 */
+(function () {
+  var NS = window.DEMO_NS || 'gas-demo';
+  function lsGet(k, d) { try { var v = localStorage.getItem(NS + ':' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(NS + ':' + k, JSON.stringify(v)); } catch (e) {} }
+  window.DEMO_STORE = { get: lsGet, set: lsSet, reset: function () {
+    Object.keys(localStorage).forEach(function (k) { if (k.indexOf(NS + ':') === 0) localStorage.removeItem(k); });
+  } };
+
+  var DOW = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 };
+  function parts(date, tz) {
+    var f = new Intl.DateTimeFormat('en-GB', { timeZone: window.DEMO_TZ || undefined, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, weekday: 'short' });
+    var o = {}; f.formatToParts(date).forEach(function (p) { o[p.type] = p.value; });
+    if (o.hour === '24') o.hour = '00';
+    return o;
+  }
+  window.Session = { getScriptTimeZone: function () { return 'Asia/Taipei'; }, getActiveUser: function () { return { getEmail: function () { return 'demo@example.com'; } }; },
+    getEffectiveUser: function () { return { getEmail: function () { return 'demo@example.com'; } }; } };
+  window.Utilities = {
+    formatDate: function (d, tz, fmt) {
+      var o = parts(d instanceof Date ? d : new Date(d), tz);
+      var map = { yyyy: o.year, yy: o.year.slice(2), MM: o.month, M: String(+o.month), dd: o.day, d: String(+o.day), HH: o.hour, mm: o.minute, ss: o.second, u: String(DOW[o.weekday]),
+        E: o.weekday };
+      return fmt.replace(/yyyy|yy|MM|M|dd|d|HH|mm|ss|u|E/g, function (t) { return map[t]; });
+    },
+    DigestAlgorithm: { SHA_256: 'SHA_256', MD5: 'MD5' },
+    computeDigest: function (alg, s) { return String(s); },
+    base64EncodeWebSafe: function (s) { return btoa(unescape(encodeURIComponent(String(s)))).replace(/\+/g, '-').replace(/\//g, '_'); },
+    base64Encode: function (s) { return btoa(unescape(encodeURIComponent(String(s)))); },
+    getUuid: function () { return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }); },
+    sleep: function () {}
+  };
+  window.LockService = { getScriptLock: function () { return { waitLock: function () {}, tryLock: function () { return true; }, releaseLock: function () {}, hasLock: function () { return true; } }; } };
+  window.LockService.getDocumentLock = window.LockService.getScriptLock;
+
+  function props(key) {
+    return {
+      getProperty: function (k) { var p = lsGet(key, {}); return p.hasOwnProperty(k) ? p[k] : null; },
+      setProperty: function (k, v) { var p = lsGet(key, {}); p[k] = String(v); lsSet(key, p); return this; },
+      deleteProperty: function (k) { var p = lsGet(key, {}); delete p[k]; lsSet(key, p); return this; },
+      getProperties: function () { return lsGet(key, {}); },
+      setProperties: function (o) { var p = lsGet(key, {}); Object.keys(o).forEach(function (k) { p[k] = String(o[k]); }); lsSet(key, p); return this; },
+      getKeys: function () { return Object.keys(lsGet(key, {})); }
+    };
+  }
+  window.PropertiesService = { getScriptProperties: function () { return props('props'); }, getUserProperties: function () { return props('uprops'); },
+    getDocumentProperties: function () { return props('dprops'); } };
+
+  function cache() {
+    function all() { var c = lsGet('cache', {}), now = Date.now(), out = {}; Object.keys(c).forEach(function (k) { if (c[k][1] > now) out[k] = c[k]; }); return out; }
+    return {
+      get: function (k) { var c = all(); return c[k] ? c[k][0] : null; },
+      put: function (k, v, sec) { var c = all(); c[k] = [String(v), Date.now() + (sec || 600) * 1000]; lsSet('cache', c); },
+      remove: function (k) { var c = all(); delete c[k]; lsSet('cache', c); },
+      getAll: function (keys) { var c = all(), o = {}; keys.forEach(function (k) { if (c[k]) o[k] = c[k][0]; }); return o; },
+      putAll: function (o, sec) { var self = this; Object.keys(o).forEach(function (k) { self.put(k, o[k], sec); }); }
+    };
+  }
+  window.CacheService = { getScriptCache: cache, getUserCache: cache, getDocumentCache: cache };
+
+  function str(v) { return v == null ? '' : (v instanceof Date ? Utilities.formatDate(v, '', 'yyyy/MM/dd HH:mm:ss') : String(v).replace(/^'/, '')); }
+  var DT = /^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2}):(\d{2})$/;
+  function val(v) { var m = DT.exec(v); return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : (v !== '' && /^-?\d+(\.\d+)?$/.test(v) && !/^0\d/.test(v) ? Number(v) : v); }
+  function Sheet(name) { this.name = name; }
+  Sheet.prototype = {
+    rows: function () { return lsGet('sheet:' + this.name, []); },
+    save: function (r) { lsSet('sheet:' + this.name, r); },
+    getName: function () { return this.name; },
+    getLastRow: function () { return this.rows().length; },
+    getLastColumn: function () { return this.rows().reduce(function (m, r) { return Math.max(m, r.length); }, 0); },
+    appendRow: function (row) { var r = this.rows(); r.push(row.map(str)); this.save(r); return this; },
+    getDataRange: function () { return this.getRange(1, 1, Math.max(1, this.getLastRow()), Math.max(1, this.getLastColumn())); },
+    getRange: function (row, col, nr, nc) {
+      var sh = this; nr = nr || 1; nc = nc || 1;
+      if (typeof row === 'string') { var m = row.match(/^([A-Z]+)(\d+)$/); col = m[1].charCodeAt(0) - 64; row = +m[2]; }
+      function grid() { var r = sh.rows(), out = []; for (var i = 0; i < nr; i++) { var src = r[row - 1 + i] || [], line = []; for (var j = 0; j < nc; j++) line.push(src[col - 1 + j] == null ? '' : src[col - 1 + j]); out.push(line); } return out; }
+      function write(vals) { var r = sh.rows(); for (var i = 0; i < nr; i++) { var ri = row - 1 + i; while (r.length <= ri) r.push([]); for (var j = 0; j < nc; j++) { var cj = col - 1 + j; while (r[ri].length <= cj) r[ri].push(''); r[ri][cj] = str(vals[i][j]); } } sh.save(r); }
+      return {
+        getValues: function () { return grid().map(function (r) { return r.map(val); }); }, getDisplayValues: grid,
+        getValue: function () { return val(grid()[0][0]); }, getDisplayValue: function () { return grid()[0][0]; },
+        setValue: function (v) { var a = []; for (var i = 0; i < nr; i++) { a.push([]); for (var j = 0; j < nc; j++) a[i].push(v); } write(a); return this; },
+        setValues: function (v) { write(v); return this; },
+        clearContent: function () { return this.setValue(''); },
+        setNumberFormat: function () { return this; }, setFontWeight: function () { return this; }, setBackground: function () { return this; }
+      };
+    },
+    getMaxColumns: function () { return Math.max(26, this.getLastColumn()); }, insertColumnsAfter: function () { return this; },
+    deleteRow: function (i) { var r = this.rows(); r.splice(i - 1, 1); this.save(r); },
+    setFrozenRows: function () { return this; }, clear: function () { this.save([]); return this; }
+  };
+  var book = {
+    getSheetByName: function (n) { return lsGet('sheet:' + n, null) ? new Sheet(n) : null; },
+    insertSheet: function (n) { lsSet('sheet:' + n, []); return new Sheet(n); },
+    getSheets: function () { return Object.keys(localStorage).filter(function (k) { return k.indexOf(NS + ':sheet:') === 0; }).map(function (k) { return new Sheet(k.slice((NS + ':sheet:').length)); }); },
+    getId: function () { return 'demo'; }, getUrl: function () { return '#'; }
+  };
+  window.SpreadsheetApp = { openById: function () { return book; }, getActiveSpreadsheet: function () { return book; }, flush: function () {} };
+  function Ev(o) { this.o = o; }
+  Ev.prototype = {
+    getId: function () { return this.o.id; }, getTitle: function () { return this.o.title; }, getDescription: function () { return this.o.desc || ''; },
+    getLocation: function () { return this.o.loc || ''; }, getStartTime: function () { return new Date(this.o.s); }, getEndTime: function () { return new Date(this.o.e); },
+    isAllDayEvent: function () { return !!this.o.allDay; }, getTag: function () { return null; },
+    setTitle: function (t) { this.o.title = t; upd(this.o); return this; }, setDescription: function (t) { this.o.desc = t; upd(this.o); return this; },
+    setLocation: function (t) { this.o.loc = t; upd(this.o); return this; },
+    deleteEvent: function () { lsSet('events', lsGet('events', []).filter(function (x) { return x.id !== this.o.id; }, this)); }
+  };
+  function upd(o) { var a = lsGet('events', []); a.forEach(function (x, i) { if (x.id === o.id) a[i] = o; }); lsSet('events', a); }
+  var calendar = {
+    getName: function () { return '示範日曆'; }, getId: function () { return 'demo'; },
+    getEvents: function (a, b) { var s = +a, e = +b; return lsGet('events', []).filter(function (x) { return x.s < e && x.e > s; }).sort(function (x, y) { return x.s - y.s; }).map(function (x) { return new Ev(x); }); },
+    createEvent: function (title, s, e, opt) { opt = opt || {}; var o = { id: 'ev' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: title, s: +s, e: +e, desc: opt.description || '', loc: opt.location || '' };
+      var a = lsGet('events', []); a.push(o); lsSet('events', a); return new Ev(o); },
+    createAllDayEvent: function (title, d, opt) { var s = new Date(d); s.setHours(0, 0, 0, 0); var o = this.createEvent(title, s, new Date(+s + 864e5), opt); o.o.allDay = true; upd(o.o); return o; }
+  };
+  window.CalendarApp = { getCalendarById: function () { return calendar; }, getDefaultCalendar: function () { return calendar; },
+    getEventById: function (id) { var x = lsGet('events', []).filter(function (y) { return y.id === id; })[0]; return x ? new Ev(x) : null; } };
+  window.UrlFetchApp = { fetch: function () { return { getContentText: function () { return '{}'; }, getResponseCode: function () { return 200; } }; } };
+  window.MailApp = { sendEmail: function () {} }; window.GmailApp = { sendEmail: function () {} };
+  window.ContentService = { createTextOutput: function (s) { return { setMimeType: function () { return s; } }; }, MimeType: { JSON: 'json' } };
+  window.HtmlService = { createHtmlOutputFromFile: function () { return { getContent: function () { return ''; } }; } };
+  window.ScriptApp = { getService: function () { return { getUrl: function () { return location.href.split('?')[0]; } }; } };
+
+  function runner(succ, fail, user) {
+    return new Proxy({}, { get: function (_, name) {
+      if (name === 'withSuccessHandler') return function (f) { return runner(f, fail, user); };
+      if (name === 'withFailureHandler') return function (f) { return runner(succ, f, user); };
+      if (name === 'withUserObject') return function (u) { return runner(succ, fail, u); };
+      return function () {
+        var args = JSON.parse(JSON.stringify(Array.prototype.slice.call(arguments)));
+        setTimeout(function () {
+          try {
+            if (window.DEMO_BEFORE_CALL) window.DEMO_BEFORE_CALL(name);
+            var fn = window.__GAS && window.__GAS[name];
+            if (typeof fn !== 'function') throw new Error('示範版沒有這個功能：' + name);
+            var r = fn.apply(null, args);
+            if (succ) succ(r === undefined ? undefined : JSON.parse(JSON.stringify(r)), user);
+          } catch (e) { if (fail) fail(e instanceof Error ? e : new Error(String(e)), user); else console.error(e); }
+        }, 120 + Math.random() * 180);
+      };
+    } });
+  }
+  window.google = window.google || {};
+  window.google.script = { run: runner(), host: { close: function () {}, setHeight: function () {}, setWidth: function () {}, origin: location.origin, editor: { focus: function () {} } },
+    url: { getLocation: function (cb) { var q = {}, qs = {}; new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; (qs[k] = qs[k] || []).push(v); }); cb({ parameter: q, parameters: qs, hash: location.hash.slice(1) }); } },
+    history: { push: function () {}, replace: function () {}, setChangeHandler: function () {} } };
+})();
+
+</script>
+<script>
+window.__GAS = (function () {
+const SPREADSHEET_ID = 'demo';
+const ADMIN_PASSWORD = 'demo';
+const SHEET_NAME = '登記紀錄';
+const BOARD_PASSWORD = 'demo';   // 看板（管理端）密碼
+
+function doGet(e) {
+  // 本機腳本用 JSON 查詢座位狀態：?format=json&seat=19
+  if (e && e.parameter.format === 'json' && e.parameter.seat) {
+    try { heartbeat_(e.parameter); } catch (err) {}
+    const state = getSeatState(e.parameter.seat);
+    return ContentService.createTextOutput(JSON.stringify(state))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  const page = (e && e.parameter && e.parameter.p) ? e.parameter.p : 'seats';
+  const template = HtmlService.createTemplateFromFile(page);
+  template.seat = (e && e.parameter && e.parameter.seat) ? e.parameter.seat : '';
+  return template.evaluate()
+    .setTitle('圖書館電腦借用系統')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+function getRecords() { return getPagedRecords(0, 50); }
+
+function checkPassword(pw) { return pw === ADMIN_PASSWORD; }
+
+function submitRecord(data) {
+  try {
+    const bad = validEntry_(data);
+    if (bad) return { success: false, message: bad };
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    let sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(['登記時間', '單位/班級', '身分', '姓名', '電腦座號', '簽退時間']);
+    }
+    const timeStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy/MM/dd HH:mm:ss');
+    sheet.appendRow([timeStr, data.className, data.seatNo, data.name, data.computerSeat, '']);
+    return { success: true, message: '✅ 登記成功！' };
+  } catch (e) {
+    return { success: false, message: '錯誤：' + e.toString() };
+  }
+}
+
+function studentSignOut(seatNum) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = ss.getSheetByName(SHEET_NAME);
+  const data = sheet.getDataRange().getDisplayValues();
+  for (let i = data.length - 1; i > 0; i--) {
+    if (String(data[i][4]) === String(seatNum) && (!data[i][5] || data[i][5].trim() === '')) {
+      const timeStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy/MM/dd HH:mm:ss');
+      sheet.getRange(i + 1, 6).setValue(timeStr);
+      return { success: true, message: '✅ 已完成簽退！' };
+    }
+  }
+  return { success: false, message: '找不到紀錄' };
+}
+
+function getPagedRecords(offset = 0, limit = 20) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet || sheet.getLastRow() <= 1) return [];
+  const lastRow = sheet.getLastRow();
+  const startRow = Math.max(2, lastRow - offset - limit + 1);
+  const numRows = Math.min(limit, lastRow - offset - 1);
+  if (numRows <= 0) return [];
+  return sheet.getRange(startRow, 1, numRows, 6).getDisplayValues()
+    .map((row, i) => ({
+      rowIndex: startRow + i,
+      time: row[0], className: row[1], seatNo: row[2],
+      name: row[3], computerSeat: row[4], signOutTime: row[5]
+    })).reverse();
+}
+
+function getCurrentSeatUser(seatNum) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet || sheet.getLastRow() <= 1) return null;
+  const data = sheet.getDataRange().getDisplayValues();
+  for (let i = data.length - 1; i > 0; i--) {
+    if (String(data[i][4]) === String(seatNum) && (!data[i][5] || data[i][5].trim() === '')) {
+      return {
+        rowIndex: i + 1, time: data[i][0], className: data[i][1],
+        seatNo: data[i][2], name: data[i][3], computerSeat: data[i][4]
+      };
+    }
+  }
+  return null;
+}
+
+function getFreeMode() {
+  return PropertiesService.getScriptProperties().getProperty('free_mode') === '1';
+}
+
+function setFreeMode(enabled) {
+  PropertiesService.getScriptProperties().setProperty('free_mode', enabled ? '1' : '0');
+  return { success: true, freeMode: enabled };
+}
+
+// 代理程式回報的這台 IP（Kiosk 右下角小字顯示）
+function seatIp_(s) {
+  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('info_' + s) || '{}').ip || ''; } catch (e) { return ''; }
+}
+
+function getSeatState(seatNum) {
+  const props = PropertiesService.getScriptProperties();
+  const lockReason = props.getProperty('lock_' + seatNum);
+  const freeMode = props.getProperty('free_mode') === '1';
+  if (lockReason) return { locked: true, reason: lockReason, user: null, freeMode: freeMode, ip: seatIp_(seatNum) };
+  const openedAt = props.getProperty('opened_' + seatNum);
+  return {
+    locked: false, reason: null,
+    user: getCurrentSeatUser(seatNum),
+    openedAt: openedAt ? parseInt(openedAt) : null,
+    until: (props.getProperty('until_' + seatNum) || '').slice(11),
+    freeMode: freeMode,
+    ip: seatIp_(seatNum)
+  };
+}
+
+function lockSeat(seatNum, reason) {
+  PropertiesService.getScriptProperties().setProperty('lock_' + seatNum, reason || '管理員鎖定');
+  return { success: true };
+}
+
+function unlockSeat(seatNum) {
+  PropertiesService.getScriptProperties().deleteProperty('lock_' + seatNum);
+  return { success: true };
+}
+
+function getAllSeatInfo() {
+  const seats = ['19','20','21','22','23','24'];
+  const props = PropertiesService.getScriptProperties();
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = ss.getSheetByName(SHEET_NAME);
+  const users = {};
+  const now = new Date(), bell = bellInfo_(now);
+  const today = Utilities.formatDate(now, Session.getScriptTimeZone(), 'yyyy/MM/dd');
+  if (sheet && sheet.getLastRow() > 1) {
+    const data = sheet.getDataRange().getDisplayValues();
+    for (let i = data.length - 1; i > 0; i--) {
+      const s = String(data[i][4]);
+      if (!users[s] && (!data[i][5] || data[i][5].trim() === '')) {
+        users[s] = { rowIndex: i+1, time: data[i][0], className: data[i][1], seatNo: data[i][2], name: data[i][3],
+          todayCount: todayCount_(data, today, data[i][1], data[i][2], data[i][3]) };
+      }
+    }
+  }
+  const freeMode = props.getProperty('free_mode') === '1';
+  const seen = CacheService.getScriptCache().getAll(seats.map(s => 'seen_' + s).concat(seats.map(s => 'aseen_' + s)));
+  return seats.map(s => ({
+    seat: s,
+    seenAgo: seen['seen_' + s] ? Math.round((Date.now() - Number(seen['seen_' + s])) / 1000) : -1,
+    agentAgo: seen['aseen_' + s] ? Math.round((Date.now() - Number(seen['aseen_' + s])) / 1000) : -1,
+    pcInfo: props.getProperty('info_' + s) || '',
+    locked: props.getProperty('lock_' + s) || null,
+    user: users[s] || null,
+    until: (props.getProperty('until_' + s) || '').slice(11),
+    bell: bell,
+    openedAt: props.getProperty('opened_' + s) ? parseInt(props.getProperty('opened_' + s)) : null,
+    freeMode: freeMode
+  }));
+}
+
+function adminSignOut(seatNum) {
+  const result = studentSignOut(seatNum);
+  if (result.success) {
+    PropertiesService.getScriptProperties().setProperty('lock_' + seatNum, '等待登記');
+    PropertiesService.getScriptProperties().deleteProperty('opened_' + seatNum);
+  }
+  return result;
+}
+
+function validEntry_(d) {
+  const cls = String(d.className || '').trim(), id = String(d.seatNo || '').trim(), name = String(d.name || '').trim();
+  if (!cls || !id || !name) return '請填寫所有欄位';
+  if (!(/^(?!0+$)\d{3,6}$/.test(cls) || /^[\u4e00-\u9fff][\u4e00-\u9fff\d]{1,9}$/.test(cls))) return '班級/單位請填 3 碼班級或中文單位（例如 204、教務處）';
+  const digits = id.replace(/\D/g, '');
+  if (!/^\d[\d\/\- ]{3,18}\d$/.test(id) || digits.length < 5 || /^(\d)\1+$/.test(digits) || '01234567890123456789'.includes(digits) || '98765432109876543210'.includes(digits)) return '學號/證號請填至少 5 碼有效數字（例如 410155）';
+  const han = name.replace(/[^\u4e00-\u9fff]/g, '');
+  if (!/^[\u4e00-\u9fff\u00b7\s]{2,12}$/.test(name) || han.length < 2 || /^(.)\1+$/.test(han) || /^(測試|測驗|隨便|不知道|無名|路人|訪客|學生|姓名|名字|使用者|呵呵|嘻嘻|嗚嗚|喔喔|幹嘛)$/.test(han)) return '姓名請填真實中文姓名（例如 王小明）';
+  return null;
+}
+
+function registerAndUnlock(seatNum, data) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(20000);
+    const bad = validEntry_(data); if (bad) return { success: false, message: bad };
+    const now = new Date(), bell = bellInfo_(now), two = Number(data.periods) === 2;
+    if (two && !bell.two) return { success: false, message: '現在不能選 2 節，請取消勾選' };
+    const until = two ? bell.two : bell.one;
+    const props = PropertiesService.getScriptProperties();
+    const result = submitRecord({ ...data, computerSeat: seatNum });
+    if (!result.success) return result;
+    if (until) props.setProperty('until_' + seatNum, Utilities.formatDate(now, 'Asia/Taipei', 'yyyy-MM-dd') + ' ' + until);
+    else props.deleteProperty('until_' + seatNum);
+    props.setProperty('opened_' + seatNum, now.getTime().toString());
+    props.deleteProperty('lock_' + seatNum);
+    return result;
+  } catch(e) {
+    return { success: false, message: e.toString() };
+  } finally { lock.releaseLock(); }
+}
+
+// 本機（AutoHotkey）每次查狀態時回報：在線時間 + 選填的電腦資訊（pc, os, cpu, ram, disk, ip, ahk）
+function heartbeat_(p) {
+  const seat = String(p.seat || ''); if (!/^\d+$/.test(seat)) return;
+  const c = CacheService.getScriptCache();
+  c.put('seen_' + seat, String(Date.now()), 21600);
+  const info = {}; let has = false;
+  ['pc', 'os', 'cpu', 'ram', 'disk', 'ip', 'ahk'].forEach(k => { if (p[k]) { info[k] = String(p[k]).slice(0, 80); has = true; } });
+  if (!has) return;
+  const j = JSON.stringify(info);
+  if (c.get('info_' + seat) !== j) { c.put('info_' + seat, j, 21600); PropertiesService.getScriptProperties().setProperty('info_' + seat, j); }
+}
+
+// 快速登記：學號 → [班級, 姓名]（以最新一筆為準，v64）
+function getRoster() {
+  const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(SHEET_NAME);
+  const out = {}; if (!sheet || sheet.getLastRow() < 2) return out;
+  sheet.getRange(2, 2, sheet.getLastRow() - 1, 3).getDisplayValues().forEach(r => {
+    const id = String(r[1]).trim(); if (id) out[id] = [String(r[0]).trim(), String(r[2]).trim()];
+  });
+  return out;
+}
+
+// ===== 電腦代理程式（PowerShell，每分鐘回報一次）=====
+const AGENT_KEY = 'demo-only';
+
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+function doPost(e) {
+  let d = null;
+  try { d = JSON.parse(e.postData.contents); } catch (err) {}
+  if (!d || d.key !== AGENT_KEY || !/^\d+$/.test(String(d.seat))) return json_({ ok: false });
+  const seat = String(d.seat), c = CacheService.getScriptCache(), props = PropertiesService.getScriptProperties();
+  c.put('aseen_' + seat, String(Date.now()), 21600);
+  const src = d.info || {}, info = {};
+  ['pc', 'os', 'cpu', 'ram', 'disk', 'ip', 'mac', 'model', 'user', 'boot', 'agent'].forEach(k => { if (src[k]) info[k] = String(src[k]).slice(0, 120); });
+  const j = JSON.stringify(info);
+  if (props.getProperty('info_' + seat) !== j) props.setProperty('info_' + seat, j);
+  const list = Array.isArray(d.procs) ? d.procs : (d.procs ? [d.procs] : []);
+  c.put('procs_' + seat, JSON.stringify(list.slice(0, 60).map(p => ({ n: String(p.n || '').slice(0, 60), c: Number(p.c) || 1, m: Number(p.m) || 0 }))), 21600);
+  const res = Array.isArray(d.results) ? d.results : (d.results ? [d.results] : []);
+  if (res.length) {
+    const old = JSON.parse(c.get('cmdres_' + seat) || '[]');
+    c.put('cmdres_' + seat, JSON.stringify(res.map(r => ({ type: String(r.type || ''), arg: String(r.arg || '').slice(0, 100), r: String(r.r || '').slice(0, 100), t: String(r.t || '') })).concat(old).slice(0, 10)), 21600);
+  }
+  let cmds = [];
+  const lock = LockService.getScriptLock(); lock.waitLock(5000);
+  try { cmds = JSON.parse(props.getProperty('cmd_' + seat) || '[]'); if (cmds.length) props.deleteProperty('cmd_' + seat); }
+  finally { lock.releaseLock(); }
+  return json_({ ok: true, cmds: cmds });
+}
+
+function getPcDetail(token, seat) {
+  checkToken_(token);
+  seat = String(seat);
+  const c = CacheService.getScriptCache(), props = PropertiesService.getScriptProperties();
+  const ago = k => { const v = c.get(k); return v ? Math.round((Date.now() - Number(v)) / 1000) : -1; };
+  let info = {}; try { info = JSON.parse(props.getProperty('info_' + seat) || '{}'); } catch (e) {}
+  return {
+    seat: seat, info: info,
+    procs: JSON.parse(c.get('procs_' + seat) || '[]'),
+    results: JSON.parse(c.get('cmdres_' + seat) || '[]'),
+    pending: JSON.parse(props.getProperty('cmd_' + seat) || '[]'),
+    agentAgo: ago('aseen_' + seat), ahkAgo: ago('seen_' + seat)
+  };
+}
+
+function queuePcCommand(token, seat, type, arg) {
+  checkToken_(token);
+  seat = String(seat); arg = String(arg || '').trim();
+  if (!/^\d+$/.test(seat)) throw new Error('座號錯誤');
+  if (type === 'kill') { if (!/^[\w.\- ]{1,60}$/.test(arg)) throw new Error('程式名稱不正確'); if (/^(autohotkey|powershell|pwsh|svchost|csrss|winlogon|lsass|services|system)/i.test(arg)) throw new Error('這個程式不能從這裡結束'); }
+  else if (type === 'msg') { if (!arg) throw new Error('請輸入訊息'); arg = arg.slice(0, 200); }
+  else throw new Error('不支援的指令');
+  const props = PropertiesService.getScriptProperties(), lock = LockService.getScriptLock(); lock.waitLock(5000);
+  try {
+    const list = JSON.parse(props.getProperty('cmd_' + seat) || '[]');
+    list.push({ id: Date.now(), type: type, arg: arg });
+    props.setProperty('cmd_' + seat, JSON.stringify(list.slice(-5)));
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+
+// 看板登入：密碼只在伺服器端比對，網頁只拿到 token
+function boardToken_() {
+  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, BOARD_PASSWORD + '|demo-board'));
+}
+function boardLogin(pw) {
+  return String(pw || '') === BOARD_PASSWORD ? { ok: true, token: boardToken_() } : { ok: false };
+}
+function checkToken_(t) { if (t !== boardToken_()) throw new Error('需要登入'); }
+
+function include(f) { return HtmlService.createHtmlOutputFromFile(f).getContent(); }
+
+// 統計：依週 / 月 / 學期 / 學年分組（上學期 8/1–1/31，下學期 2/1–7/31）
+function getStats(token) {
+  checkToken_(token);
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = ss.getSheetByName(SHEET_NAME);
+  const rows = (sheet && sheet.getLastRow() > 1) ? sheet.getDataRange().getDisplayValues().slice(1) : [];
+  return buildStats_(rows, Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy/MM/dd HH:mm'));
+}
+
+function buildStats_(rows, nowStr) {
+  const P = s => { const m = String(s || '').match(/(\d{4})\/(\d{1,2})\/(\d{1,2})\D+(\d{1,2}):(\d{2})/);
+    return m ? { y: +m[1], mo: +m[2], d: +m[3], h: +m[4], mi: +m[5] } : null; };
+  const pad = n => String(n).padStart(2, '0');
+  const dayNum = t => Date.UTC(t.y, t.mo - 1, t.d) / 864e5;
+  const ymd = n => { const x = new Date(n * 864e5); return { y: x.getUTCFullYear(), mo: x.getUTCMonth() + 1, d: x.getUTCDate() }; };
+  const weekOf = t => { const n = dayNum(t); return n - (new Date(n * 864e5).getUTCDay() + 6) % 7; };
+  const schoolYear = t => (t.mo >= 8 ? t.y : t.y - 1) - 1911;
+  const semKey = t => schoolYear(t) + '-' + (t.mo >= 8 || t.mo === 1 ? 1 : 2);
+  const keys = t => {
+    const w = weekOf(t), a = ymd(w), b = ymd(w + 6);
+    return {
+      week: [String(w), a.mo + '/' + a.d + '–' + b.mo + '/' + b.d],
+      month: [t.y + '-' + pad(t.mo), t.y + ' 年 ' + t.mo + ' 月'],
+      semester: [semKey(t), semKey(t).replace('-1', ' 上').replace('-2', ' 下') + '學期'],
+      year: [String(schoolYear(t)), schoolYear(t) + ' 學年'],
+    };
+  };
+  const PER = (typeof BELL_PERIODS !== 'undefined') ? BELL_PERIODS : [];
+  const pm = s => +s.slice(0, 2) * 60 + +s.slice(3);
+  const CN = '一二三四五六七八';
+  const periodOf = t => {
+    const m = t.h * 60 + t.mi;
+    for (let i = 0; i < PER.length; i++) {
+      if (m < pm(PER[i][0])) return i === 0 ? '上課前' : i === 4 ? '午休' : '下課';
+      if (m < pm(PER[i][1])) return '第' + CN[i] + '節';
+    }
+    return '放學後';
+  };
+
+  const now = P(nowStr), nowKeys = keys(now);
+  const out = { now: nowStr, current: {}, today: { total: 0, seats: {} }, modes: {}, records: [] };
+  ['week', 'month', 'semester', 'year'].forEach(md => { out.modes[md] = {}; out.current[md] = nowKeys[md][0]; });
+
+  rows.forEach(r => {
+    const t = P(r[0]); if (!t) return;
+    const seat = String(r[4] || '').trim(), cls = String(r[1] || '').trim();
+    const who = String(r[2] || '').trim() || (cls + '|' + String(r[3] || '').trim());
+    const o = P(r[5]); let mins = null;
+    if (o) { const v = (dayNum(o) - dayNum(t)) * 1440 + (o.h * 60 + o.mi) - (t.h * 60 + t.mi); if (v > 0 && v < 480) mins = v; }
+    if (dayNum(t) === dayNum(now)) { out.today.total++; out.today.seats[seat] = (out.today.seats[seat] || 0) + 1; }
+    const per = periodOf(t), k = keys(t), wd = new Date(dayNum(t) * 864e5).getUTCDay();
+    out.records.push({ t: t.y + '/' + pad(t.mo) + '/' + pad(t.d) + ' ' + pad(t.h) + ':' + pad(t.mi), w: '日一二三四五六'[wd], p: per,
+      seat: seat, cls: cls, sid: String(r[2] || '').trim(), name: String(r[3] || '').trim(), mins: mins, open: !o,
+      k: { week: k.week[0], month: k.month[0], semester: k.semester[0], year: k.year[0] } });
+    Object.keys(out.modes).forEach(md => {
+      const [id, label] = k[md];
+      const b = out.modes[md][id] || (out.modes[md][id] = { id: id, label: label, count: 0, people: {}, min: 0, minN: 0, seats: {}, periods: {}, classes: {}, wp: {} });
+      b.count++; b.people[who] = 1;
+      if (mins !== null) { b.min += mins; b.minN++; }
+      if (seat) b.seats[seat] = (b.seats[seat] || 0) + 1;
+      b.periods[per] = (b.periods[per] || 0) + 1;
+      const wk = wd + '|' + per; b.wp[wk] = (b.wp[wk] || 0) + 1;
+      if (cls) b.classes[cls] = (b.classes[cls] || 0) + 1;
+    });
+  });
+
+  Object.keys(out.modes).forEach(md => {
+    let list = Object.keys(out.modes[md]).map(id => {
+      const b = out.modes[md][id];
+      return { id: b.id, label: b.label, count: b.count, people: Object.keys(b.people).length,
+        avg: b.minN ? Math.round(b.min / b.minN) : null, seats: b.seats, periods: b.periods, wp: b.wp,
+        classes: Object.keys(b.classes).map(c => [c, b.classes[c]]).sort((x, y) => y[1] - x[1]).slice(0, 8) };
+    });
+    list.sort((a, b) => md === 'week' ? a.id - b.id : (a.id < b.id ? -1 : 1));
+    // 本期沒有資料也要顯示 0
+    if (!list.some(b => b.id === out.current[md]))
+      list.push({ id: out.current[md], label: nowKeys[md][1], count: 0, people: 0, avg: null, seats: {}, periods: {}, wp: {}, classes: [] });
+    out.modes[md] = list.slice(-({ week: 12, month: 12, semester: 8, year: 6 })[md]);
+  });
+  return out;
+}
+
+function lockAllSeats(reason) {
+  const props = PropertiesService.getScriptProperties();
+  ['19','20','21','22','23','24'].forEach(s =>
+    props.setProperty('lock_' + s, reason || '等待登記')
+  );
+  return { success: true };
+}
+
+function unlockAllSeats() {
+  const props = PropertiesService.getScriptProperties();
+  ['19','20','21','22','23','24'].forEach(s =>
+    props.deleteProperty('lock_' + s)
+  );
+  return { success: true };
+}
+
+function signOutAllSeats() {
+  const seats = ['19','20','21','22','23','24'];
+  let count = 0;
+  seats.forEach(s => {
+    const result = studentSignOut(s);
+    if (result.success) {
+      PropertiesService.getScriptProperties().setProperty('lock_' + s, '等待登記');
+      PropertiesService.getScriptProperties().deleteProperty('opened_' + s);
+      count++;
+    }
+  });
+  return { success: true, count };
+}
+
+/* ===== 每天 17:15 閉館：全部簽退並鎖定（2026-12-08 新增） =====
+ * 觸發條件每 5 分鐘執行 dailyCloseCheck，17:15 後每天只做一次。 */
+function dailyCloseCheck() {
+  const now = new Date();
+  try { bellCheck_(now); } catch (e) { console.error('鐘響鎖定失敗：' + e); }
+  if (Utilities.formatDate(now, 'Asia/Taipei', 'HHmm') < '1715') return;
+  const today = Utilities.formatDate(now, 'Asia/Taipei', 'yyyy-MM-dd');
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('daily_close_date') === today) return;
+  dailyClose();
+  props.setProperty('daily_close_date', today);
+}
+
+function dailyClose() {
+  setFreeMode(false);
+  const result = signOutAllSeats();
+  lockAllSeats('等待登記');
+  console.log('閉館完成，簽退 ' + result.count + ' 台，6 台已鎖定');
+}
+
+/* ===== 鐘響自動鎖定、今日次數（2026-12-09 新增） =====
+ * 登記後用到下一次鐘響（上課鐘、下課鐘都算）。上課時間可選 2 節。
+ * 要停用鐘響鎖定：把 BELL_LOCK 改成 false。 */
+const BELL_LOCK = true;
+const BELL_PERIODS = [['08:10','09:00'],['09:10','10:00'],['10:10','11:00'],['11:05','11:55'],
+                      ['12:50','13:40'],['13:50','14:40'],['14:50','15:40'],['15:55','16:45']];
+
+function bellMin_(t) { return Number(t.slice(0, 2)) * 60 + Number(t.slice(3)); }
+
+// 現在登記的話，可以用到幾點（1 節、2 節）；two 是空的代表現在不能選 2 節
+function bellInfo_(now) {
+  if (!BELL_LOCK || Number(Utilities.formatDate(now, 'Asia/Taipei', 'u')) > 5) return { one: '', two: '' };
+  const m = bellMin_(Utilities.formatDate(now, 'Asia/Taipei', 'HH:mm'));
+  for (let i = 0; i < BELL_PERIODS.length; i++) {
+    const p = BELL_PERIODS[i], next = BELL_PERIODS[i + 1];
+    if (m < bellMin_(p[0])) return { one: p[0], two: '' };
+    if (m < bellMin_(p[1])) {
+      const near = next && bellMin_(next[0]) - bellMin_(p[1]) <= 15;   // 不跨午休
+      return { one: p[1], two: near ? next[1] : '' };
+    }
+  }
+  return { one: '', two: '' };   // 第八節後：由 17:15 閉館處理
+}
+
+function bellCheck_(now) {
+  const props = PropertiesService.getScriptProperties();
+  if (!BELL_LOCK || props.getProperty('free_mode') === '1') return 0;
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return 0;
+  let count = 0;
+  try {
+    const stamp = Utilities.formatDate(now, 'Asia/Taipei', 'yyyy-MM-dd HH:mm');
+    ['19','20','21','22','23','24'].forEach(s => {
+      const until = props.getProperty('until_' + s);
+      if (!until || stamp < until) return;
+      if (props.getProperty('opened_' + s)) {
+        adminSignOut(s);
+        props.setProperty('lock_' + s, '等待登記');
+        props.deleteProperty('opened_' + s);
+        count++;
+      }
+      props.deleteProperty('until_' + s);
+    });
+  } finally { lock.releaseLock(); }
+  return count;
+}
+
+// 同學號，或同班同名，都算同一個人
+function todayCount_(data, today, className, id, name) {
+  const n = v => String(v).normalize('NFKC').replace(/\s/g, '').toUpperCase();
+  return data.filter((r, i) => i > 0 && String(r[0]).slice(0, 10) === today &&
+    (n(r[2]) === n(id) || (n(r[1]) === n(className) && n(r[3]) === n(name)))).length;
+}
+
+return {adminSignOut, bellCheck_, bellInfo_, bellMin_, boardLogin, boardToken_, buildStats_, checkPassword, checkToken_, dailyClose, dailyCloseCheck, doGet, doPost, getAllSeatInfo, getCurrentSeatUser, getFreeMode, getPagedRecords, getPcDetail, getRecords, getRoster, getSeatState, getStats, heartbeat_, include, json_, lockAllSeats, lockSeat, queuePcCommand, registerAndUnlock, seatIp_, setFreeMode, signOutAllSeats, studentSignOut, submitRecord, todayCount_, unlockAllSeats, unlockSeat, validEntry_};
+})();
+</script>
+<script>
+/* 電腦借用系統示範版：假資料與模擬的電腦代理程式 */
+(function () {
+  var S = window.DEMO_STORE, VER = 2;
+  var SEATS = ['19', '20', '21', '22', '23', '24'];
+  var NAMES = ['王小明', '林雨晴', '陳柏宇', '張詠晴', '李承翰', '黃于庭', '吳宥廷', '劉品妤', '蔡佳穎', '楊子睿', '許芷瑜', '鄭冠廷', '謝欣妤', '郭宇翔', '洪苡安', '曾彥廷', '周思妤', '葉家豪', '蘇郁婷', '江浩宇', '何沛晴', '羅俊傑', '高語彤', '潘冠宇'];
+  var CLASSES = ['101', '102', '103', '104', '201', '202', '203', '204', '301', '302', '303', '701', '702', '801', '802', '901'];
+  function rnd(n) { return Math.floor(Math.random() * n); }
+  function fmt(d) { return Utilities.formatDate(d, 'Asia/Taipei', 'yyyy/MM/dd HH:mm:ss'); }
+  function people() {
+    return NAMES.map(function (n, i) { return { name: n, cls: CLASSES[i % CLASSES.length], id: String(410100 + i * 37 + rnd(9)) }; });
+  }
+  function tpe(d) { var o = Utilities.formatDate(d, 'Asia/Taipei', 'u|HH|mm').split('|'); return { dow: +o[0], h: +o[1], m: +o[2] }; }
+
+  function seed() {
+    S.reset();
+    var P = people(), rows = [];
+    var now = Date.now(), DAY = 864e5;
+    var slots = [[9, 2], [10, 3], [11, 1], [12, 5], [12, 20], [13, 42], [14, 43], [15, 44], [16, 50]];
+    for (var back = 70; back >= 1; back--) {
+      var day = new Date(now - back * DAY), t = tpe(day);
+      if (t.dow > 5) continue;
+      var n = 3 + rnd(8);
+      for (var k = 0; k < n; k++) {
+        var p = P[rnd(P.length)], sl = slots[rnd(slots.length)];
+        var base = new Date(day.getTime() - (t.h * 60 + t.m) * 6e4);
+        var start = new Date(base.getTime() + (sl[0] * 60 + sl[1] + rnd(6)) * 6e4);
+        var end = new Date(start.getTime() + (15 + rnd(45)) * 6e4);
+        rows.push([fmt(start), p.cls, p.id, p.name, SEATS[rnd(6)], fmt(end)]);
+      }
+    }
+    rows.sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
+    rows.unshift(['登記時間', '單位/班級', '身分', '姓名', '電腦座號', '簽退時間']);
+    // 今天：兩筆已簽退，三台使用中（23 號同一人今天第 3 次）
+    var nowD = new Date(now), mins = function (m) { return new Date(now - m * 6e4); };
+    var kid = P[4];
+    rows.push([fmt(mins(190)), kid.cls, kid.id, kid.name, '23', fmt(mins(170))]);
+    rows.push([fmt(mins(95)), kid.cls, kid.id, kid.name, '24', fmt(mins(80))]);
+    rows.push([fmt(mins(18)), P[0].cls, P[0].id, P[0].name, '20', '']);
+    rows.push([fmt(mins(9)), P[1].cls, P[1].id, P[1].name, '21', '']);
+    rows.push([fmt(mins(4)), kid.cls, kid.id, kid.name, '23', '']);
+    S.set('sheet:登記紀錄', rows);
+
+    var pr = { free_mode: '0', lock_19: '等待登記', lock_22: '等待登記', lock_24: '暫停使用（螢幕報修中）',
+      opened_20: String(now - 18 * 6e4), opened_21: String(now - 9 * 6e4), opened_23: String(now - 4 * 6e4) };
+    SEATS.forEach(function (s, i) {
+      pr['info_' + s] = JSON.stringify({ pc: 'LIB-PC' + s, os: 'Windows 11 教育版 24H2', cpu: 'Intel Core i5-12400', ram: '16 GB', disk: 'SSD 512 GB（可用 318 GB）',
+        ip: '192.168.10.' + (100 + +s), mac: '00-1A-2B-3C-4D-' + (40 + i), model: 'Demo Desktop M70', user: 'student', boot: Utilities.formatDate(new Date(now - (2 + i) * 36e5), 'Asia/Taipei', 'yyyy/MM/dd HH:mm'), agent: '1.4' });
+    });
+    S.set('props', pr);
+    S.set('ver', VER);
+  }
+
+  var PROCS = { '20': [['chrome.exe', 14, 1820], ['WINWORD.EXE', 1, 310], ['explorer.exe', 1, 96], ['AutoHotkey64.exe', 1, 12]],
+    '21': [['chrome.exe', 9, 1240], ['Canva.exe', 3, 640], ['explorer.exe', 1, 88], ['AutoHotkey64.exe', 1, 12]],
+    '23': [['chrome.exe', 22, 2650], ['小遊戲.exe', 1, 980], ['explorer.exe', 1, 92], ['AutoHotkey64.exe', 1, 12]] };
+  function agentTick() {
+    var c = CacheService.getScriptCache(), props = PropertiesService.getScriptProperties(), now = Date.now();
+    SEATS.forEach(function (s) {
+      if (s === '24') return;   // 報修中，離線
+      c.put('seen_' + s, String(now - (3 + rnd(20)) * 1000), 21600);
+      c.put('aseen_' + s, String(now - (5 + rnd(40)) * 1000), 21600);
+      var locked = props.getProperty('lock_' + s);
+      var list = (!locked && PROCS[s]) || [['explorer.exe', 1, 80], ['AutoHotkey64.exe', 1, 12]];
+      var gone = JSON.parse(c.get('killed_' + s) || '[]');
+      c.put('procs_' + s, JSON.stringify(list.filter(function (p) { return gone.indexOf(p[0]) < 0; }).map(function (p) { return { n: p[0], c: p[1], m: p[2] }; })), 21600);
+      var cmds = JSON.parse(props.getProperty('cmd_' + s) || '[]');
+      var due = cmds.filter(function (x) { return now - x.id > 2500; });
+      if (due.length) {
+        var old = JSON.parse(c.get('cmdres_' + s) || '[]'), t = Utilities.formatDate(new Date(), 'Asia/Taipei', 'HH:mm:ss');
+        due.forEach(function (x) { if (x.type === 'kill') { gone.push(x.arg); c.put('killed_' + s, JSON.stringify(gone), 3600); } });
+        c.put('cmdres_' + s, JSON.stringify(due.map(function (x) { return { type: x.type, arg: x.arg, r: x.type === 'kill' ? '已結束（示範）' : '已顯示在螢幕（示範）', t: t }; }).concat(old).slice(0, 10)), 21600);
+        var rest = cmds.filter(function (x) { return due.indexOf(x) < 0; });
+        if (rest.length) props.setProperty('cmd_' + s, JSON.stringify(rest)); else props.deleteProperty('cmd_' + s);
+      }
+    });
+  }
+
+  if (S.get('ver', 0) !== VER || !S.get('sheet:登記紀錄', null)) seed();
+  window.DEMO_RESEED = seed;
+  window.DEMO_BEFORE_CALL = function () {
+    agentTick();
+    try { window.__GAS.bellCheck_(new Date()); } catch (e) {}
+  };
+})();
+
+</script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>圖書館電腦借用系統｜學生電腦畫面 示範版</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Microsoft JhengHei', Arial, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      color: #fff;
+      background:
+        radial-gradient(ellipse at top left,    rgba(120,160,240,0.60) 0%, transparent 50%),
+        radial-gradient(ellipse at bottom right, rgba(140,170,245,0.55) 0%, transparent 50%),
+        linear-gradient(160deg, #b8ccf0 0%, #c8d8f5 50%, #d8e6fa 100%);
+    }
+
+    .header {
+      position: fixed; top: 0; left: 0; right: 0;
+      background: #ffffff;
+      border-bottom: 1px solid rgba(180,200,245,0.50);
+      padding: 16px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 12px rgba(100,130,220,0.10);
+    }
+    .header-title {
+      font-size: 18px; font-weight: bold;
+      color: #1e3a6e;
+    }
+    .seat-badge {
+      background: linear-gradient(135deg, #a0b8f8, #7096ee);
+      border: none;
+      padding: 6px 20px; border-radius: 20px;
+      font-size: 14px; font-weight: bold;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(100,130,220,0.30);
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid rgba(180,200,245,0.50);
+      border-radius: 24px;
+      padding: 52px 44px;
+      width: 92%; max-width: 480px;
+      text-align: center;
+      box-shadow: 0 4px 24px rgba(100,130,220,0.12);
+    }
+
+    .icon { font-size: 72px; margin-bottom: 18px; }
+    h2 {
+      font-size: 32px; font-weight: bold;
+      color: #1e3a6e;
+      margin-bottom: 10px;
+    }
+    .sub { color: #64748b; font-size: 16px; margin-bottom: 24px; }
+
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid rgba(180,200,245,0.50);
+      border-radius: 12px;
+      padding: 20px 24px; margin: 20px 0;
+      text-align: left; font-size: 18px; line-height: 2.1;
+      color: #334155;
+    }
+
+    .hint {
+      color: #64748b;
+      font-size: 14px; margin-top: 20px; line-height: 1.8;
+    }
+    .hint b { color: #1e3a6e; }
+
+    .btn {
+      width: 100%; padding: 16px; margin-top: 18px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #7b9ded, #5a7de8);
+      color: #fff;
+      font-size: 17px; font-weight: bold;
+      cursor: pointer; font-family: inherit;
+      box-shadow: 0 2px 10px rgba(100,130,220,0.35);
+      transition: opacity .2s, transform .1s;
+    }
+    .btn:hover  { opacity: .85; }
+    .btn:active { transform: scale(0.97); }
+
+    .footer {
+      position: fixed; bottom: 16px;
+      color: #94a3b8; font-size: 13px;
+    }
+  
+    /* ===== iOS 風格（v57） ===== */
+    body { background: #f2f2f7 !important; color: #1c1c1e !important;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Microsoft JhengHei", sans-serif !important; }
+    .header { background: rgba(255,255,255,.75) !important; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+      border: 0 !important; border-bottom: 1px solid rgba(60,60,67,.12) !important; box-shadow: none !important; }
+    .header-title { color: #1c1c1e !important; font-weight: 600 !important; }
+    .seat-badge { background: linear-gradient(135deg, rgba(123,157,237,.92), rgba(90,125,232,.92)) !important; box-shadow: none !important; border-radius: 999px !important; }
+    .k-clock { font-size: 17px; font-weight: 600; color: #1c1c1e; font-variant-numeric: tabular-nums; }
+    .k-clock small { color: #8e8e93; font-weight: 500; margin-right: 6px; }
+    .k-per { display: inline-block; margin-left: 10px; padding: 3px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+    .k-per.class { background: rgba(90,125,232,.16); color: #4a6ed8; }
+    .k-per.break { background: rgba(52,199,89,.18); color: #248a3d; }
+    .k-per.off { background: rgba(118,118,128,.14); color: #3c3c43; }
+    .card { border: 0 !important; border-radius: 28px !important; box-shadow: 0 12px 40px rgba(0,0,0,.08) !important; }
+    h2 { color: #1c1c1e !important; letter-spacing: -.5px; }
+    .sub, .hint { color: #8e8e93 !important; }
+    .info-box { background: #f2f2f7 !important; border: 0 !important; border-radius: 16px !important; color: #1c1c1e; }
+    .btn { background: #007aff !important; box-shadow: none !important; border-radius: 14px !important; }
+    .footer { color: #8e8e93 !important; }
+    .k-ver { position: fixed; right: 12px; bottom: 8px; font-size: 11px; color: #8e8e93; opacity: .55; pointer-events: none; }
+      /* ===== 浮動毛玻璃背景（v71） ===== */
+          body { background: #f5efe6 !important; position: relative; }
+              .bg-img { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; z-index: 0; pointer-events: none; }
+                  .bg-veil { position: fixed; inset: 0; background: rgba(252,248,240,.06); z-index: 1; pointer-events: none; }
+                                              .header, .footer { position: fixed; z-index: 2; }
+                                                  .header { background: rgba(255,255,255,.74) !important; -webkit-backdrop-filter: blur(12px) saturate(140%) !important; backdrop-filter: blur(12px) saturate(140%) !important; border-bottom: 1px solid rgba(255,255,255,.85) !important; box-shadow: 0 8px 28px rgba(60,48,32,.10) !important; }
+                                                      .card { position: relative; z-index: 2; background: rgba(255,255,255,.72) !important; -webkit-backdrop-filter: blur(12px) saturate(145%) !important; backdrop-filter: blur(12px) saturate(145%) !important; border: 1px solid rgba(255,255,255,.88) !important; box-shadow: 0 18px 48px rgba(60,48,32,.14) !important; }
+                                                          .info-box { background: rgba(248,250,252,.82) !important; border: 1px solid rgba(255,255,255,.9) !important; }
+                                                              .footer { left: 50%; transform: translateX(-50%); padding: 6px 16px; border-radius: 999px; background: rgba(255,255,255,.76) !important; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #334155 !important; font-weight: 600; }
+                                                                  .footer:empty { display: none; }
+                                                                  .k-ver { z-index: 10; background: rgba(255,255,255,.76); padding: 2px 10px; border-radius: 999px; color: #334155 !important; opacity: .85 !important; }
+                                            </style>
+</head>
+<body>
+
+<img class="bg-img" alt="" aria-hidden="true" src="data:image/jpeg;base64,
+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">
+<div class="bg-veil" aria-hidden="true"></div>
+
+<div class="header">
+  <div class="header-title">📚 圖書館電腦使用系統</div>
+  <div class="k-clock" id="kClock"></div>
+  <div class="seat-badge">電腦座號：<span id="demoSeat"></span></div>
+</div>
+
+<div class="card" id="card">
+  <div class="icon">⏳</div>
+  <h2>連線中...</h2>
+</div>
+
+<div class="footer" id="timerLabel"></div>
+<div class="k-ver"><span id="kIp"></span>v71 · Developed by Matt</div>
+
+<script>
+const SEAT = (new URLSearchParams(location.search).get('seat') || '21').replace(/\D/g, '') || '21';
+const K_BELLS = [['08:10','09:00'],['09:10','10:00'],['10:10','11:00'],['11:05','11:55'],['12:50','13:40'],['13:50','14:40'],['14:50','15:40'],['15:55','16:45']];
+function kPeriod(d) {
+  const CN = '一二三四五六七八', t = d.getHours() * 60 + d.getMinutes(), m = s => Number(s.slice(0, 2)) * 60 + Number(s.slice(3));
+  if (d.getDay() === 0 || d.getDay() === 6) return ['今天沒有排課', 'off'];
+  for (let i = 0; i < K_BELLS.length; i++) {
+    const b = K_BELLS[i];
+    if (t < m(b[0])) return [(i === 0 ? '上課前' : i === 4 ? '午休' : '下課時間') + '（第' + CN[i] + '節 ' + b[0] + ' 上課）', 'break'];
+    if (t < m(b[1])) return ['第' + CN[i] + '節上課中 ' + b[0] + '–' + b[1], 'class'];
+  }
+  return ['放學（17:15 自動全部簽退）', 'off'];
+}
+function tickClock() {
+  const d = new Date(), p2 = n => String(n).padStart(2, '0'), el = document.getElementById('kClock'); if (!el) return;
+  el.innerHTML = '<small>' + d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate() + '（' + '日一二三四五六'[d.getDay()] + '）</small>' +
+    p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
+  const pr = kPeriod(d); el.innerHTML += '<span class="k-per ' + pr[1] + '">' + pr[0] + '</span>';
+}
+setInterval(tickClock, 1000); tickClock();
+let timer;
+
+/* 每 5 秒刷新（快速偵測管理員開放動作） */
+function startCountdown() {
+  clearInterval(timer);
+  let t = 5;
+  document.getElementById('timerLabel').textContent = `${t} 秒後刷新`;
+  timer = setInterval(() => {
+    t--;
+    document.getElementById('timerLabel').textContent = `${t} 秒後刷新`;
+    if (t <= 0) checkStatus();
+  }, 1000);
+}
+
+function checkStatus() {
+  google.script.run
+    .withSuccessHandler(render)
+    .withFailureHandler(err => console.error(err))
+    .getSeatState(SEAT);
+}
+
+let isLocked = true;
+
+/* 鐘響倒數（2026-12-10 新增） */
+let UNTIL = '';
+function tickUntil() {
+  const el = document.getElementById('untilBox'); if (!el || !UNTIL) return;
+  const now = new Date(), end = new Date(now); end.setHours(+UNTIL.slice(0, 2), +UNTIL.slice(3), 0, 0);
+  const sec = Math.round((end - now) / 1000);
+  let txt, bg = '#e0f2fe', fg = '#0369a1';
+  if (sec <= 0) { txt = '⏰ 時間到，即將自動鎖定，請存檔'; bg = '#fee2e2'; fg = '#b91c1c'; }
+  else if (sec <= 60) { txt = '⚠️ 剩 ' + sec + ' 秒，即將鎖定，請立刻存檔！'; bg = '#fee2e2'; fg = '#b91c1c'; }
+  else if (sec <= 300) { txt = '⏳ 剩 ' + Math.ceil(sec / 60) + ' 分鐘（' + UNTIL + ' 鐘響後鎖定），請準備存檔'; bg = '#fef3c7'; fg = '#b45309'; }
+  else txt = '🔔 可以用到 ' + UNTIL + '，還有 ' + Math.ceil(sec / 60) + ' 分鐘';
+  el.textContent = txt; el.style.background = bg; el.style.color = fg;
+}
+setInterval(tickUntil, 1000);
+
+function render(state) {
+  const ipEl = document.getElementById('kIp'); if (ipEl) ipEl.textContent = state.ip ? 'IP ' + state.ip + ' · ' : '';
+  const card = document.getElementById('card');
+  isLocked = state.locked || (!state.user && !state.freeMode);
+
+  if (isLocked) {
+    card.innerHTML = `
+      <div class="icon">🔒</div>
+      <div style="font-size:72px;font-weight:900;letter-spacing:2px;line-height:1;margin-bottom:10px;text-shadow:0 4px 20px rgba(0,40,120,0.35)">${SEAT}</div>
+      <h2>座位鎖定中</h2>
+      <p class="sub">${state.locked ? state.reason : '等待登記'}</p>
+      <p class="hint">請前往服務台，<br>由 <b>管理員登記</b> 後即可開始使用</p>`;
+    return;
+  }
+
+  /* 可使用 → 退出全螢幕 */
+  if (document.fullscreenElement)
+    document.exitFullscreen().catch(() => {});
+
+  if (state.freeMode && !state.user) {
+    card.innerHTML = `
+      <div class="icon">🟢</div>
+      <h2>歡迎使用！</h2>
+      <p class="sub">自由使用模式</p>
+      <p class="hint">使用完畢請離開座位</p>`;
+    return;
+  }
+
+  const u = state.user;
+  card.innerHTML = `
+    <div class="icon">✅</div>
+    <h2>${u.name}，歡迎使用！</h2>
+    <div class="info-box">
+      🏫 ${u.className}　${u.seatNo}<br>
+      🕐 登記時間：${u.time}
+    </div>
+    ${state.until ? '<div id="untilBox" class="info-box" style="font-weight:700;font-size:20px"></div>' : ''}
+    <p class="hint">系統正在開放中，<b>請稍候...</b><br><br>使用完畢請前往 <b>服務台</b> 完成簽退</p>`;
+  UNTIL = state.until || ''; tickUntil();
+}
+
+/* 第一次點擊畫面任意處 → 進入全螢幕（瀏覽器要求使用者手勢） */
+function setupAutoFullscreen() {
+  const handler = () => {
+    if (!document.fullscreenElement && isLocked) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+    document.removeEventListener('click',      handler);
+    document.removeEventListener('touchstart', handler);
+  };
+  document.addEventListener('click',      handler);
+  document.addEventListener('touchstart', handler);
+}
+
+/* 學生按 Esc 退出全螢幕後，下次點擊畫面會再度鎖定 */
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && isLocked) {
+    setupAutoFullscreen();
+  }
+});
+
+setupAutoFullscreen();
+
+/* 攔截離開快捷鍵（全螢幕時防止學生跳出） */
+document.addEventListener('keydown', e => {
+  if (['F5','F11','F12'].includes(e.key)) { e.preventDefault(); return; }
+  if (e.altKey && e.key === 'F4') { e.preventDefault(); return; }
+  if (e.ctrlKey && ['w','t','n','r'].includes(e.key.toLowerCase())) e.preventDefault();
+});
+
+checkStatus();
+</script>
+<div style="position:fixed;left:50%;transform:translateX(-50%);bottom:34px;z-index:20000;padding:6px 14px;border-radius:999px;background:rgba(255,248,225,.95);color:#7a4b00;font:600 13px -apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.12)">🧪 示範版・這是學生電腦上的全螢幕畫面。到 <a href="./" target="_blank" style="color:#2f54c4">櫃台看板</a> 登記或簽退，這裡 5 秒內會跟著變</div><script>document.getElementById("demoSeat").textContent=SEAT_DEMO();function SEAT_DEMO(){return (new URLSearchParams(location.search).get("seat")||"21").replace(/\D/g,"")||"21";}</script>
+</body>
+</html>

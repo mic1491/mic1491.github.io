@@ -315,7 +315,9 @@ def main():
         })
 
     # 沒有公開 repo 的雲端 / GAS 系統：直接用 catalog.json 的 extras
-    apps.extend(extra_apps(catalog))
+    # 私人 repo 先用 extras 放介紹卡；之後改公開、已自動同步的，就不再重複放
+    synced = {a["repo"] for a in apps}
+    apps.extend(x for x in extra_apps(catalog) if x["repo"] not in synced)
 
     apps.sort(key=lambda a: (a["order"], a["updatedAt"] == "", a["name"].lower()))
 

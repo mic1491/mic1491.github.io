@@ -260,6 +260,102 @@
         "problem": "好幾套校務系統各有各的網址，集中到一頁直接點",
         "users": "全校師生的系統入口，由學務處維護"
       }
+    },
+    {
+      "id": "disk-inspector",
+      "displayName": "Disk Inspector 硬碟健檢",
+      "category": "desktop",
+      "emoji": "🔍",
+      "order": 7,
+      "platforms": [
+        "macOS",
+        "Windows"
+      ],
+      "tagline": "免拆機檢查硬碟的健康、真實速度，還能抓出擴容假卡。（測試版）",
+      "audience": "適合買了 SSD、隨身碟或記憶卡，怕買到假貨的人",
+      "highlights": [
+        "查看主控晶片、顆粒種類與剩餘壽命，並標明是實測還是推測",
+        "快速抽樣檢查隨身碟、記憶卡是不是虛標容量",
+        "測速會繞過快取，並畫出持續寫入的掉速曲線"
+      ],
+      "story": {
+        "problem": "買 SSD、記憶卡怕被偷換料或買到擴容假卡，以前要裝好幾套工具才查得出來",
+        "users": "測試版，Mac 和 Windows 都能跑，安裝檔還在準備"
+      }
+    },
+    {
+      "id": "ITDoctorTurboLite",
+      "displayName": "IT Doctor Lite 輕量降溫",
+      "category": "desktop",
+      "emoji": "🍃",
+      "order": 8,
+      "platforms": [
+        "macOS"
+      ],
+      "tagline": "用 Mac 內建的低耗電模式降溫，不用安裝核心延伸。",
+      "audience": "適合想讓 Mac 安靜一點，又不想改系統安全設定的人",
+      "highlights": [
+        "Intel 與 Apple 晶片都適用",
+        "依溫度自動切換，拔掉電源自動省電",
+        "尚未經 Apple 公證，第一次要到「隱私權與安全性」允許打開"
+      ],
+      "story": {
+        "problem": "Mac 發燙、風扇吵，又不想為了降溫去改系統安全設定",
+        "users": "v0.1.0，在 Intel 筆電實測過，Apple 晶片也能用"
+      },
+      "downloads": [
+        {
+          "label": "下載 Mac 版",
+          "hint": "解壓後拖進「應用程式」",
+          "os": "mac",
+          "primary": true,
+          "file": "ITDoctorTurboLite-v0.1.0.zip",
+          "size": "3.6 MB",
+          "url": "./files/ITDoctorTurboLite-v0.1.0.zip"
+        }
+      ]
+    },
+    {
+      "id": "FastSignalHunter",
+      "displayName": "FastSignalHunter Wi-Fi 獵手",
+      "category": "desktop",
+      "emoji": "📶",
+      "order": 9,
+      "platforms": [
+        "macOS"
+      ],
+      "tagline": "掃描附近 Wi-Fi，告訴你連哪一個最順，網路慢也找得出卡在哪。",
+      "audience": "適合常遇到 Wi-Fi 很慢、想知道原因的人",
+      "highlights": [
+        "依訊號、頻段與干擾評分，推薦最適合的已記憶網路",
+        "測速、路由器到外網逐段檢查、路徑追蹤",
+        "列出同一個網路裡有哪些裝置，需要 macOS 13 以上"
+      ],
+      "story": {
+        "problem": "Wi-Fi 慢的時候分不出是訊號、路由器還是外網的問題，一個 App 逐段查出卡在哪",
+        "users": "v2.2.0，給 macOS 13 以上的 Mac，安裝檔還在準備"
+      }
+    },
+    {
+      "id": "NTFSBridge",
+      "displayName": "NTFS Bridge 外接碟讀寫",
+      "category": "desktop",
+      "emoji": "🌉",
+      "order": 10,
+      "platforms": [
+        "macOS"
+      ],
+      "tagline": "讓 Mac 可以直接讀寫 Windows 的 NTFS 外接硬碟。（測試版）",
+      "audience": "適合 Mac 和 Windows 共用外接硬碟的人",
+      "highlights": [
+        "插入自動掛載，在 Finder 直接存取",
+        "需要 macOS 26 以上，並另外安裝 macFUSE",
+        "測試版：重要資料請先備份"
+      ],
+      "story": {
+        "problem": "Mac 不能寫入 Windows 格式的外接硬碟，不用買付費軟體也能在 Finder 直接存檔",
+        "users": "自用測試版，在 Mac mini M4 接 USB 碟驗證過讀寫，安裝檔還在準備"
+      }
     }
   ],
   "overrides": {
@@ -322,7 +418,11 @@
       "websiteUrl": "https://mic1491.github.io/homedrop/",
       "liveUrl": "https://micronaut4.gumroad.com/l/homedrop-pro",
       "liveLabel": "購買 Pro",
-      "liveNote": "US$9.99"
+      "liveNote": "US$9.99",
+      "story": {
+        "problem": "手機照片和大檔案要傳到電腦，不想經過雲端也不想插線",
+        "users": "同一個 Wi-Fi 下的手機和電腦，家裡或辦公室都能用"
+      }
     },
     "ITDoctorTurboControl": {
       "displayName": "IT Doctor 電腦降溫",
@@ -538,7 +638,11 @@
         "快速抽樣檢查隨身碟、記憶卡是不是虛標容量",
         "測速會繞過快取，並畫出持續寫入的掉速曲線"
       ],
-      "allowPrerelease": true
+      "allowPrerelease": true,
+      "story": {
+        "problem": "買 SSD、記憶卡怕被偷換料或買到擴容假卡，以前要裝好幾套工具才查得出來",
+        "users": "測試版，Mac 和 Windows 都能跑，安裝檔還在準備"
+      }
     },
     "ITDoctorTurboLite": {
       "displayName": "IT Doctor Lite 輕量降溫",
@@ -554,7 +658,11 @@
         "Intel 與 Apple 晶片都適用",
         "依溫度自動切換，拔掉電源自動省電",
         "尚未經 Apple 公證，第一次要到「隱私權與安全性」允許打開"
-      ]
+      ],
+      "story": {
+        "problem": "Mac 發燙、風扇吵，又不想為了降溫去改系統安全設定",
+        "users": "v0.1.0，在 Intel 筆電實測過，Apple 晶片也能用"
+      }
     },
     "FastSignalHunter": {
       "displayName": "FastSignalHunter Wi-Fi 獵手",
@@ -570,7 +678,11 @@
         "依訊號、頻段與干擾評分，推薦最適合的已記憶網路",
         "測速、路由器到外網逐段檢查、路徑追蹤",
         "列出同一個網路裡有哪些裝置，需要 macOS 13 以上"
-      ]
+      ],
+      "story": {
+        "problem": "Wi-Fi 慢的時候分不出是訊號、路由器還是外網的問題，一個 App 逐段查出卡在哪",
+        "users": "v2.2.0，給 macOS 13 以上的 Mac，安裝檔還在準備"
+      }
     },
     "NTFSBridge": {
       "displayName": "NTFS Bridge 外接碟讀寫",
@@ -586,7 +698,11 @@
         "插入自動掛載，在 Finder 直接存取",
         "需要 macOS 26 以上，並另外安裝 macFUSE",
         "測試版：重要資料請先備份"
-      ]
+      ],
+      "story": {
+        "problem": "Mac 不能寫入 Windows 格式的外接硬碟，不用買付費軟體也能在 Finder 直接存檔",
+        "users": "自用測試版，在 Mac mini M4 接 USB 碟驗證過讀寫，安裝檔還在準備"
+      }
     }
   }
 }

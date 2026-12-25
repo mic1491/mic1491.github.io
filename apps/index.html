@@ -323,6 +323,7 @@
   .cta a:hover { background: #1557b8; color: #fff; }
 
   /* 代表作品：成果當標題，附實際畫面 */
+  .cases + .rows { margin-top: 12px; }
   .cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 12px; }
   .case { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
   .case:hover { border-color: #7fa3d6; box-shadow: var(--shadow); }
@@ -808,11 +809,14 @@
 
   const COOP = '<p class="coop">學校或單位也想要一套？可以照你們的流程調整。 <a href="https://line.me/R/ti/p/@542azjxw" target="_blank" rel="noopener">LINE 合作接洽 ↗</a></p>';
 
-  function renderCases(list) {
+  // 學校系統放在同一區：前幾個附畫面，其他用小卡片
+  function renderSchool(title, list) {
+    const cases = list.filter(a => a.case);
+    const rest = list.filter(a => !a.case);
     return `
-      <section class="sec" id="sec-case">
-        <div class="sec-head"><h2>代表作品</h2><span>在學校實際用過，展示版是假資料</span></div>
-        <div class="cases">${list.map(a => `
+      <section class="sec" id="sec-cloud">
+        <div class="sec-head"><h2>${esc(title)}</h2><span>${list.length} 個，都能試用（假資料）</span></div>
+        <div class="cases">${cases.map(a => `
           <article class="case">
             <img src="${esc(a.shot)}" alt="" width="1000" height="625">
             <div class="case-body">
@@ -820,6 +824,8 @@
               ${mainAction(a)}
             </div>
           </article>`).join('')}</div>
+        <div class="rows">${rest.map(a => renderRow(a)).join('')}</div>
+        ${COOP}
       </section>`;
   }
 
@@ -843,8 +849,7 @@
     const ready = a => (a.websiteUrl || (a.downloads || []).length ? 0 : 1);
     const rest = allApps.filter(a => !a.featured && !a.case).sort((a, b) => ready(a) - ready(b));
     return [
-      ['case', '代表作品', cases],
-      ['cloud', '更多學校系統 · GAS', rest.filter(a => a.category === 'cloud')],
+      ['cloud', CATEGORY_LABELS.cloud, [...cases, ...rest.filter(a => a.category === 'cloud')]],
       ['featured', '免費工具推薦', allApps.filter(a => a.featured)],
       ...known.filter(k => k !== 'cloud').map(k => [k, CATEGORY_LABELS[k], rest.filter(a => a.category === k)]),
       ['others', '其他', rest.filter(a => !known.includes(a.category))]
@@ -853,7 +858,7 @@
 
   function renderTree() {
     treeEl.innerHTML = groups().map(([key, title, list], i) => `
-      <details${i < 2 ? ' open' : ''} data-key="${key}">
+      <details${i < 1 ? ' open' : ''} data-key="${key}">
         <summary>${esc(title)}<span>${list.length}</span></summary>
         <ul>${list.map(a => `<li><button type="button" data-open="${esc(a.repo)}" aria-haspopup="dialog">${esc(a.name)}</button></li>`).join('')}</ul>
       </details>`).join('') + '<a class="tree-link" href="#contact">聯絡我</a>';
@@ -875,7 +880,7 @@
       return;
     }
 
-    const parts = groups().map(([key, title, items]) => key === 'case' ? renderCases(items) : renderSection(key, title, items, key === 'featured' ? 0 : key === 'game' ? 3 : PREVIEW));
+    const parts = groups().map(([key, title, items]) => key === 'cloud' ? renderSchool(title, items) : renderSection(key, title, items, key === 'featured' ? 0 : key === 'game' ? 3 : PREVIEW));
     gridEl.innerHTML = parts.join('');
   }
 

@@ -1,6 +1,6 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2026-12-25T05:13:28Z",
+  "syncedAt": "2026-12-25T05:45:05Z",
   "count": 41,
   "apps": [
     {
@@ -322,6 +322,7 @@
         "Windows"
       ],
       "minOS": {},
+      "demo": false,
       "version": null,
       "updatedAt": "",
       "downloads": [],
@@ -360,6 +361,7 @@
       "minOS": {
         "mac": "13"
       },
+      "demo": false,
       "version": null,
       "updatedAt": "",
       "downloads": [
@@ -408,6 +410,7 @@
       "minOS": {
         "mac": "13"
       },
+      "demo": false,
       "version": null,
       "updatedAt": "",
       "downloads": [],
@@ -481,6 +484,7 @@
       "minOS": {
         "mac": "26"
       },
+      "demo": false,
       "version": null,
       "updatedAt": "",
       "downloads": [],
@@ -519,6 +523,7 @@
       "minOS": {
         "mac": "13"
       },
+      "demo": false,
       "version": null,
       "updatedAt": "",
       "downloads": [
@@ -567,6 +572,7 @@
       "minOS": {
         "mac": "15"
       },
+      "demo": false,
       "version": null,
       "updatedAt": "",
       "downloads": [
@@ -615,6 +621,7 @@
       "minOS": {
         "mac": "14"
       },
+      "demo": false,
       "version": null,
       "updatedAt": "",
       "downloads": [],
@@ -727,6 +734,7 @@
         "Chrome 擴充功能"
       ],
       "minOS": {},
+      "demo": false,
       "version": null,
       "updatedAt": "",
       "downloads": [
@@ -770,6 +778,7 @@
         "網頁教學"
       ],
       "minOS": {},
+      "demo": false,
       "version": null,
       "updatedAt": "",
       "downloads": [],
@@ -803,6 +812,7 @@
         "網頁教學"
       ],
       "minOS": {},
+      "demo": false,
       "version": null,
       "updatedAt": "",
       "downloads": [],
@@ -1148,6 +1158,7 @@
         "網頁遊戲"
       ],
       "minOS": {},
+      "demo": false,
       "version": null,
       "updatedAt": "",
       "downloads": [],
@@ -1180,6 +1191,7 @@
         "網頁遊戲"
       ],
       "minOS": {},
+      "demo": false,
       "version": null,
       "updatedAt": "",
       "downloads": [],
@@ -1212,6 +1224,7 @@
         "網頁遊戲"
       ],
       "minOS": {},
+      "demo": false,
       "version": null,
       "updatedAt": "",
       "downloads": [],
@@ -1244,6 +1257,7 @@
         "網頁遊戲"
       ],
       "minOS": {},
+      "demo": false,
       "version": null,
       "updatedAt": "",
       "downloads": [],
@@ -1276,6 +1290,7 @@
         "網頁遊戲"
       ],
       "minOS": {},
+      "demo": false,
       "version": null,
       "updatedAt": "",
       "downloads": [],
@@ -1310,6 +1325,7 @@
         "假資料展示"
       ],
       "minOS": {},
+      "demo": false,
       "version": null,
       "updatedAt": "",
       "downloads": [],
@@ -1347,6 +1363,7 @@
         "假資料展示"
       ],
       "minOS": {},
+      "demo": false,
       "version": null,
       "updatedAt": "",
       "downloads": [],
@@ -1384,6 +1401,7 @@
         "假資料展示"
       ],
       "minOS": {},
+      "demo": false,
       "version": null,
       "updatedAt": "",
       "downloads": [],
@@ -1421,6 +1439,7 @@
         "假資料展示"
       ],
       "minOS": {},
+      "demo": false,
       "version": null,
       "updatedAt": "",
       "downloads": [],
@@ -1458,6 +1477,7 @@
         "封閉試辦"
       ],
       "minOS": {},
+      "demo": false,
       "version": null,
       "updatedAt": "",
       "downloads": [],
@@ -1492,6 +1512,7 @@
         "假資料展示"
       ],
       "minOS": {},
+      "demo": false,
       "version": null,
       "updatedAt": "",
       "downloads": [],
@@ -1529,6 +1550,7 @@
         "假資料展示"
       ],
       "minOS": {},
+      "demo": false,
       "version": null,
       "updatedAt": "",
       "downloads": [],
@@ -1567,6 +1589,7 @@
         "假資料展示"
       ],
       "minOS": {},
+      "demo": false,
       "version": null,
       "updatedAt": "",
       "downloads": [],

@@ -300,6 +300,9 @@
   .contact a:hover { background: var(--blue); }
 
   .certs .in { padding: 0; border: 0; align-self: center; }
+  /* 學校系統底下的小小合作接洽 */
+  .coop { margin: 10px 0 0; color: #34435f; font-size: 13px; line-height: 1.5; }
+  .coop a { display: inline-block; padding: 6px 0; color: #124a9e; font-weight: 700; white-space: nowrap; }
   .in-link { display: inline-block; padding: 6px 0; color: #124a9e; font-size: 14px; font-weight: 700; }
   .about { margin: 0 0 22px; }
   .about p { max-width: 46em; margin: 0; font-size: 15px; line-height: 1.7; }
@@ -744,6 +747,8 @@
       </article>`;
   }
 
+  const COOP = '<p class="coop">學校或單位也想要一套？可以照你們的流程調整。 <a href="https://line.me/R/ti/p/@542azjxw" target="_blank" rel="noopener">LINE 合作接洽 ↗</a></p>';
+
   function renderSection(key, title, list, limit) {
     const open = !limit || expanded.has(key) || list.length <= limit;
     const shown = open ? list : list.slice(0, limit);
@@ -752,6 +757,7 @@
         <div class="sec-head"><h2>${esc(title)}</h2><span>${list.length} 個</span></div>
         <div class="rows">${shown.map(a => renderRow(a, key === 'featured')).join('')}</div>
         ${limit && list.length > limit ? `<button class="more" type="button" data-more="${key}" aria-expanded="${open}">${open ? '收合' : `顯示全部 ${list.length} 個`}</button>` : ''}
+        ${list.every(a => a.category === 'cloud') ? COOP : ''}
       </section>`;
   }
 
@@ -853,6 +859,7 @@
       ${renderStory(app)}
       ${app.audience ? `<div class="audience">💡 ${esc(app.audience)}</div>` : ''}
       ${highlights ? `<ul class="highlights">${highlights}</ul>` : ''}
+      ${app.category === 'cloud' ? COOP : ''}
       <div class="modal-foot">
         <span>${app.repoUrl ? '版本會隨 GitHub 自動保持最新' : app.category === 'cloud' ? '展示版使用假資料，不連正式系統' : '由 Matt 製作'}</span>
         ${app.repoUrl ? `<a href="${esc(app.releaseUrl || app.repoUrl)}" target="_blank" rel="noopener">前往 GitHub 頁面 ↗</a>` : ''}

@@ -337,7 +337,20 @@
   .certs li { padding-left: 10px; border-left: 3px solid #1557b8; }
   .certs b { display: block; }
   .certs span { color: var(--muted); }
+  .certs span.cert-text { white-space: normal; }
   .certs i { font-style: normal; }
+  .certs li { display: flex; align-items: center; }
+  .certs li:not(:has(.cert)) { display: block; align-self: center; }
+  .cert { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .cert img { flex: none; border: 1px solid var(--line); border-radius: 5px; background: #fff; }
+  .cert:hover b, .cert-text > span { text-decoration: underline; text-underline-offset: 3px; }
+  .certs .cert-text > span { color: #124a9e; }
+  .cert-text { min-width: 0; }
+  .certs .cert b { display: block; margin: 0; color: var(--ink); }
+  .certs .cert-text > span { white-space: normal; }
+  .modal.wide { max-width: min(940px, calc((88vh - 150px) * 1.294 + 52px)); }
+  .cert-full { display: block; margin-top: 14px; }
+  .cert-full img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
 
   /* 桌面左側樹狀選單；手機用上方那排分類 */
   .tree { display: none; }
@@ -597,8 +610,10 @@
     .certs li { width: 100%; }
     .certs .in { width: auto; }
     .certs b { display: inline; margin-right: 6px; }
-    .certs span { font-size: 12px; white-space: nowrap; }
+    .certs span:not(.cert-text) { font-size: 12px; white-space: nowrap; }
     .certs i { display: none; }
+    .certs .cert b { display: block; }
+    .modal.wide { max-width: none; }
     .row-acts .row-btn { padding: 11px 10px; }
     .row-acts .row-btn:not(:only-child) { padding: 8px 10px; }
     .feat .row-acts .row-btn:not(:only-child), .feat .row-acts .row-btn { padding: 10px 6px; }
@@ -638,7 +653,7 @@
       <p>我是 Matt。登記、預約、找檔案、發聯絡簿，我都做成了系統，下面可以直接試用。電腦、網路、印表機出問題，也能處理。</p>
       <p class="cta"><a class="main" href="https://line.me/R/ti/p/@542azjxw" target="_blank" rel="noopener">LINE 合作接洽</a><a href="https://www.linkedin.com/in/matt-tseng-020682128" target="_blank" rel="noopener">LinkedIn ↗</a></p>
       <ul class="skills" aria-label="專長"><li>校園系統開發</li><li>Mac／Windows 疑難排解</li><li>網路與設備設定</li><li>AI：Claude、Codex、Antigravity</li></ul>
-      <ul class="certs" aria-label="證書"><li><b>Google AI Professional Certificate</b><span>2026 年 5 月<i>取得</i></span></li><li><b>Gemini Certified Faculty</b><span><i>Google for Education，有效</i>至 2029 年 9 月</span></li></ul>
+      <ul class="certs" aria-label="證書"><li><button class="cert" type="button" aria-haspopup="dialog" data-cert="google-ai" data-name="Google AI Professional Certificate" data-verify="https://coursera.org/verify/professional-cert/Y4XNWP5B8ZWF"><img src="./certs/google-ai-thumb.jpg" alt="" width="60" height="46"><span class="cert-text"><b>Google AI Professional Certificate</b><span>2026 年 5 月<i>取得</i>，看證書</span></span></button></li><li><b>Gemini Certified Faculty</b><span><i>Google for Education，有效</i>至 2029 年 9 月</span></li></ul>
     </section>
     <main id="grid"></main>
 
@@ -902,6 +917,7 @@
       </a>
     ` : '';
 
+    modalBoxEl.classList.remove('wide');
     modalBoxEl.innerHTML = `
       <div class="modal-top">
         ${renderIcon(app)}
@@ -948,6 +964,26 @@
       }
     });
   }
+
+  // 證書：點縮圖看大圖，再點一次開原尺寸
+  document.querySelectorAll('.cert').forEach(btn => btn.addEventListener('click', () => {
+    const { cert, name, verify } = btn.dataset;
+    modalBoxEl.classList.add('wide');
+    modalBoxEl.innerHTML = `
+      <div class="modal-top">
+        <h2 class="card-title" id="modalTitle">${esc(name)}</h2>
+        <button class="modal-close" type="button" id="modalCloseBtn" aria-label="關閉">×</button>
+      </div>
+      <a class="cert-full" href="./certs/${esc(cert)}.jpg" target="_blank" rel="noopener"><img src="./certs/${esc(cert)}.jpg" alt="${esc(name)} 證書" width="1600" height="1236"></a>
+      <div class="modal-foot"><span>點圖片看原尺寸</span>${verify ? `<a href="${esc(verify)}" target="_blank" rel="noopener">線上驗證 ↗</a>` : ''}</div>`;
+    lastFocus = btn;
+    backdropEl.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    modalBoxEl.scrollTop = 0;
+    const closeBtn = document.getElementById('modalCloseBtn');
+    closeBtn.addEventListener('click', closeModal);
+    closeBtn.focus();
+  }));
 
   function closeModal() {
     if (!backdropEl.classList.contains('open')) return;

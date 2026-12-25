@@ -347,6 +347,15 @@
   .flow ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 10px 0 0; padding: 0; list-style: none; }
   .flow li { position: relative; display: grid; place-items: center; min-height: 40px; padding: 4px 2px; border-radius: 8px; background: var(--surface-soft); color: #124a9e; font-size: 12px; font-weight: 700; line-height: 1.3; text-align: center; text-wrap: balance; }
   .flow li + li::before { content: "›"; position: absolute; left: -9px; top: 50%; transform: translateY(-50%); color: #5b7fb5; font-size: 15px; }
+  .lead { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  .lead h2 { margin: 0 0 6px; font-size: 16px; }
+  .lead ul { margin: 0; padding: 0; list-style: none; }
+  .lead ul + h2 { margin-top: 12px; }
+  .lead li { font-size: 14px; line-height: 1.55; }
+  .lead ul li { padding: 3px 0; color: #34435f; }
+  .lead ul b { display: inline-block; min-width: 7em; margin-right: 8px; color: var(--ink); }
+  .lead .flow.in-modal { padding: 0; }
+  .lead .flow ol { margin: 0; }
   .flow.in-modal { padding: 12px 0 0; }
   .fold { margin: 0 0 8px; scroll-margin-top: 64px; }
   .fold + .sec { margin-top: 20px; }
@@ -650,6 +659,7 @@
     .hero-case .flow p:not(.now):not(.who), .hero-case .flow ol { display: none; }
     .hero-case .flow .who { margin-top: 4px; }
     .hero-case .flow p { margin: 0; }
+    .lead ul b { display: block; }
     .help-box.how { padding: 0 16px; }
     .sec { margin-bottom: 20px; }
     .heroes img, .small .case img { aspect-ratio: auto; }
@@ -713,6 +723,7 @@
       <p class="cta"><a class="main" href="https://line.me/R/ti/p/@542azjxw" target="_blank" rel="noopener">LINE 合作接洽</a><a href="https://www.linkedin.com/in/matt-tseng-020682128" target="_blank" rel="noopener">LinkedIn ↗</a></p>
       <ul class="skills" aria-label="專長"><li>校園系統開發</li><li>Mac／Windows 疑難排解</li><li>網路與設備設定</li><li>AI：Claude、Codex、Antigravity</li></ul>
       <ul class="certs" aria-label="證書"><li><button class="cert" type="button" aria-haspopup="dialog" data-cert="google-ai" data-name="Google AI Professional Certificate" data-verify="https://coursera.org/verify/professional-cert/Y4XNWP5B8ZWF"><img src="./certs/google-ai-thumb.jpg" alt="" width="60" height="46"><span class="cert-text"><b>Google AI Professional Certificate</b><span>2026 年 5 月<i>取得</i>，看證書</span></span></button></li><li><b>Gemini Certified Faculty</b><span><i>Google for Education，有效</i>至 2029 年 9 月</span></li></ul>
+      <div id="lead"></div>
     </section>
     <main id="grid"></main>
 
@@ -768,6 +779,34 @@
     web: '網頁工具',
     game: '網頁遊戲'
   };
+
+  // 同一頁兩個入口：?for=job 給找工作、?for=client 給接案；沒帶就是一般版
+  const MODE = { job: 'job', client: 'client' }[new URLSearchParams(location.search).get('for')] || '';
+  const LINE = 'https://line.me/R/ti/p/@542azjxw';
+  function applyMode() {
+    if (!MODE) return;
+    const about = document.getElementById('about');
+    const cta = about.querySelector('.cta');
+    const lead = document.getElementById('lead');
+    if (MODE === 'job') {
+      document.title = 'Matt｜資訊維護與系統開發';
+      about.querySelector('h1').innerHTML = '<span>資訊維護，</span><span>也能自己開發系統</span>';
+      about.querySelector('h1 + p').textContent = '我是 Matt。電腦、網路、印表機出問題我會處理；常常重複的工作，我會做成系統，讓大家自己就能完成。';
+      cta.innerHTML = '<a class="main" href="https://www.linkedin.com/in/matt-tseng-020682128" target="_blank" rel="noopener">看完整經歷 LinkedIn ↗</a><a href="' + LINE + '" target="_blank" rel="noopener">LINE 聯絡我</a>';
+      lead.innerHTML = `<div class="lead"><h2>經歷</h2><ul>
+        <li><b>學校資訊維護</b>辦公室和教室的電腦、印表機、投影機、影音設備</li>
+        <li><b>校內系統開發</b>圖書館借電腦、空堂預約、掃區巡查，從需求到維護</li>
+        <li><b>學歷</b>資訊管理系畢業</li></ul></div>`;
+    } else {
+      document.title = 'Matt｜系統客製與電腦維護';
+      lead.innerHTML = `<div class="lead"><h2>我能幫你做</h2><ul>
+        <li><b>紙本改線上</b>登記、預約、巡查、聯絡簿，照你們的流程做</li>
+        <li><b>活動與宣傳</b>榜單海報、活動相簿、照片整理</li>
+        <li><b>電腦與網路</b>故障排除、設備設定、健檢維護</li></ul>
+        <h2>怎麼合作</h2><div class="flow in-modal"><ol><li>LINE 說需求</li><li>看示範版</li><li>談範圍費用</li><li>製作試用</li></ol></div></div>`;
+      cta.querySelector('.main').textContent = 'LINE 說說你的需求';
+    }
+  }
 
   let allApps = [];
   // 上方分類用短名稱，手機才排得進一排
@@ -911,8 +950,10 @@
 
   const COOP = '<p class="coop">學校或單位也想要一套？可以照你們的流程調整。 <a href="https://line.me/R/ti/p/@542azjxw" target="_blank" rel="noopener">LINE 合作接洽 ↗</a></p>';
 
-  const SUB = { case: '真的解決過的問題，都能打開試用', promo: '做活動、發公告用得到', cloud: '都能打開試用，內容是示範資料', it: '管很多台電腦、重灌時用' };
+  const SUB = { case: '我自己設計、開發，都能打開試用', promo: '做活動、發公告用得到', cloud: '都能打開試用，內容是示範資料', it: '管很多台電腦、重灌時用' };
 
+  // 找工作版：先看代表作、學校系統、資訊工具
+  const JOB = ['case', 'cloud', 'it', 'featured', 'promo', 'desktop', 'web', 'game', 'others'];
   // 後面這幾區先收成一行，點了才展開
   const FOLD = { desktop: '降溫、電池、備份、傳檔', web: '方程式、休息提醒、升級教學', it: '電腦教室、重灌、開機碟', game: '免安裝，打開就玩' };
 
@@ -959,7 +1000,7 @@
       ['it', '給資訊人員', pick('it')],
       cat('game'),
       ['others', '其他', rest.filter(a => !known.includes(a.category))]
-    ].filter(g => g[2].length);
+    ].filter(g => g[2].length).sort((a, b) => MODE === 'job' ? JOB.indexOf(a[0]) - JOB.indexOf(b[0]) : 0);
   }
 
   function renderTree() {
@@ -995,7 +1036,8 @@
   function renderStory(app) {
     const s = app.story;
     if (!s || (!s.problem && !s.users)) return '';
-    return `<div class="story">${s.problem ? `<div><b>解決：</b>${esc(s.problem)}</div>` : ''}${s.users ? `<div><b>${app.usedBy ? '誰在用' : /版|自用|目前|自己/.test(s.users) ? '目前狀況' : '給誰用'}：</b>${esc(s.users)}</div>` : ''}</div>`;
+    const role = app.role ? `<div><b>我負責：</b>${esc(app.role)}</div>` : '';
+    return `<div class="story">${s.problem ? `<div><b>解決：</b>${esc(s.problem)}</div>` : ''}${s.users ? `<div><b>${app.usedBy ? '誰在用' : /版|自用|目前|自己/.test(s.users) ? '目前狀況' : '給誰用'}：</b>${esc(s.users)}</div>` : ''}${role}</div>`;
   }
 
   function openModal(repoName, from) {
@@ -1072,7 +1114,7 @@
     closeBtn.addEventListener('click', closeModal);
     closeBtn.focus();
     // 每個工具有自己的網址，可以直接分享
-    history.replaceState(null, '', '?app=' + encodeURIComponent(repoName));
+    history.replaceState(null, '', '?app=' + encodeURIComponent(repoName) + (MODE ? '&for=' + MODE : ''));
     const copyBtn = modalBoxEl.querySelector('.copy-link');
     copyBtn.addEventListener('click', async () => {
       try {
@@ -1107,11 +1149,13 @@
   function closeModal() {
     if (!backdropEl.classList.contains('open')) return;
     backdropEl.classList.remove('open');
-    history.replaceState(null, '', location.pathname);
+    history.replaceState(null, '', location.pathname + (MODE ? '?for=' + MODE : ''));
     document.body.style.overflow = '';
     const back = lastFocus.focus ? lastFocus : [...gridEl.querySelectorAll('.row-open')].find(b => b.dataset.open === lastFocus);
     if (back) back.focus({ preventScroll: true });
   }
+
+  applyMode();
 
   tabsEl.addEventListener('click', e => {
     const btn = e.target.closest('.tab');

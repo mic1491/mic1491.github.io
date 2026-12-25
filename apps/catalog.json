@@ -281,7 +281,7 @@
       "websiteUrl": "./demo/kiosk/",
       "story": {
         "problem": "取代手抄簽到表，也管住下課一直來玩電腦的學生",
-        "users": "全校老師和同仁都能借用，櫃台管理 6 台電腦；以前要一直管理，現在大多能自己處理"
+        "users": "一開始給學生借用，後來老師也能借，櫃台管理 6 台電腦；以前要一直管理，現在大多能自己處理"
       },
       "shot": "./shots/demo-kiosk.jpg",
       "case": "圖書館不用再手抄登記",
@@ -296,7 +296,8 @@
         "鐘響自動鎖"
       ],
       "thumb": "./shots/thumbs/demo-kiosk.jpg",
-      "usedBy": "全校老師、同仁可借用"
+      "usedBy": "全校師生可借用",
+      "role": "需求、設計、開發、維護，過程中和 AI 討論"
     },
     {
       "id": "demo-booking",
@@ -333,7 +334,8 @@
         "自己查詢取消"
       ],
       "thumb": "./shots/thumbs/demo-booking.jpg",
-      "usedBy": "全校老師、同仁可預約"
+      "usedBy": "全校老師、同仁可預約",
+      "role": "需求、設計、開發、維護，過程中和 AI 討論"
     },
     {
       "id": "demo-school-portal",
@@ -604,7 +606,8 @@
         "複查結案"
       ],
       "thumb": "./shots/thumbs/demo-clean.jpg",
-      "usedBy": "行政人員使用中"
+      "usedBy": "行政人員使用中",
+      "role": "需求、設計、開發、維護，過程中和 AI 討論"
     },
     {
       "id": "demo-club",

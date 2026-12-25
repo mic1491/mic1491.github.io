@@ -299,6 +299,11 @@
   .skills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
   .skills li { padding: 3px 10px; border-radius: 6px; background: #0c2766; color: #fff; font-size: 13px; font-weight: 600; }
 
+  .certs { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.5; }
+  .certs li { padding-left: 10px; border-left: 3px solid #1557b8; }
+  .certs b { display: block; }
+  .certs span { color: var(--muted); }
+
   /* 桌面左側樹狀選單；手機用上方那排分類 */
   .tree { display: none; }
 
@@ -578,8 +583,9 @@
     <nav class="tree" id="tree" aria-label="工具目錄"></nav>
     <div>
     <section class="about" id="about" aria-label="關於我">
-      <p><strong>我是 Matt，在學校做了 20 年資訊維護。</strong><br>電腦、網路、印表機、投影機，都是我長年在處理的事。常遇到的麻煩，我就寫成小工具放在這裡，歡迎拿去用。頭像旁邊那位是波比院長。</p>
-      <ul class="skills" aria-label="專長"><li>Mac／Windows 疑難排解</li><li>網路與設備設定</li><li>校園系統開發</li><li>自製小工具</li></ul>
+      <p><strong>我是 Matt，在學校做了近 20 年資訊維護。</strong><br>電腦、網路、印表機、投影機，都是我長年在處理的事。常遇到的麻煩，我就寫成小工具放在這裡，歡迎拿去用。頭像旁邊那位是波比院長。</p>
+      <ul class="skills" aria-label="專長"><li>Mac／Windows 疑難排解</li><li>網路與設備設定</li><li>校園系統開發</li><li>AI 協作開發</li></ul>
+      <ul class="certs" aria-label="證書"><li><b>Google AI Professional Certificate</b><span>2026 年 5 月取得</span></li><li><b>Gemini Certified Faculty</b><span>Google for Education，有效至 2029 年 9 月</span></li></ul>
     </section>
     <main id="grid"></main>
 

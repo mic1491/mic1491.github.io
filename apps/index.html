@@ -356,6 +356,12 @@
   .lead ul b { display: inline-block; min-width: 7em; margin-right: 8px; color: var(--ink); }
   .lead .flow.in-modal { padding: 0; }
   .lead .flow ol { margin: 0; }
+  /* 接案版換底色，一眼分得出是哪一版 */
+  [data-mode="client"] { --bg: #e3f1e8; --line: #bddac8; --surface-soft: #edf6f0; }
+  .want { position: relative; z-index: 1; display: grid; place-items: center; min-height: 42px; margin-top: 10px; border: 1px solid #1557b8; border-radius: 999px; color: #124a9e; font-size: 14px; font-weight: 700; text-decoration: none; }
+  .want:hover { background: #1557b8; color: #fff; }
+  .fold .more[aria-expanded="true"]::after { content: "－"; }
+  .cta + #lead { margin-bottom: 14px; }
   .flow.in-modal { padding: 12px 0 0; }
   .fold { margin: 0 0 8px; scroll-margin-top: 64px; }
   .fold + .sec { margin-top: 20px; }
@@ -662,6 +668,7 @@
     .lead ul b { display: block; }
     .help-box.how { padding: 0 16px; }
     .sec { margin-bottom: 20px; }
+    .sec-head { flex-wrap: wrap; gap: 0 8px; }
     .heroes img, .small .case img { aspect-ratio: auto; }
     .hero-case { flex-wrap: wrap; }
     .hero-case .case-body { flex: 1 1 0; }
@@ -787,6 +794,11 @@
   const LINE = 'https://line.me/R/ti/p/@542azjxw';
   function applyMode() {
     if (!MODE) return;
+    document.documentElement.dataset.mode = MODE;
+    const contact = document.getElementById('contact');
+    contact.querySelector('p').textContent = MODE === 'job'
+      ? '在找資訊維護、系統開發的人嗎？歡迎用 LINE 或 LinkedIn 聯絡我。'
+      : '不用先想好規格，說說現在哪裡麻煩就可以。電腦、網路有問題也能問。';
     const about = document.getElementById('about');
     const cta = about.querySelector('.cta');
     const lead = document.getElementById('lead');
@@ -807,7 +819,10 @@
         <li><b>活動與宣傳</b>榜單海報、活動相簿、照片整理</li>
         <li><b>電腦與網路</b>故障排除、設備設定、健檢維護、舊 Mac 升級</li></ul>
         <h2>怎麼合作</h2><div class="flow in-modal"><ol><li>LINE 說需求</li><li>看示範版</li><li>談範圍費用</li><li>製作試用</li></ol></div></div>`;
+      about.querySelector('h1').innerHTML = '<span>告訴我哪裡麻煩，</span><span>我幫你做成系統</span>';
+      about.querySelector('h1 + p').textContent = '我是 Matt。登記、預約、巡查、整理照片，這些每天重複的事，都能變成手機或電腦上點一點就好。';
       cta.querySelector('.main').textContent = 'LINE 說說你的需求';
+      cta.after(lead);
     }
   }
 
@@ -927,7 +942,8 @@
           <p><b>原本</b>${esc(app.before)}</p>
           <p class="now"><b>現在</b>${esc(app.after)}</p>
           ${app.usedBy ? `<p class="who"><b>誰在用</b>${esc(app.usedBy)}</p>` : ''}
-          <ol>${(app.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+          ${MODE === 'job' ? '<p class="who"><b>我負責</b>需求、設計、開發、維護</p>' : ''}
+          ${MODE === 'client' ? `<a class="want" href="${LINE}" target="_blank" rel="noopener">我也想要這樣的 ↗</a>` : `<ol>${(app.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}</ol>`}
         </div>
       </article>`;
   }
@@ -957,17 +973,26 @@
 
   // 找工作版：先看代表作、學校系統、資訊工具
   const JOB = ['case', 'cloud', 'promo', 'guide', 'it', 'featured', 'desktop', 'web', 'game', 'others'];
+  // 兩個入口各自只先放這幾區，其他收在「其他作品」
+  const MAIN = { job: ['case', 'cloud', 'promo', 'guide', 'it'], client: ['case', 'promo', 'cloud', 'featured'] }[MODE];
+  const HEAD = {
+    job: { case: ['代表作', '需求、設計、開發、維護都由我負責'], it: ['維護電腦用的工具', '管很多台電腦、重灌時用'], guide: ['我寫的教學', '把複雜步驟寫到別人看得懂'] },
+    client: { case: ['這些麻煩，我解決過', '你也有類似的，可以照你的流程做'], promo: ['活動、宣傳可以這樣省時間', '都是現成示範，可以改成你要的'], cloud: ['學校、單位常用的系統', '內容是示範資料，放心按'], featured: ['先免費試用我的工具', '好用再找我'] }
+  }[MODE] || {};
   // 後面這幾區先收成一行，點了才展開
   const FOLD = { desktop: '降溫、電池、備份、傳檔', guide: '舊 Mac 升級、重灌 Windows', web: '方程式、休息提醒', it: '電腦教室、重灌、開機碟', game: '免安裝，打開就玩' };
 
   function renderSection(key, heading, list, limit) {
-    if (FOLD[key] && !expanded.has(key)) {
+    const own = HEAD[key];
+    if (own) heading = own[0];
+    const sub = own ? own[1] : SUB[key];
+    if (FOLD[key] && !(MAIN && MAIN.includes(key)) && !expanded.has(key)) {
       return `
       <section class="fold" id="sec-${key}">
         <button class="more" type="button" data-more="${key}" aria-expanded="false"><b>${esc(heading)}</b><span>${list.length} 個<i>．${FOLD[key]}</i></span></button>
       </section>`;
     }
-    if (FOLD[key]) limit = 1;
+    if (FOLD[key] && !(MAIN && MAIN.includes(key))) limit = 1;
     const open = !limit || expanded.has(key) || list.length <= limit;
     const shown = open ? list : list.slice(0, limit);
     const pics = key === 'featured' ? [] : shown.filter(a => a.thumb || a.shot);
@@ -977,10 +1002,10 @@
       : `${pics.length ? `<div class="cases small">${pics.map(renderCard).join('')}</div>` : ''}${rows.length ? `<div class="rows">${rows.map(a => renderRow(a, key === 'featured')).join('')}</div>` : ''}`;
     return `
       <section class="sec ${key === 'featured' ? 'feat' : ''}" id="sec-${key}">
-        <div class="sec-head"><h2>${esc(heading)}</h2><span>${SUB[key] || `${list.length} 個`}</span></div>
+        <div class="sec-head"><h2>${esc(heading)}</h2><span>${sub || `${list.length} 個`}</span></div>
         ${body}
         ${limit && list.length > limit ? `<button class="more" type="button" data-more="${key}" aria-expanded="${open}">${open ? '收合' : `顯示全部 ${list.length} 個`}</button>` : ''}
-        ${key !== 'case' && list.every(a => a.category === 'cloud') ? COOP : ''}
+        ${MODE !== 'job' && key !== 'case' && list.every(a => a.category === 'cloud') ? COOP : ''}
       </section>`;
   }
 
@@ -1010,7 +1035,7 @@
   function renderTree() {
     treeEl.innerHTML = groups().map(([key, heading, list], i) => `
       <details${i < 3 ? ' open' : ''} data-key="${key}">
-        <summary>${esc(heading)}<span>${list.length}</span></summary>
+        <summary>${esc(HEAD[key] && MODE === 'job' ? HEAD[key][0] : heading)}<span>${list.length}</span></summary>
         <ul>${list.map(a => `<li><button type="button" data-open="${esc(a.repo)}" aria-haspopup="dialog">${esc(a.name)}</button></li>`).join('')}</ul>
       </details>`).join('') + '<a class="tree-link" href="#contact">聯絡我</a>';
   }
@@ -1032,8 +1057,20 @@
     }
 
     // 手機每區先放 3 個，其他按一下再展開
-    const LIMIT = phone.matches ? { promo: 3, cloud: 3 } : {};
-    const parts = groups().map(([key, heading, items]) => renderSection(key, heading, items, LIMIT[key] || 0));
+    const LIMIT = phone.matches ? { promo: 3, cloud: 3, it: 3 } : MODE === 'job' ? { it: 5 } : {};
+    const all = groups();
+    const draw = list => list.map(([key, heading, items]) => renderSection(key, heading, items, LIMIT[key] || 0));
+    if (MAIN) {
+      const rest = all.filter(g => !MAIN.includes(g[0]));
+      const open = expanded.has('rest');
+      const bar = `
+      <section class="fold" id="sec-rest">
+        <button class="more" type="button" data-more="rest" aria-expanded="${open}"><b>${open ? '收合其他作品' : '其他作品'}</b><span>${rest.reduce((n, g) => n + g[2].length, 0)} 個<i>．${rest.map(g => g[1]).join('、')}</i></span></button>
+      </section>`;
+      gridEl.innerHTML = draw(MAIN.map(k => all.find(g => g[0] === k)).filter(Boolean)).join('') + bar + (open ? draw(rest).join('') : '');
+      return;
+    }
+    const parts = draw(all);
     gridEl.innerHTML = parts.join('');
   }
 
@@ -1196,6 +1233,10 @@
     const sum = e.target.closest('summary');
     // 打開分類時，右邊跟著捲到那一段
     if (sum && !sum.parentNode.open) {
+      if (MAIN && !MAIN.includes(sum.parentNode.dataset.key) && !expanded.has('rest')) {
+        expanded.add('rest');
+        renderGrid();
+      }
       const sec = document.getElementById(`sec-${sum.parentNode.dataset.key}`);
       if (!sec) return;
       const key = sum.parentNode.dataset.key;

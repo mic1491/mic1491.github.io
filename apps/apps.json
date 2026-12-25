@@ -1,7 +1,7 @@
 {
   "owner": "mic1491",
   "syncedAt": "2026-12-25T06:12:52Z",
-  "count": 52,
+  "count": 53,
   "apps": [
     {
       "repo": "LightView",
@@ -521,22 +521,34 @@
       "category": "desktop",
       "featured": false,
       "order": 10,
-      "tagline": "讓 Mac 用虛擬機跑 Windows，安裝、備份、還原都做成按鈕。",
+      "tagline": "讓 Mac 用虛擬機跑 Windows，安裝、備份、還原都做成按鈕。（測試版）",
       "audience": "適合要在 Mac 上用 Windows，又不想自己設定虛擬機的人",
       "highlights": [
-        "外接 SSD 版、線上安裝版、本機離線版，加上製作端工具",
+        "下載包有線上安裝版、外接 SSD 版和母片管理工具；要先自己裝好 VMware Fusion",
         "自動分辨 Intel 和 Apple 晶片，檔案用 SHA-256 核對",
         "一鍵還原會先複製、驗證再切換，舊版保留一份",
-        "展示版只有操作模擬，不含 Windows；使用要自備合法授權"
+        "不含 Windows 和 VMware，授權要自備；尚未經 Apple 公證，第一次要到「隱私權與安全性」允許打開"
       ],
       "platforms": [
         "macOS"
       ],
-      "minOS": {},
+      "minOS": {
+        "mac": "13"
+      },
       "demo": true,
       "version": null,
       "updatedAt": "",
-      "downloads": [],
+      "downloads": [
+        {
+          "label": "下載 Mac 版",
+          "hint": "解壓後先看 README",
+          "os": "mac",
+          "primary": true,
+          "file": "M-Windows-Beta.zip",
+          "size": "3.8 MB",
+          "url": "./files/M-Windows-Beta.zip"
+        }
+      ],
       "websiteUrl": "./demo/m-windows/",
       "liveUrl": null,
       "liveNote": "",
@@ -545,7 +557,7 @@
       "isNew": false,
       "story": {
         "problem": "在 Mac 裝 Windows 步驟多，出問題也不容易還原",
-        "users": "Swift 開發的 Mac App，作品展示，目前不提供下載"
+        "users": "線上安裝版在 Intel Mac 裝到過 Windows 桌面，Apple 晶片還沒完整測過；這份下載包重新打包後也還沒實測"
       },
       "shot": "./shots/m-windows.jpg",
       "case": "",
@@ -585,6 +597,56 @@
       "story": {
         "problem": "Mac 不能寫入 Windows 格式的外接硬碟，不用買付費軟體也能在 Finder 直接存檔",
         "users": "自用測試版，在 Mac mini M4 接 USB 碟驗證過讀寫，安裝檔還在準備"
+      },
+      "shot": null,
+      "case": "",
+      "caseOrder": 0
+    },
+    {
+      "repo": "windows-toolkit",
+      "name": "Windows 安裝後設定工具",
+      "emoji": "🧰",
+      "icon": null,
+      "category": "desktop",
+      "featured": false,
+      "order": 10,
+      "tagline": "重灌完要做的設定、常用軟體和驅動，勾一勾就好。（測試版）",
+      "audience": "適合剛裝好 Windows，或要整理很多台電腦的人",
+      "highlights": [
+        "顯示副檔名、本機圖示、電源等設定，改之前先備份，可以復原",
+        "常用軟體用微軟 winget 安裝，來源看得到",
+        "驅動先檢查再更新，也能備份和還原",
+        "會改系統設定，要用管理員身分執行；支援 Windows 10 1809 以上和 11，重要電腦請先備份"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "minOS": {
+        "win": "10"
+      },
+      "demo": false,
+      "version": null,
+      "updatedAt": "",
+      "downloads": [
+        {
+          "label": "下載 Windows 版",
+          "hint": "解壓後點兩下 Install.cmd",
+          "os": "win",
+          "primary": true,
+          "file": "Windows-Toolkit-v1.3.3.zip",
+          "size": "50 KB",
+          "url": "./files/Windows-Toolkit-v1.3.3.zip"
+        }
+      ],
+      "websiteUrl": null,
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false,
+      "story": {
+        "problem": "每次重灌完，同樣的設定要一台一台重做",
+        "users": "1.3.3 測試版，做過模擬檢查，還沒在 Windows 實機驗證"
       },
       "shot": null,
       "case": "",
@@ -745,23 +807,34 @@
       "category": "desktop",
       "featured": false,
       "order": 11,
-      "tagline": "把官方更新先裝進 Windows 安裝檔，裝好就是最新的。",
+      "tagline": "把官方更新放進 Windows 安裝檔，重灌時自動裝好。（測試版）",
       "audience": "適合常要重灌很多台電腦的資訊人員",
       "highlights": [
         "更新只從微軟下載，檢查碼和簽章都對才使用",
         "產出標準版、舊電腦相容版和 FAT32 隨身碟檔案",
         "保留 Windows Update、Defender 和啟用機制",
-        "展示版只有流程模擬，不含 Windows；使用要自備合法授權的 ISO"
+        "不含 Windows 和更新檔，要自備合法授權的 ISO，並先裝微軟的 Windows ADK"
       ],
       "platforms": [
-        "macOS",
         "Windows"
       ],
-      "minOS": {},
+      "minOS": {
+        "win": "10"
+      },
       "demo": true,
       "version": null,
       "updatedAt": "",
-      "downloads": [],
+      "downloads": [
+        {
+          "label": "下載 Windows 版",
+          "hint": "解壓後先看 README",
+          "os": "win",
+          "primary": true,
+          "file": "Windows11-LTSC-ISO-Builder-v1.0.zip",
+          "size": "7 KB",
+          "url": "./files/Windows11-LTSC-ISO-Builder-v1.0.zip"
+        }
+      ],
       "websiteUrl": "./demo/ltsc-builder/",
       "liveUrl": null,
       "liveNote": "",
@@ -770,7 +843,7 @@
       "isNew": false,
       "story": {
         "problem": "每次重灌完，還要花很久下載更新",
-        "users": "PowerShell 與 DISM 開發，作品展示，目前不提供下載"
+        "users": "由我自己用的版本整理成通用版，還沒在 Windows 上從頭跑完，請先用虛擬機測試"
       },
       "shot": "./shots/ltsc-builder.jpg",
       "case": "",

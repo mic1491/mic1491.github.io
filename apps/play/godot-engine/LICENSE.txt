@@ -1,0 +1,3 @@
+Godot Engine 4.7.2 (MIT License) - https://godotengine.org/license
+Copyright (c) 2014-present Godot Engine contributors. Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+遊戲內字型：Noto Sans CJK TC (SIL Open Font License 1.1) - https://github.com/notofonts/noto-cjk

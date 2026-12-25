@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Linux Writer｜展示版</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="demo-bar">展示版：全部是模擬，不會碰到你的磁碟</div>
+    <main class="shell">
+      <header>
+        <div class="mark" aria-hidden="true">L</div>
+        <div>
+          <h1>Linux Writer</h1>
+          <p>把 Linux 寫入 USB 或外接 SSD，製作可開機系統。</p>
+        </div>
+      </header>
+
+      <section class="steps" aria-label="製作步驟">
+        <span class="active">1 選擇版本</span><span>2 選擇磁碟</span><span>3 寫入驗證</span>
+      </section>
+
+      <section class="mode-switch" aria-label="製作模式">
+        <button id="mode-full" class="mode active"><strong>完整 Linux To Go</strong><span>單一 SSD，保存軟體與設定</span></button>
+        <button id="mode-live" class="mode"><strong>Live／安裝碟</strong><span>ISO 試用或安裝媒體</span></button>
+        <button id="mode-clone" class="mode"><strong>複製現有 SSD</strong><span>把 Linux To Go 轉移到另一顆</span></button>
+        <button id="mode-backup" class="mode"><strong>備份現有 SSD</strong><span>保存成可還原的母片</span></button>
+        <button id="mode-studio" class="mode"><strong>母片製作工作室</strong><span>選取 ISO 一鍵自動產出繁中母片</span></button>
+      </section>
+
+        <button id="set-masters-dir" class="secondary">自訂母片位置</button>
+        <p id="masters-dir-display"></p>
+
+      <section id="studio-card" class="card hidden">
+        <div class="section-title">
+          <div><small>MASTER STUDIO</small><h2>一鍵自動產出繁中母片</h2></div>
+          <button id="choose-studio-iso" class="secondary">選取官方 ISO</button>
+        </div>
+        <p class="catalog-help">選取官方 ISO，系統將在背景自動無人值守安裝、注入繁體中文語系、Fcitx5 酷音／速成、字體與桌面說明檔，直接產出 .img.zst 母片。</p>
+        
+        <div id="studio-iso-info" class="selection hidden">
+          <div class="file-icon">ISO</div>
+          <div class="grow"><strong id="studio-iso-name"></strong><span id="studio-iso-meta"></span></div>
+          <button id="clear-studio-iso" class="icon-button" title="移除">×</button>
+        </div>
+        <div id="studio-iso-empty" class="empty">尚未選取來源官方 ISO 映像檔</div>
+
+        <div class="studio-form-grid">
+          <div class="studio-form-field">
+            <label for="studio-profile"><strong>發行版設定檔 (Profile)</strong></label>
+            <select id="studio-profile"><option>正在讀取設定檔…</option></select>
+          </div>
+          <div class="studio-form-field">
+            <label for="studio-tier"><strong>雙軌基準容量 (Tier)</strong></label>
+            <select id="studio-tier">
+              <option value="standard">標準型工作站 (32 GiB 基準 - 適用 Mint / Debian / Ubuntu / Zorin)</option>
+              <option value="performance">效能與遊戲型 (64 GiB 基準 - 適用 Bazzite / Fedora / Pop!_OS / CachyOS)</option>
+            </select>
+          </div>
+          <div class="studio-form-field">
+            <label for="studio-appearance"><strong>桌面外觀風格 (Appearance Pack)</strong></label>
+            <select id="studio-appearance">
+              <option value="macos">macOS-like (頂部狀態列 + 底部 Dock + 左側紅黃綠按鈕)</option>
+              <option value="windows">Windows-like (底部工作列 + 開始功能表 + 右側按鈕)</option>
+              <option value="chromeos">ChromeOS-like (置中 Shelf + 圓形抽屜 + 雲端極簡)</option>
+            </select>
+          </div>
+          <div class="studio-form-field studio-checkbox-field">
+            <label class="checkbox-label">
+              <input type="checkbox" id="studio-onlyoffice" checked />
+              <strong>預載 OnlyOffice 辦公套件 (Word / Excel / PPT 相容)</strong>
+            </label>
+            <small class="field-hint">無人值守預載，開機桌面直接生成 Office 捷徑</small>
+          </div>
+        </div>
+
+        <div class="studio-features-box">
+          <small>全自動注入客製化項目</small>
+          <ul class="studio-features-list">
+            <li>✔ 繁體中文台灣語系 (zh_TW.UTF-8)</li>
+            <li>✔ Fcitx5 新酷音 + 速成經典版 (Ctrl + Space 切換)</li>
+            <li>✔ Inter / Noto Sans CJK TC 繁體中文字體</li>
+            <li>✔ 桌面帳號密碼說明檔 (manager / linux)</li>
+            <li>✔ 桌面風格一鍵切換器 (隨時切換 3 大風格)</li>
+            <li>✔ 首次開機根分區自動延伸 (expand-root.service)</li>
+          </ul>
+        </div>
+
+        <p id="studio-profile-note" class="catalog-help"></p>
+        <button id="start-studio-btn" class="primary" disabled>開始自動製作繁中母片</button>
+      </section>
+
+      <section id="catalog-card" class="card">
+        <div class="section-title">
+          <div><small>LINUX 版本目錄</small><h2>一鍵取得完整系統（雙軌基準）</h2></div>
+          <button id="refresh-catalog" class="secondary">重新整理</button>
+        </div>
+        <p class="catalog-help">依需求選擇標準型（32 GiB 基準）或效能遊戲型（64 GiB 基準）母片。</p>
+        <div class="catalog-select-wrapper">
+          <select id="catalog-select">
+            <option value="">正在讀取 Linux 版本目錄…</option>
+          </select>
+        </div>
+        <div id="catalog-detail-card" class="catalog-detail-card hidden">
+          <div class="catalog-detail-header">
+            <div id="catalog-detail-icon" class="distro-icon">LX</div>
+            <div class="catalog-detail-title-group">
+              <strong id="catalog-detail-name"></strong>
+              <span id="catalog-detail-desc" class="catalog-description"></span>
+            </div>
+          </div>
+          <div id="catalog-detail-tags" class="catalog-tags"></div>
+          <div class="catalog-detail-action-row">
+            <div id="catalog-detail-status" class="catalog-status-badge"></div>
+            <button id="catalog-action-btn" class="primary catalog-action-btn">使用此母片</button>
+          </div>
+        </div>
+        <div id="download-progress" class="download-progress hidden">
+          <div class="progress-heading"><strong id="download-title">正在下載母片</strong><span id="download-percent">0%</span></div>
+          <div class="progress-track"><div id="download-bar"></div></div>
+          <p id="download-message">準備下載…</p>
+          <p id="download-detail">0 B／0 B</p>
+          <p id="download-metrics" class="progress-metrics hidden"><span id="download-speed">-- MB/s</span> · <span id="download-eta">計算中…</span></p>
+        </div>
+      </section>
+
+      <section id="image-card" class="card">
+        <div class="section-title">
+          <div><small>本機映像</small><h2>或選擇已下載的檔案</h2></div>
+          <button id="choose-image" class="secondary">選擇 ISO／IMG／IMG.ZST</button>
+        </div>
+        <div id="image-empty" class="empty">尚未選擇映像檔</div>
+        <div id="image-info" class="selection hidden">
+          <div class="file-icon">ISO</div>
+          <div class="grow"><strong id="image-name"></strong><span id="image-meta"></span></div>
+          <button id="clear-image" class="icon-button" title="移除">×</button>
+        </div>
+        <div id="image-note" class="notice hidden"></div>
+      </section>
+
+      <section id="disk-card" class="card">
+        <div class="section-title">
+          <div><small id="disk-eyebrow">目標裝置</small><h2 id="disk-title">選擇 USB 或外接 SSD</h2></div>
+          <button id="refresh-disks" class="secondary">重新整理</button>
+        </div>
+        <div id="full-mode-help" class="notice">完整模式會把已安裝好的 IMG／IMG.ZST 母片直接寫入這一顆 SSD，不需要第二支安裝 USB。</div>
+        <div id="clone-mode-help" class="notice hidden">複製模式會讀取來源 Linux To Go SSD，完整複製到目標 SSD。目標 SSD 會被清除，來源 SSD 不會被寫入。</div>
+        <div id="backup-mode-help" class="notice hidden">備份模式會把來源 Linux To Go SSD 保存成 IMG.ZST 母片，來源 SSD 不會被寫入。</div>
+        <div id="disk-list" class="disk-list"><div class="empty">正在尋找外接磁碟…</div></div>
+        <p class="safety">為保護資料，只顯示外接實體磁碟；Mac 內部系統磁碟不會列出。</p>
+      </section>
+
+      <section id="progress-card" class="card hidden">
+        <div class="progress-heading"><strong id="progress-title">準備中</strong><span id="progress-percent">0%</span></div>
+        <div class="progress-track"><div id="progress-bar"></div></div>
+        <p id="progress-message">正在準備寫入…</p>
+        <p id="progress-detail">0 B／0 B</p>
+        <p id="progress-metrics" class="progress-metrics hidden"><span id="progress-speed">-- MB/s</span> · <span id="progress-eta">計算中…</span></p>
+      </section>
+
+      <section id="log-card" class="card log-card hidden">
+        <div class="section-title">
+          <div><small>ACTIVITY LOG</small><h2>作業記錄</h2></div>
+          <button id="clear-log" class="secondary">清除顯示</button>
+        </div>
+        <pre id="activity-log" aria-live="polite"></pre>
+      </section>
+
+      <div id="error-box" class="error hidden"></div>
+      <button id="write-button" class="primary" disabled>寫入完整 Linux To Go</button>
+      <p class="warning">所選磁碟上的所有資料都會被清除。寫入時請勿拔除裝置。</p>
+      <footer><span id="app-version">Linux Writer</span><span>開發者 <strong id="app-developer">Matt</strong></span></footer>
+    </main>
+
+    <dialog id="confirm-dialog">
+      <form method="dialog">
+        <div class="danger-icon">!</div>
+        <h2 id="confirm-title">確定要清除這個磁碟？</h2>
+        <p id="confirm-summary"></p>
+        <div class="dialog-actions">
+          <button value="cancel" class="secondary">取消</button>
+          <button id="confirm-write" value="default" class="danger">是，清除並開始</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

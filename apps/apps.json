@@ -1,7 +1,7 @@
 {
   "owner": "mic1491",
   "syncedAt": "2026-12-25T05:55:06Z",
-  "count": 40,
+  "count": 52,
   "apps": [
     {
       "repo": "LightView",
@@ -429,6 +429,56 @@
       "caseOrder": 0
     },
     {
+      "repo": "linux-writer",
+      "name": "Linux Writer 開機碟製作",
+      "emoji": "💽",
+      "icon": null,
+      "category": "desktop",
+      "featured": false,
+      "order": 9,
+      "tagline": "把 Linux 寫進外接硬碟或隨身碟，插到電腦就能開機。（測試版）",
+      "audience": "適合想試 Linux，又不想動到電腦內部硬碟的人",
+      "highlights": [
+        "只列出外接磁碟，寫入前會再檢查一次，寫完逐位元核對",
+        "也能複製、備份整顆 Linux 硬碟",
+        "會清除你選的外接磁碟，請先備份；不附 Linux 檔案，要自己準備 ISO 或映像檔",
+        "Intel 版，M 系列 Mac 要透過 Rosetta 執行；尚未經 Apple 公證，第一次要到「隱私權與安全性」允許打開"
+      ],
+      "platforms": [
+        "macOS"
+      ],
+      "minOS": {
+        "mac": "14"
+      },
+      "demo": true,
+      "version": null,
+      "updatedAt": "",
+      "downloads": [
+        {
+          "label": "下載 Mac 版（Intel）",
+          "hint": "解壓後打開；會清除所選外接磁碟",
+          "os": "mac",
+          "primary": true,
+          "file": "Linux-Writer-v0.6.1-Intel.zip",
+          "size": "5.9 MB",
+          "url": "./files/Linux-Writer-v0.6.1-Intel.zip"
+        }
+      ],
+      "websiteUrl": "./demo/linux-writer/",
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false,
+      "story": {
+        "problem": "做 Linux 開機碟怕選錯磁碟，寫完也不知道有沒有寫壞",
+        "users": "0.6.1 測試版，還沒在多台電腦上完整驗證"
+      },
+      "shot": "./shots/linux-writer.jpg",
+      "case": "",
+      "caseOrder": 0
+    },
+    {
       "repo": "word-equation-editor-3",
       "name": "Word 方程式編輯器 3.0",
       "emoji": "∑",
@@ -462,6 +512,44 @@
       "liveNote": "",
       "story": null,
       "shot": null
+    },
+    {
+      "repo": "m-windows",
+      "name": "M Windows 系列",
+      "emoji": "🖥️",
+      "icon": null,
+      "category": "desktop",
+      "featured": false,
+      "order": 10,
+      "tagline": "讓 Mac 用虛擬機跑 Windows，安裝、備份、還原都做成按鈕。",
+      "audience": "適合要在 Mac 上用 Windows，又不想自己設定虛擬機的人",
+      "highlights": [
+        "外接 SSD 版、線上安裝版、本機離線版，加上製作端工具",
+        "自動分辨 Intel 和 Apple 晶片，檔案用 SHA-256 核對",
+        "一鍵還原會先複製、驗證再切換，舊版保留一份",
+        "展示版只有操作模擬，不含 Windows；使用要自備合法授權"
+      ],
+      "platforms": [
+        "macOS"
+      ],
+      "minOS": {},
+      "demo": true,
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "./demo/m-windows/",
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false,
+      "story": {
+        "problem": "在 Mac 裝 Windows 步驟多，出問題也不容易還原",
+        "users": "Swift 開發的 Mac App，作品展示，目前不提供下載"
+      },
+      "shot": "./shots/m-windows.jpg",
+      "case": "",
+      "caseOrder": 0
     },
     {
       "repo": "NTFSBridge",
@@ -552,6 +640,55 @@
       "caseOrder": 0
     },
     {
+      "repo": "ipad-sidecar-helper",
+      "name": "iPad 第二螢幕自動連線",
+      "emoji": "📱",
+      "icon": null,
+      "category": "desktop",
+      "featured": false,
+      "order": 11,
+      "tagline": "讓 Mac 自動把 iPad 接成第二螢幕，斷線會自己重連。（測試版）",
+      "audience": "適合每天用 iPad 當第二螢幕、常要手動重連的人",
+      "highlights": [
+        "自己選要連哪一台 iPad",
+        "先試 Type-C 線，不行再改用無線",
+        "連線核心用別人的開源程式 SidecarLauncher（MIT 授權），重試、切換和自動執行是我做的"
+      ],
+      "platforms": [
+        "macOS"
+      ],
+      "minOS": {
+        "mac": "14.2"
+      },
+      "demo": false,
+      "version": null,
+      "updatedAt": "",
+      "downloads": [
+        {
+          "label": "下載 Mac 版",
+          "hint": "解壓後打開 installer.command",
+          "os": "mac",
+          "primary": true,
+          "file": "iPad-Sidecar-Helper-v1.2.0.zip",
+          "size": "35 KB",
+          "url": "./files/iPad-Sidecar-Helper-v1.2.0.zip"
+        }
+      ],
+      "websiteUrl": null,
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false,
+      "story": {
+        "problem": "iPad 睡眠或斷線後，每次都要重新點選連線",
+        "users": "1.2.0 測試版，由我自己用的版本改成通用版"
+      },
+      "shot": null,
+      "case": "",
+      "caseOrder": 0
+    },
+    {
       "repo": "mac-file-share",
       "name": "MacFileShare 區網唯讀分享",
       "emoji": "📤",
@@ -597,6 +734,45 @@
         "users": "1.0 版，Intel 與 Apple 晶片的 Mac 共用同一個檔案；免登入模式請只在信任的網路使用"
       },
       "shot": null,
+      "case": "",
+      "caseOrder": 0
+    },
+    {
+      "repo": "ltsc-builder",
+      "name": "Windows 11 LTSC 映像製作器",
+      "emoji": "📀",
+      "icon": null,
+      "category": "desktop",
+      "featured": false,
+      "order": 11,
+      "tagline": "把官方更新先裝進 Windows 安裝檔，裝好就是最新的。",
+      "audience": "適合常要重灌很多台電腦的資訊人員",
+      "highlights": [
+        "更新只從微軟下載，檢查碼和簽章都對才使用",
+        "產出標準版、舊電腦相容版和 FAT32 隨身碟檔案",
+        "保留 Windows Update、Defender 和啟用機制",
+        "展示版只有流程模擬，不含 Windows；使用要自備合法授權的 ISO"
+      ],
+      "platforms": [
+        "macOS",
+        "Windows"
+      ],
+      "minOS": {},
+      "demo": true,
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "./demo/ltsc-builder/",
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false,
+      "story": {
+        "problem": "每次重灌完，還要花很久下載更新",
+        "users": "PowerShell 與 DISM 開發，作品展示，目前不提供下載"
+      },
+      "shot": "./shots/ltsc-builder.jpg",
       "case": "",
       "caseOrder": 0
     },
@@ -1272,6 +1448,171 @@
       "caseOrder": 0
     },
     {
+      "repo": "tower-deck",
+      "name": "塔中牌師",
+      "emoji": "🃏",
+      "icon": null,
+      "category": "game",
+      "featured": false,
+      "order": 32,
+      "tagline": "一邊爬塔一邊組牌，打敗第 12 層的深淵領主。",
+      "audience": "適合喜歡卡牌和策略的人",
+      "highlights": [
+        "36 張牌、9 個遺物，每次地圖都不一樣",
+        "滑鼠就能玩，手機請橫放"
+      ],
+      "platforms": [
+        "網頁遊戲"
+      ],
+      "minOS": {},
+      "demo": false,
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "./play/tower-deck/",
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false,
+      "story": null,
+      "shot": "./shots/tower-deck.jpg",
+      "case": "",
+      "caseOrder": 0
+    },
+    {
+      "repo": "moon-shop",
+      "name": "月光雜貨鋪",
+      "emoji": "🌙",
+      "icon": null,
+      "category": "game",
+      "featured": false,
+      "order": 33,
+      "tagline": "白天採集、晚上開店，7 天內存到 500 金幣。",
+      "audience": "適合喜歡經營小遊戲的人",
+      "highlights": [
+        "越往北越值錢，也越危險",
+        "需要電腦鍵盤操作"
+      ],
+      "platforms": [
+        "網頁遊戲"
+      ],
+      "minOS": {},
+      "demo": false,
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "./play/moon-shop/",
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false,
+      "story": null,
+      "shot": "./shots/moon-shop.jpg",
+      "case": "",
+      "caseOrder": 0
+    },
+    {
+      "repo": "night-survivor",
+      "name": "暗夜倖存者",
+      "emoji": "🗡️",
+      "icon": null,
+      "category": "game",
+      "featured": false,
+      "order": 34,
+      "tagline": "自動攻擊、撿寶石升級，撐過 10 分鐘的黑夜。",
+      "audience": "適合想爽快打怪的人",
+      "highlights": [
+        "升級時三選一，組出自己的打法",
+        "需要電腦鍵盤操作"
+      ],
+      "platforms": [
+        "網頁遊戲"
+      ],
+      "minOS": {},
+      "demo": false,
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "./play/night-survivor/",
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false,
+      "story": null,
+      "shot": "./shots/night-survivor.jpg",
+      "case": "",
+      "caseOrder": 0
+    },
+    {
+      "repo": "lighthouse",
+      "name": "燈塔守夜人",
+      "emoji": "🗼",
+      "icon": null,
+      "category": "game",
+      "featured": false,
+      "order": 35,
+      "tagline": "在孤島上修好燈塔，替迷航的船點亮回家的光。",
+      "audience": "適合喜歡安靜解謎的人",
+      "highlights": [
+        "第一人稱 3D，約 15 到 20 分鐘",
+        "需要電腦鍵盤和滑鼠"
+      ],
+      "platforms": [
+        "網頁遊戲"
+      ],
+      "minOS": {},
+      "demo": false,
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "./play/lighthouse/",
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false,
+      "story": null,
+      "shot": "./shots/lighthouse.jpg",
+      "case": "",
+      "caseOrder": 0
+    },
+    {
+      "repo": "fighter",
+      "name": "流光鬥技",
+      "emoji": "⚔️",
+      "icon": null,
+      "category": "game",
+      "featured": false,
+      "order": 36,
+      "tagline": "3D 動漫風一對一格鬥，三戰兩勝。",
+      "audience": "適合喜歡格鬥遊戲的人",
+      "highlights": [
+        "連打、重擊、氣彈、防禦和奧義都有",
+        "需要電腦鍵盤操作"
+      ],
+      "platforms": [
+        "網頁遊戲"
+      ],
+      "minOS": {},
+      "demo": false,
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "https://mic1491.github.io/floating-isles/fighter/",
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false,
+      "story": null,
+      "shot": null,
+      "case": "",
+      "caseOrder": 0
+    },
+    {
       "repo": "demo-school-portal",
       "name": "校務系統入口",
       "emoji": "🧭",
@@ -1533,6 +1874,120 @@
       "shot": "./shots/demo-booking.jpg",
       "case": "手機就能預約空堂",
       "caseOrder": 3
+    },
+    {
+      "repo": "demo-site-mover",
+      "name": "學校網站搬家工具",
+      "emoji": "🚚",
+      "icon": null,
+      "category": "cloud",
+      "featured": false,
+      "order": 45,
+      "tagline": "舊網站的頁面和附件，整理好再批次搬進新後台。",
+      "audience": "適合要換網站系統、頁面和附件很多的學校",
+      "highlights": [
+        "自動依處室分類，附件打包並產生新舊對照表",
+        "每頁一鍵複製，附件依序上傳、自動解壓縮",
+        "帳號密碼和驗證碼由本人輸入，送出前也由本人確認"
+      ],
+      "platforms": [
+        "Node.js",
+        "假資料展示"
+      ],
+      "minOS": {},
+      "demo": false,
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "./demo/site-mover/",
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false,
+      "story": {
+        "problem": "換網站時，上百個頁面和附件要一個一個搬",
+        "users": "為負責搬遷學校網站的資訊人員設計"
+      },
+      "shot": "./shots/demo-site-mover.jpg",
+      "case": "",
+      "caseOrder": 0
+    },
+    {
+      "repo": "demo-photo-grabber",
+      "name": "網頁照片批次下載",
+      "emoji": "🖼️",
+      "icon": null,
+      "category": "cloud",
+      "featured": false,
+      "order": 46,
+      "tagline": "打開活動頁，照片和附件一次下載，檔名自動用中文標題。",
+      "audience": "適合常要從網站整理活動照片的人",
+      "highlights": [
+        "自動略過圖示、選單和廣告圖",
+        "下載前可以勾選、改檔名",
+        "展示版的掃描是真的，下載是模擬"
+      ],
+      "platforms": [
+        "Chrome 擴充功能",
+        "假資料展示"
+      ],
+      "minOS": {},
+      "demo": false,
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "./demo/photo-grabber/",
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false,
+      "story": {
+        "problem": "網站照片要一張一張存，檔名又都是數字",
+        "users": "為整理活動照片的承辦人員設計"
+      },
+      "shot": "./shots/demo-photo-grabber.jpg",
+      "case": "",
+      "caseOrder": 0
+    },
+    {
+      "repo": "demo-honor-roll",
+      "name": "榜單海報產生器",
+      "emoji": "🏆",
+      "icon": null,
+      "category": "cloud",
+      "featured": false,
+      "order": 47,
+      "tagline": "貼上名單，自動排成電子看板用的榜單海報。",
+      "audience": "適合要做榜單、得獎名單的學校或補習班",
+      "highlights": [
+        "從 Excel 貼上就好，人多會自動分頁",
+        "可以把姓名中間字遮起來",
+        "直接下載 1920×768 圖片，資料不會上傳"
+      ],
+      "platforms": [
+        "網頁",
+        "假資料展示"
+      ],
+      "minOS": {},
+      "demo": false,
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "./demo/honor-roll/",
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false,
+      "story": {
+        "problem": "上百人的榜單手動排版很慢，改一個字又要重排",
+        "users": "為製作榜單的承辦人員設計"
+      },
+      "shot": "./shots/demo-honor-roll.jpg",
+      "case": "",
+      "caseOrder": 0
     },
     {
       "repo": "demo-club",

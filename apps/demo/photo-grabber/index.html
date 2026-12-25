@@ -1,0 +1,244 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>網頁照片批次下載｜展示版</title><link rel="icon" href="data:,"><style>* {
+  box-sizing: border-box;
+}
+
+body {
+  
+  margin: 0;
+  color: #17202a;
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #f7f8fa;
+}
+
+main {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+}
+
+header {
+  display: grid;
+  gap: 4px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+p {
+  min-height: 20px;
+  margin: 0;
+  color: #53606d;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  font-weight: 650;
+}
+
+span {
+  font-size: 13px;
+}
+
+input {
+  width: 100%;
+  min-height: 36px;
+  border: 1px solid #c8d0d8;
+  border-radius: 6px;
+  padding: 7px 9px;
+  color: #17202a;
+  background: #fff;
+  font: inherit;
+}
+
+input:focus {
+  border-color: #2367c7;
+  outline: 3px solid rgba(35, 103, 199, 0.16);
+}
+
+button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 6px;
+  padding: 9px 12px;
+  color: #fff;
+  background: #2367c7;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  background: #a6b0bc;
+}
+
+.image-panel {
+  display: grid;
+  gap: 8px;
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.panel-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.secondary {
+  min-height: 28px;
+  border: 1px solid #c8d0d8;
+  padding: 4px 8px;
+  color: #17202a;
+  background: #fff;
+  font-size: 12px;
+}
+
+.secondary:disabled {
+  color: #697586;
+  background: #eef1f4;
+}
+
+.image-list {
+  display: grid;
+  gap: 8px;
+  max-height: 360px;
+  overflow: auto;
+  border: 1px solid #d8dee6;
+  border-radius: 6px;
+  padding: 8px;
+  background: #fff;
+}
+
+.empty-list {
+  margin: 0;
+  color: #697586;
+}
+
+.image-item {
+  display: grid;
+  grid-template-columns: 22px 64px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 6px;
+  border: 1px solid #e3e8ef;
+  border-radius: 6px;
+  background: #fbfcfe;
+}
+
+.image-item input {
+  width: 16px;
+  min-height: 16px;
+  margin: 0;
+}
+
+.image-item img,
+.image-placeholder {
+  width: 64px;
+  height: 48px;
+  border-radius: 4px;
+  background: #eef1f4;
+}
+
+.image-item img {
+  object-fit: cover;
+}
+
+.image-placeholder {
+  display: grid;
+  place-items: center;
+  color: #697586;
+  font-size: 12px;
+}
+
+.document-placeholder {
+  border: 1px solid #d0d5dd;
+  color: #2367c7;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.image-meta {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.image-name-label {
+  color: #344054;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.image-name {
+  min-height: 30px;
+  padding: 5px 7px;
+  font-weight: 650;
+}
+
+.image-filename {
+  overflow: hidden;
+  color: #17202a;
+  font-size: 12px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.image-url {
+  overflow: hidden;
+  color: #697586;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.error {
+  color: #b42318;
+}
+
+.ok {
+  color: #146c43;
+}
+
+.image-item .image-name{width:100%;min-height:30px}body{background:#e8eef4}.demo-bar{padding:7px 14px;background:#17202a;color:#fff;font-size:13px;text-align:center}.wrap{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:16px;max-width:1100px;margin:0 auto;padding:16px}.wrap>*{min-width:0;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 18px #1b2b3a1a}iframe{width:100%;height:620px;border:0;display:block}#out{margin:0;padding:0 16px 14px 34px;font-size:13px;max-height:180px;overflow:auto}#out:empty{display:none}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);padding:10px}iframe{height:300px}}</style></head><body><div class="demo-bar">展示版：左邊是假的活動網頁，右邊是擴充功能。掃描是真的，下載是模擬</div><div class="wrap"><iframe id="page" src="gallery.html" title="示範網頁"></iframe><div><main>
+      <header>
+        <h1>網頁照片批次下載</h1>
+        <p id="status">正在讀取目前頁面...</p>
+      </header>
+
+      <label>
+        <span>資料夾名稱</span>
+        <input id="folderName" type="text" autocomplete="off" placeholder="活動照片">
+      </label>
+
+      <label>
+        <span>沒有中文名稱時的檔名前綴</span>
+        <input id="filePrefix" type="text" autocomplete="off" value="photo">
+      </label>
+
+      <section class="image-panel" aria-label="偵測到的檔案">
+        <div class="panel-title">
+          <strong>要下載的檔案</strong>
+          <div class="panel-actions">
+            <button id="selectAllButton" class="secondary" type="button" disabled>全選</button>
+            <button id="selectNoneButton" class="secondary" type="button" disabled>全不選</button>
+          </div>
+        </div>
+        <div id="imageList" class="image-list"></div>
+      </section>
+
+      <button id="downloadButton" type="button" disabled>下載已勾選檔案</button>
+    </main><ol id="out"></ol></div></div><script>
+const F=document.getElementById('page');const ready=new Promise(r=>{const t=setInterval(()=>{if(F.contentWindow&&F.contentWindow.ask&&F.contentDocument.readyState==='complete'){clearInterval(t);r()}},100)});
+const safe=s=>s.replace(/[\\/:*?"<>|]/g,'_');
+window.chrome={tabs:{query:async()=>{await ready;return[{id:1,url:'demo'}]},get:async()=>({status:'complete'}),sendMessage:(i,m,cb)=>F.contentWindow.ask(m).then(cb)},scripting:{executeScript:async()=>{}},storage:{local:{get:async()=>({}),set:async()=>{}}},runtime:{sendMessage:(m,cb)=>{const o=document.getElementById('out');o.innerHTML='';let i=0;const go=()=>{if(i>=m.images.length)return cb({ok:true,success:i,failed:0});const x=m.images[i],l=document.createElement('li');l.textContent='下載/'+safe(m.folderName)+'/'+String(++i).padStart(3,'0')+'_'+(x.name||m.filePrefix)+x.extension;o.append(l);o.scrollTop=1e4;setTimeout(go,160)};go()}}};</script><script src="popup.js"></script></body></html>

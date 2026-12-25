@@ -1,6 +1,6 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2026-12-25T04:58:56Z",
+  "syncedAt": "2026-12-25T05:13:28Z",
   "count": 37,
   "apps": [
     {
@@ -1175,7 +1175,9 @@
         "problem": "好幾套校務系統各有各的網址，集中到一頁直接點",
         "users": "全校師生的系統入口，由學務處維護"
       },
-      "shot": "./shots/demo-school-portal.jpg"
+      "shot": "./shots/demo-school-portal.jpg",
+      "case": "",
+      "caseOrder": 0
     },
     {
       "repo": "demo-portal",
@@ -1252,40 +1254,6 @@
       "caseOrder": 0
     },
     {
-      "repo": "sunny-classbook",
-      "name": "晴日聯絡簿",
-      "emoji": "☀️",
-      "icon": null,
-      "category": "cloud",
-      "featured": false,
-      "order": 42,
-      "tagline": "老師、家長、學生共用的電子聯絡簿與班級行事曆。",
-      "audience": "適合想把紙本聯絡簿搬到手機上的班級或安親班",
-      "highlights": [
-        "老師發布每日事項，家長線上簽名",
-        "請假、通知單、行事曆都在同一處",
-        "展示版可切換家長、學生、老師、管理者身分，資料都是範例"
-      ],
-      "platforms": [
-        "網頁",
-        "封閉試辦"
-      ],
-      "minOS": {},
-      "version": null,
-      "updatedAt": "",
-      "downloads": [],
-      "websiteUrl": "https://sunny-classbook-alpha.vercel.app/demo.html",
-      "liveUrl": null,
-      "liveNote": "",
-      "releaseUrl": null,
-      "repoUrl": null,
-      "isNew": false,
-      "story": null,
-      "shot": "./shots/sunny-classbook.jpg",
-      "case": "",
-      "caseOrder": 0
-    },
-    {
       "repo": "demo-clean",
       "name": "掃區巡查評分系統",
       "emoji": "🧹",
@@ -1321,6 +1289,40 @@
       "shot": "./shots/demo-clean.jpg",
       "case": "掃區問題，一路追到結案",
       "caseOrder": 1
+    },
+    {
+      "repo": "sunny-classbook",
+      "name": "晴日聯絡簿",
+      "emoji": "☀️",
+      "icon": null,
+      "category": "cloud",
+      "featured": false,
+      "order": 42,
+      "tagline": "老師、家長、學生共用的電子聯絡簿與班級行事曆。",
+      "audience": "適合想把紙本聯絡簿搬到手機上的班級或安親班",
+      "highlights": [
+        "老師發布每日事項，家長線上簽名",
+        "請假、通知單、行事曆都在同一處",
+        "展示版可切換家長、學生、老師、管理者身分，資料都是範例"
+      ],
+      "platforms": [
+        "網頁",
+        "封閉試辦"
+      ],
+      "minOS": {},
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "https://sunny-classbook-alpha.vercel.app/demo.html",
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false,
+      "story": null,
+      "shot": "./shots/sunny-classbook.jpg",
+      "case": "",
+      "caseOrder": 0
     },
     {
       "repo": "demo-kiosk",
@@ -1430,7 +1432,9 @@
         "problem": "紙本志願單要人工收集、統計和分發",
         "users": "為學生和社團承辦人員設計"
       },
-      "shot": "./shots/demo-club.jpg"
+      "shot": "./shots/demo-club.jpg",
+      "case": "",
+      "caseOrder": 0
     }
   ]
 }

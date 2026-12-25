@@ -157,18 +157,21 @@
   .row-open:focus-visible::after { outline: 2px solid var(--blue); outline-offset: 2px; }
 
   .row-tag {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    overflow: hidden;
     margin: 2px 0 0;
     color: #34435f;
     font-size: 13px;
     line-height: 1.45;
   }
 
-  .row-meta { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+  .row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; margin: 5px 0 0; color: var(--muted); font-size: 12px; }
   .row-meta b { color: var(--pink); font-weight: 600; }
+
+  /* 系統標籤：macOS 白底深字、Windows 藍底白字，一眼分得出來 */
+  .os { padding: 0 6px; border: 1px solid #101d3a; border-radius: 6px; background: #fff; color: #101d3a; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .os.win { border-color: #1557b8; background: #1557b8; color: #fff; }
+
+  .row-acts { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; pointer-events: none; }
+  .row-acts .row-btn { pointer-events: auto; padding: 8px 11px; text-align: center; }
 
   .row-btn {
     position: relative;
@@ -513,8 +516,8 @@
     .feat .row { padding: 11px 12px; }
     .feat .row .app-icon { width: 42px; height: 42px; border-radius: 11px; font-size: 22px; }
     .feat .row h3 { font-size: 15px; }
-    .row-tag { display: block; overflow: visible; }
-    .row-btn { padding: 11px 13px; }
+    .row-acts .row-btn { padding: 11px 10px; }
+    .row-acts .row-btn:not(:only-child) { padding: 8px 10px; }
     /* 介紹改成從底部展開，不被瀏覽器工具列蓋住 */
     .modal-backdrop { align-items: flex-end; padding: 0; }
     .modal { max-width: none; max-height: 92vh; max-height: 92dvh; border-radius: 20px 20px 0 0; padding: 0 18px calc(20px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
@@ -553,11 +556,11 @@
       <div class="help-grid">
         <div class="help-item">
           <h3>🍎 Mac 電腦</h3>
-          <p>下載 <b>.dmg</b> 後點兩下，把圖示拖進「應用程式」。第一次開啟如果跳出提示，對圖示<b>按右鍵 →「打開」</b>就可以了。</p>
+          <p>按「<b>↓ Mac</b>」。.dmg 檔點兩下，把圖示拖進「應用程式」。第一次開啟如果跳出提示，對圖示<b>按右鍵 →「打開」</b>就可以了。</p>
         </div>
         <div class="help-item">
           <h3>🪟 Windows 電腦</h3>
-          <p>下載 <b>.exe</b> 檔後直接點兩下就能使用，通常不需要安裝。</p>
+          <p>按「<b>↓ Windows</b>」，下載的 .exe 檔點兩下就能使用，通常不需要安裝。</p>
         </div>
         <div class="help-item">
           <h3>🌐 網頁工具 / 小遊戲</h3>
@@ -598,7 +601,6 @@
     cloud: '學校系統 · GAS 專案'
   };
 
-  const userOS = /Windows/i.test(navigator.userAgent) ? 'win' : 'mac';
   let allApps = [];
   // 上方分類用短名稱，手機才排得進一排
   const TAB_LABELS = { all: '全部', desktop: '電腦', web: '網頁', game: '遊戲', cloud: '學校' };
@@ -631,15 +633,28 @@
     return iso.slice(0, 10);
   }
 
-  // 每列只放一顆最常用的按鈕，其他連結都在介紹裡
+  // 系統標籤；沒有列在這裡的（網頁遊戲、GAS…）用一般文字
+  function osTags(app) {
+    const min = app.minOS || {};
+    return (app.platforms || []).map(p => {
+      if (p === 'macOS') return `<span class="os">macOS${min.mac ? ` ${esc(min.mac)}+` : ''}</span>`;
+      if (p === 'Windows') return `<span class="os win">Windows${min.win ? ` ${esc(min.win)}+` : ''}</span>`;
+      return `<span>${esc(p)}</span>`;
+    });
+  }
+
+  // 有幾個系統就放幾顆下載按鈕，按鈕上直接寫系統；其他檔案在介紹裡
   function mainAction(app) {
     const dls = Array.isArray(app.downloads) ? app.downloads : [];
     const find = os => dls.find(d => d.os === os && d.primary) || dls.find(d => d.os === os);
     const link = (url, text, aria, ext) => `<a class="row-btn" href="${esc(url)}" aria-label="${esc(aria)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${text}</a>`;
     if (app.category === 'game' && app.websiteUrl) return link(app.websiteUrl, '玩', `玩 ${app.name}`, true);
-    const other = userOS === 'win' ? 'mac' : 'win';
-    if (find(userOS)) return link(find(userOS).url, '下載', `下載 ${app.name}`);
-    if (find(other)) return link(find(other).url, other === 'win' ? 'Windows 版' : 'Mac 版', `下載 ${app.name}`);
+    const mac = find('mac');
+    const win = find('win');
+    if (mac || win) {
+      return (mac ? link(mac.url, '↓ Mac', `下載 ${app.name} Mac 版`) : '') +
+        (win ? link(win.url, '↓ Windows', `下載 ${app.name} Windows 版`) : '');
+    }
     if (dls[0]) return link(dls[0].url, '下載', `下載 ${app.name}`);
     if (app.websiteUrl) {
       const demo = app.category === 'cloud' || app.demo;
@@ -659,7 +674,10 @@
   }
 
   function renderRow(app) {
-    const meta = [...(app.platforms || []).slice(0, 2), app.version].filter(Boolean).map(esc);
+    const meta = osTags(app);
+    const ver = v => esc(/^v/i.test(v) ? v : 'v' + v);
+    const older = (app.downloads || []).find(d => d.ver);
+    if (app.version) meta.push(`<span>${ver(app.version)}${older ? `（Windows 版 ${ver(older.ver)}）` : ''}</span>`);
     if (app.isNew) meta.unshift('<b>新上架</b>');
     return `
       <article class="row">
@@ -667,9 +685,9 @@
         <div class="row-body">
           <h3><button class="row-open" type="button" data-open="${esc(app.repo)}" aria-haspopup="dialog">${esc(app.name)}</button></h3>
           <p class="row-tag">${esc(app.tagline)}</p>
-          <p class="row-meta">${meta.join(' · ')}</p>
+          <p class="row-meta">${meta.join('')}</p>
         </div>
-        ${mainAction(app)}
+        <div class="row-acts">${mainAction(app)}</div>
       </article>`;
   }
 
@@ -758,7 +776,7 @@
         <div class="card-title-box">
           <h2 class="card-title" id="modalTitle">${esc(app.name)}</h2>
           <div class="meta-row">
-            ${(app.platforms || []).map(p => `<span class="pill">${esc(p)}</span>`).join('')}
+            ${osTags(app).map(s => s.replace('<span>', '<span class="pill">')).join('')}
             ${app.version ? `<span class="pill ver">最新 ${esc(app.version)}</span>` : ''}
             ${app.updatedAt ? `<span class="pill">更新：${esc(app.updatedAt)}</span>` : ''}
           </div>

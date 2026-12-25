@@ -220,7 +220,7 @@ def extra_apps(catalog: dict) -> list[dict]:
         "repo": x["id"], "name": x["displayName"], "emoji": x.get("emoji", "☁️"), "icon": x.get("icon"),
         "category": x.get("category", "cloud"), "featured": False, "order": x.get("order", 100),
         "tagline": x.get("tagline", ""), "audience": x.get("audience", ""), "highlights": x.get("highlights", []),
-        "platforms": x.get("platforms", []), "version": None, "updatedAt": "", "downloads": x.get("downloads", []),
+        "platforms": x.get("platforms", []), "minOS": x.get("minOS", {}), "version": None, "updatedAt": "", "downloads": x.get("downloads", []),
         "websiteUrl": x.get("websiteUrl"), "liveUrl": x.get("liveUrl"), "liveNote": x.get("liveNote", ""),
         "releaseUrl": None, "repoUrl": None, "isNew": False, "story": x.get("story"),
     } for x in catalog.get("extras", [])]
@@ -266,6 +266,10 @@ def main():
             published_at = rel.get("published_at")
             downloads = pick_downloads(rel.get("assets") or [], name, ov.get("platforms"))
 
+        # 最新版沒有某個平台的檔案時，補上 catalog 指定的舊版；之後新版有了就自動不用
+        have = {d["os"] for d in downloads}
+        downloads += [d for d in ov.get("fallbackDownloads", []) if d["os"] not in have]
+
         tagline = ov.get("tagline") or (repo.get("description") or "").strip()
         if not tagline:
             tagline = extract_readme_summary(owner, name, token) or "由 Matt 開發的實用免費工具。"
@@ -300,6 +304,7 @@ def main():
             "audience": ov.get("audience", ""),
             "highlights": ov.get("highlights", []),
             "platforms": platforms,
+            "minOS": ov.get("minOS", {}),
             "version": version,
             "updatedAt": updated_date,
             "downloads": downloads,

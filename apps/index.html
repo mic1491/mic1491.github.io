@@ -40,142 +40,49 @@
     padding: 0 22px;
   }
 
-  /* Header */
-  header {
-    padding: 34px 0 14px;
-    text-align: center;
-  }
+  /* 頁首 */
+  header { padding: 26px 0 8px; text-align: center; }
+  h1 { margin: 0; font-size: clamp(24px, 4vw, 36px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
+  .sync-line { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
 
-  .badge-top {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    color: var(--blue);
-    font-size: 13px;
-    font-weight: 600;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-  }
-
-  h1 {
-    margin: 18px 0 12px;
-    font-size: clamp(32px, 5vw, 48px);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.15;
-  }
-
-  .subtitle {
-    margin: 0 auto;
-    max-width: 560px;
-    font-size: 17px;
-    color: var(--muted);
-  }
-
-  .sync-line {
-    margin-top: 14px;
-    font-size: 13px;
-    color: #86868b;
-  }
-
-  /* Filter Toolbar */
-  .toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin: 18px 0 24px;
-    padding: 10px 14px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    box-shadow: var(--shadow);
-  }
-
+  /* 分類：固定在上方，捲到哪都能切換 */
   .tabs {
+    position: sticky;
+    top: 0;
+    z-index: 10;
     display: flex;
-    flex-wrap: wrap;
+    justify-content: center;
     gap: 6px;
+    margin: 0 -22px 14px;
+    padding: 8px 22px;
+    background: var(--bg);
   }
 
   .tab {
-    border: 0;
-    background: transparent;
-    color: var(--muted);
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 5px;
+    min-height: 40px;
+    padding: 9px 18px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: #4b4b50;
     font: inherit;
     font-size: 14px;
     font-weight: 600;
-    padding: 8px 14px;
-    border-radius: 11px;
+    white-space: nowrap;
     cursor: pointer;
-    transition: all 0.16s ease;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
   }
 
-  .tab:hover {
-    background: var(--surface-soft);
-    color: var(--ink);
-  }
-
-  .tab.active {
-    background: var(--ink);
-    color: #fff;
-  }
-
-  .tab .cnt {
-    font-size: 12px;
-    padding: 1px 7px;
-    border-radius: 999px;
-    background: rgba(0, 0, 0, 0.07);
-    color: inherit;
-  }
-
-  .tab.active .cnt {
-    background: rgba(255, 255, 255, 0.22);
-  }
-
-  .search {
-    position: relative;
-    min-width: 210px;
-    flex: 0 1 240px;
-  }
-
-  .search input {
-    width: 100%;
-    padding: 8px 12px 8px 34px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--bg);
-    font: inherit;
-    font-size: 14px;
-    color: var(--ink);
-    outline: none;
-    transition: border-color 0.15s, background 0.15s;
-  }
-
-  .search input:focus {
-    background: #fff;
-    border-color: var(--blue);
-  }
-
-  .search .icon {
-    position: absolute;
-    left: 11px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 13px;
-    color: var(--muted);
-    pointer-events: none;
-  }
+  .tab:hover { border-color: #b9bcc4; color: var(--ink); }
+  .tab.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .tab:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .tab .cnt { font-size: 12px; font-weight: 500; opacity: 0.75; }
 
   /* 清單 */
-  .sec { margin: 0 0 26px; }
+  .sec { margin: 0 0 26px; scroll-margin-top: 64px; }
 
   .sec-head {
     display: flex;
@@ -547,17 +454,16 @@
   }
 
   @media (max-width: 600px) {
-    header { padding: 14px 0 6px; }
-    .badge-top { display: none; }
-    h1 { margin: 0 0 4px; font-size: 25px; }
-    .subtitle { font-size: 13.5px; line-height: 1.5; }
-    .subtitle br { display: none; }
-    .sync-line { margin-top: 4px; font-size: 12px; }
-    .toolbar { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px; margin: 10px 0 14px; padding: 8px; border-radius: 14px; }
-    /* 分類全部看得到，不用左右滑 */
-    .tabs { gap: 6px; }
-    .tab { flex: 1 1 auto; justify-content: center; white-space: nowrap; font-size: 13px; padding: 8px 9px; background: var(--surface-soft); }
-    .tab .long { display: none; }
+    header { padding: 14px 0 2px; }
+    h1 { font-size: 23px; }
+    .sync-line { margin-top: 2px; font-size: 13px; }
+    .tabs { gap: 5px; margin: 0 -16px 8px; padding: 8px 16px; }
+    .tab { flex: 1 1 0; min-width: 0; min-height: 44px; align-items: center; gap: 3px; padding: 6px 2px; border-radius: 12px; font-size: 14px; }
+    .wrap { padding: 0 16px; }
+    .rows { gap: 8px; }
+    .feat .row { padding: 11px 12px; }
+    .feat .row .app-icon { width: 42px; height: 42px; border-radius: 11px; font-size: 22px; }
+    .feat .row h3 { font-size: 15px; }
     .row-tag { display: block; overflow: visible; }
     .row-btn { padding: 11px 13px; }
     /* 介紹改成從底部展開，不被瀏覽器工具列蓋住 */
@@ -568,8 +474,6 @@
     .modal-close { width: 44px; height: 44px; }
     .modal-foot { flex-wrap: wrap; gap: 6px 12px; }
     .dl-row small { overflow-wrap: anywhere; }
-    .search input { padding-top: 7px; padding-bottom: 7px; }
-    .search { max-width: none; min-width: 0; flex: none; }
     .wrap { padding: 0 16px; }
     .rows { gap: 8px; }
     .feat .row { padding: 11px 12px; }
@@ -581,19 +485,11 @@
 <body>
   <div class="wrap">
     <header>
-      <div class="badge-top">✨ 免費使用 · 無廣告 · 自動同步最新版</div>
       <h1>Matt 的免費小工具</h1>
-      <p class="subtitle">選一個你需要的小工具，點一下就能下載或直接打開使用。<br>只要有新軟體或新版本發佈，這一頁會自動更新。</p>
-      <div class="sync-line" id="syncStatus">正在載入軟體清單…</div>
+      <p class="sync-line" id="syncStatus">點一下就能下載或直接使用</p>
     </header>
 
-    <div class="toolbar">
-      <div class="tabs" role="tablist" aria-label="分類篩選" id="tabs"></div>
-      <div class="search">
-        <span class="icon">🔍</span>
-        <input id="searchInput" type="search" placeholder="搜尋工具名稱或用途…" aria-label="搜尋工具">
-      </div>
-    </div>
+    <nav class="tabs" aria-label="分類" id="tabs"></nav>
 
     <main id="grid"></main>
 
@@ -637,15 +533,15 @@
 
   const userOS = /Windows/i.test(navigator.userAgent) ? 'win' : 'mac';
   let allApps = [];
+  // 上方分類用短名稱，手機才排得進一排
+  const TAB_LABELS = { all: '全部', desktop: '電腦', web: '網頁', game: '遊戲', cloud: '學校' };
   let activeCat = 'all';
-  let searchQuery = '';
   const PREVIEW = 6;
   const expanded = new Set();
   let lastFocus = '';
 
   const tabsEl = document.getElementById('tabs');
   const gridEl = document.getElementById('grid');
-  const searchEl = document.getElementById('searchInput');
   const syncEl = document.getElementById('syncStatus');
   const backdropEl = document.getElementById('modalBackdrop');
   const modalBoxEl = document.getElementById('modalBox');
@@ -689,8 +585,8 @@
     const counts = { all: allApps.length, desktop: 0, web: 0, game: 0, cloud: 0 };
     allApps.forEach(a => { if (counts[a.category] !== undefined) counts[a.category]++; });
     tabsEl.innerHTML = Object.keys(CATEGORY_LABELS).map(key => `
-      <button type="button" class="tab ${activeCat === key ? 'active' : ''}" data-cat="${key}" role="tab" aria-selected="${activeCat === key}">
-        <span>${CATEGORY_LABELS[key].replace(' · GAS 專案', '<span class="long"> · GAS 專案</span>')}</span> <span class="cnt">${counts[key]}</span>
+      <button type="button" class="tab ${activeCat === key ? 'active' : ''}" data-cat="${key}" aria-pressed="${activeCat === key}" aria-label="${CATEGORY_LABELS[key]}，${counts[key]} 個">
+        ${TAB_LABELS[key]}<span class="cnt">${counts[key]}</span>
       </button>
     `).join('');
   }
@@ -722,23 +618,16 @@
   }
 
   function renderGrid() {
-    const q = searchQuery.trim().toLowerCase();
-    const list = allApps.filter(app => {
-      if (activeCat !== 'all' && app.category !== activeCat) return false;
-      if (!q) return true;
-      const s = app.story || {};
-      const hay = [app.name, app.repo, app.tagline, app.audience, s.problem, s.users, ...(app.highlights || []), ...(app.platforms || [])].join(' ').toLowerCase();
-      return hay.includes(q);
-    });
+    const list = allApps.filter(app => activeCat === 'all' || app.category === activeCat);
 
     if (!list.length) {
-      gridEl.innerHTML = `<div class="empty">找不到符合「${esc(searchQuery)}」的小工具，試試其他關鍵字吧。</div>`;
+      gridEl.innerHTML = '<div class="empty">這個分類還沒有項目。</div>';
       return;
     }
 
-    // 搜尋或選了分類：全部列出，不收合
-    if (q || activeCat !== 'all') {
-      gridEl.innerHTML = renderSection('result', q ? '搜尋結果' : CATEGORY_LABELS[activeCat], list, 0);
+    // 選了分類就全部列出，不收合
+    if (activeCat !== 'all') {
+      gridEl.innerHTML = renderSection('result', CATEGORY_LABELS[activeCat], list, 0);
       return;
     }
 
@@ -843,6 +732,10 @@
     activeCat = btn.dataset.cat;
     renderTabs();
     renderGrid();
+    tabsEl.querySelector('.active').focus({ preventScroll: true });
+    // 捲到一半時切換分類，回到清單開頭
+    const top = gridEl.getBoundingClientRect().top + window.scrollY - tabsEl.offsetHeight - 14;
+    if (window.scrollY > top) window.scrollTo(0, Math.max(0, top));
   });
 
   gridEl.addEventListener('click', e => {
@@ -860,11 +753,6 @@
     const btn = e.target.closest('[data-open]');
     if (!btn) return;
     openModal(btn.dataset.open);
-  });
-
-  searchEl.addEventListener('input', e => {
-    searchQuery = e.target.value;
-    renderGrid();
   });
 
   backdropEl.addEventListener('click', e => {
@@ -907,7 +795,6 @@
     }));
     if (updatedCount > 0) {
       renderGrid();
-      syncEl.textContent = `已收錄 ${allApps.length} 款工具 · 已即時偵測到 ${updatedCount} 個新版本`;
     }
   }
 
@@ -916,7 +803,7 @@
       const res = await fetch('./apps.json?t=' + Date.now());
       const data = await res.json();
       allApps = data.apps || [];
-      syncEl.textContent = `已收錄 ${allApps.length} 款免費工具 · 最近自動同步：${formatDate(data.syncedAt)}`;
+      syncEl.textContent = `點一下就能下載或直接使用 · ${formatDate(data.syncedAt).slice(5).replace('-', '/')} 更新`;
       renderTabs();
       renderGrid();
       liveCheckLatestReleases(data.owner || 'mic1491');

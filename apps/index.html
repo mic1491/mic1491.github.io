@@ -347,6 +347,25 @@
   .flow ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 10px 0 0; padding: 0; list-style: none; }
   .flow li { position: relative; display: grid; place-items: center; min-height: 40px; padding: 4px 2px; border-radius: 8px; background: var(--surface-soft); color: #124a9e; font-size: 12px; font-weight: 700; line-height: 1.3; text-align: center; text-wrap: balance; }
   .flow li + li::before { content: "›"; position: absolute; left: -9px; top: 50%; transform: translateY(-50%); color: #5b7fb5; font-size: 15px; }
+  .flow.in-modal { padding: 12px 0 0; }
+  .fold { margin: 0 0 8px; scroll-margin-top: 64px; }
+  .fold + .sec { margin-top: 20px; }
+  .fold .more { display: flex; align-items: center; gap: 10px; min-height: 52px; margin: 0; padding: 8px 16px; background: var(--surface); text-align: left; }
+  .fold .more:hover { border-color: #7fa3d6; }
+  .fold .more b { color: var(--ink); font-size: 16px; white-space: nowrap; }
+  .fold .more span { flex: 1; min-width: 0; color: var(--muted); font-size: 13px; font-weight: 500; }
+  .fold .more i { font-style: normal; }
+  .fold .more::after { content: "＋"; color: #124a9e; font-weight: 700; }
+  .help-box.how { padding: 0 24px; margin: 26px 0 14px; }
+  .how summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; cursor: pointer; list-style: none; }
+  .how summary::-webkit-details-marker { display: none; }
+  .how summary::after { content: "＋"; color: #124a9e; font-weight: 700; }
+  .how[open] summary::after { content: "－"; }
+  .how summary h2 { margin: 0; font-size: 16px; }
+  .how .help-grid { padding: 4px 0 20px; }
+  .how + .help-box.contact { margin-top: 0; }
+  .heroes img { aspect-ratio: 2 / 1; }
+  .small .case img { aspect-ratio: 16 / 9; }
   .plain { margin: 14px 0 0; color: var(--ink); font-size: 18px; font-weight: 700; line-height: 1.4; }
   .tech { margin: 0 0 10px; color: var(--muted); font-size: 12.5px; }
   .skills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
@@ -627,9 +646,15 @@
     .small .case { flex-direction: row; align-items: stretch; }
     .small .case-body { flex-direction: row; align-items: center; }
     .case-body, .small .case-body { flex: 1; min-width: 0; padding: 8px 10px; }
+    /* 手機：代表作只留一句「現在」，流程點進去看 */
+    .hero-case .flow p:not(.now), .hero-case .flow ol { display: none; }
+    .hero-case .flow p { margin: 0; }
+    .help-box.how { padding: 0 16px; }
+    .sec { margin-bottom: 20px; }
+    .heroes img, .small .case img { aspect-ratio: auto; }
     .hero-case { flex-wrap: wrap; }
     .hero-case .case-body { flex: 1 1 0; }
-    .flow { flex: 1 0 100%; padding: 10px 12px 12px; }
+    .flow { flex: 1 0 100%; padding: 8px 12px 10px; }
     .case h3 { font-size: 15px; }
     .skills li { font-size: 12px; padding: 3px 8px; }
     /* 手機：證書各一行 */
@@ -690,8 +715,8 @@
     </section>
     <main id="grid"></main>
 
-    <section class="help-box" aria-label="新手下載說明">
-      <h2>下載後怎麼打開？（3 秒小教學）</h2>
+    <details class="help-box how" aria-label="新手下載說明">
+      <summary><h2>下載後怎麼打開？（3 秒小教學）</h2></summary>
       <div class="help-grid">
         <div class="help-item">
           <h3>🍎 Mac 電腦</h3>
@@ -706,7 +731,7 @@
           <p>完全不用下載！按「<b>打開</b>」、「<b>玩</b>」或「<b>試用</b>」，就能在電腦或手機的瀏覽器直接使用。</p>
         </div>
       </div>
-    </section>
+    </details>
 
     <section class="help-box contact" id="contact" aria-label="聯絡我">
       <div>
@@ -747,7 +772,7 @@
   // 上方分類用短名稱，手機才排得進一排
   const TAB_LABELS = { all: '全部', cloud: '學校', desktop: '電腦', web: '網頁', game: '遊戲' };
   let activeCat = 'all';
-  const PREVIEW = 6;
+  const phone = window.matchMedia('(max-width: 600px)');
   const expanded = new Set();
   let lastFocus = '';
 
@@ -885,7 +910,17 @@
 
   const SUB = { case: '真的解決過的問題，都能打開試用', promo: '做活動、發公告用得到', cloud: '都能打開試用，內容是示範資料', it: '管很多台電腦、重灌時用' };
 
+  // 後面這幾區先收成一行，點了才展開
+  const FOLD = { desktop: '降溫、電池、備份、傳檔', web: '方程式、休息提醒、升級教學', it: '電腦教室、重灌、開機碟', game: '免安裝，打開就玩' };
+
   function renderSection(key, heading, list, limit) {
+    if (FOLD[key] && !expanded.has(key)) {
+      return `
+      <section class="fold" id="sec-${key}">
+        <button class="more" type="button" data-more="${key}" aria-expanded="false"><b>${esc(heading)}</b><span>${list.length} 個<i>．${FOLD[key]}</i></span></button>
+      </section>`;
+    }
+    if (FOLD[key]) limit = 1;
     const open = !limit || expanded.has(key) || list.length <= limit;
     const shown = open ? list : list.slice(0, limit);
     const pics = key === 'featured' ? [] : shown.filter(a => a.thumb || a.shot);
@@ -948,7 +983,8 @@
       return;
     }
 
-    const LIMIT = { desktop: PREVIEW, it: 5, game: 5 };
+    // 手機每區先放 3 個，其他按一下再展開
+    const LIMIT = phone.matches ? { promo: 3, cloud: 3 } : {};
     const parts = groups().map(([key, heading, items]) => renderSection(key, heading, items, LIMIT[key] || 0));
     gridEl.innerHTML = parts.join('');
   }
@@ -1013,6 +1049,7 @@
       ${app.shot ? `<img class="shot" src="${esc(app.shot)}" alt="${esc(app.name)} 的畫面" width="1000" height="625">` : ''}
       <div class="dl-list">${dlRows}${webRow}${liveRow}</div>
       ${renderStory(app)}
+      ${(app.steps || []).length ? `<div class="flow in-modal"><p class="now"><b>現在</b>${esc(app.after)}</p><ol>${app.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>` : ''}
       ${app.audience ? `<div class="audience">💡 ${esc(app.audience)}</div>` : ''}
       ${highlights ? `<ul class="highlights">${highlights}</ul>` : ''}
       ${techOf(app).length ? `<p class="tech">使用技術：${esc(techOf(app).join('、'))}</p>` : ''}
@@ -1109,9 +1146,16 @@
     // 打開分類時，右邊跟著捲到那一段
     if (sum && !sum.parentNode.open) {
       const sec = document.getElementById(`sec-${sum.parentNode.dataset.key}`);
-      if (sec) sec.scrollIntoView({ block: 'start' });
+      if (!sec) return;
+      const key = sum.parentNode.dataset.key;
+      if (!sec.classList.contains('fold')) return sec.scrollIntoView({ block: 'start' });
+      expanded.add(key);
+      renderGrid();
+      document.getElementById(`sec-${key}`).scrollIntoView({ block: 'start' });
     }
   });
+
+  phone.addEventListener('change', () => renderGrid());
 
   // 視窗拉寬變成左側選單時，取消手機上選的分類，避免只看到一部分
   window.matchMedia('(min-width: 1000px)').addEventListener('change', e => {

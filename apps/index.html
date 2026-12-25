@@ -2,21 +2,21 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#17493f">
+<meta name="theme-color" content="#0c2766">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Matt 製作的免費電腦工具、網頁工具與小遊戲總覽。點一下就下載或直接開，有新版本會自動更新。">
 <title>Matt 的免費小工具｜一鍵下載・自動更新</title>
 <style>
   :root {
-    --bg: #dfeae6;
-    --brand: #17493f;
+    --bg: #d5e6fa;
+    --brand: #0c2766;
     --surface: #ffffff;
-    --surface-soft: #edf4f1;
-    --ink: #16241f;
-    --muted: #56665f;
-    --line: #cbdad4;
-    --blue: #0b6b57;
-    --blue-hover: #084f40;
+    --surface-soft: #ebf3fd;
+    --ink: #101d3a;
+    --muted: #4a5b7a;
+    --line: #bfd3ee;
+    --blue: #1557b8;
+    --blue-hover: #0c2766;
     --green: #16a34a;
     --orange: #d97706;
     --pink: #e11d48;
@@ -45,11 +45,12 @@
   /* 頁首 */
   header { background: var(--brand); color: #fff; }
   .hero { display: flex; align-items: center; gap: 16px; min-height: 104px; }
-  /* 波比坐在頁首邊緣 */
-  .mascot { align-self: flex-end; width: 96px; height: 96px; margin-bottom: -5px; object-fit: contain; flex-shrink: 0; }
+  .team { display: flex; flex-shrink: 0; }
+  .team img { width: 68px; height: 68px; border: 3px solid #fff; border-radius: 50%; object-fit: cover; }
+  .team img + img { margin-left: -16px; }
   .hero-text { flex: 1; min-width: 0; padding: 14px 0; }
   h1 { margin: 0; font-size: clamp(22px, 3.4vw, 32px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
-  .sync-line { margin: 4px 0 0; color: #cfe3dc; font-size: 14px; }
+  .sync-line { margin: 4px 0 0; color: #cfe0fb; font-size: 14px; }
   .contact-top {
     flex-shrink: 0;
     display: inline-flex;
@@ -57,13 +58,13 @@
     min-height: 44px;
     padding: 9px 18px;
     border-radius: 999px;
-    background: #ffd166;
-    color: #2b2410;
+    background: #fff;
+    color: #0c2766;
     font-size: 14px;
     font-weight: 700;
     text-decoration: none;
   }
-  .contact-top:hover { background: #ffdc8a; }
+  .contact-top:hover { background: #dbe9fc; }
   .contact-top:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
   /* 分類：固定在上方，捲到哪都能切換 */
@@ -89,7 +90,7 @@
     border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--surface);
-    color: #3c4b45;
+    color: #34435f;
     font: inherit;
     font-size: 14px;
     font-weight: 600;
@@ -97,7 +98,7 @@
     cursor: pointer;
   }
 
-  .tab:hover { border-color: #8fb0a5; color: var(--ink); }
+  .tab:hover { border-color: #7fa3d6; color: var(--ink); }
   .tab.active { background: var(--ink); border-color: var(--ink); color: #fff; }
   .tab:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
   .tab .cnt { font-size: 12px; font-weight: 500; opacity: 0.75; }
@@ -134,7 +135,7 @@
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
 
-  .row:hover { border-color: #8fb0a5; box-shadow: var(--shadow); }
+  .row:hover { border-color: #7fa3d6; box-shadow: var(--shadow); }
   .row .app-icon { width: 42px; height: 42px; border-radius: 11px; font-size: 22px; }
   .row-body { flex: 1; min-width: 0; }
   .row h3 { margin: 0; font-size: 15px; line-height: 1.35; }
@@ -161,7 +162,7 @@
     -webkit-line-clamp: 3;
     overflow: hidden;
     margin: 2px 0 0;
-    color: #3c4b45;
+    color: #34435f;
     font-size: 13px;
     line-height: 1.45;
   }
@@ -176,8 +177,8 @@
     padding: 8px 13px;
     border: 0;
     border-radius: 999px;
-    background: #d9ede6;
-    color: #0b5c4b;
+    background: #dbe9fc;
+    color: #124a9e;
     font: inherit;
     font-size: 13px;
     font-weight: 700;
@@ -188,7 +189,7 @@
 
   .row-btn:hover { background: var(--blue); color: #fff; }
 
-  .feat .row { padding: 16px; background: linear-gradient(180deg, #ffffff 0%, #eef7f3 100%); border-color: #9fc9bb; }
+  .feat .row { padding: 16px; background: linear-gradient(180deg, #ffffff 0%, #edf5ff 100%); border-color: #8db8ee; }
   .feat .row .app-icon { width: 54px; height: 54px; border-radius: 14px; font-size: 28px; }
   .feat .row h3 { font-size: 16px; }
 
@@ -200,7 +201,7 @@
     border: 1px solid var(--line);
     border-radius: 12px;
     background: transparent;
-    color: #0b5c4b;
+    color: #124a9e;
     font: inherit;
     font-size: 14px;
     font-weight: 600;
@@ -254,7 +255,7 @@
   }
 
   .pill.ver {
-    background: #d9ede6;
+    background: #dbe9fc;
     color: var(--blue);
   }
 
@@ -284,6 +285,11 @@
     font-weight: 700;
     text-decoration: none;
   }
+  .services { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+  .services li { padding: 4px 11px; border-radius: 999px; background: var(--surface-soft); color: #124a9e; font-size: 13px; font-weight: 600; }
+  .contact > .contact-act { flex: 0 0 auto; }
+  .contact-act p { margin-top: 8px; }
+  .contact b { color: var(--ink); user-select: all; }
   .contact a:hover { background: var(--blue); }
 
   .empty {
@@ -416,8 +422,8 @@
     margin: 16px 0 10px;
     padding: 10px 14px;
     border-radius: 12px;
-    background: #e6f2ee;
-    color: #134c40;
+    background: #e4effd;
+    color: #123c80;
     font-size: 14px;
     font-weight: 600;
   }
@@ -456,7 +462,7 @@
 
   .dl-row:hover {
     border-color: var(--blue);
-    background: #eef7f3;
+    background: #edf5ff;
   }
 
   .dl-row strong {
@@ -494,11 +500,12 @@
 
   @media (max-width: 600px) {
     .hero { gap: 8px; min-height: 80px; }
-    .mascot { width: 68px; height: 68px; margin: 0 0 -4px -8px; }
+    .team img { width: 46px; height: 46px; border-width: 2px; }
+    .team img + img { margin-left: -14px; }
     .hero-text { padding: 10px 0; }
     h1 { font-size: 20px; }
     .sync-line { margin-top: 2px; font-size: 12.5px; }
-    .contact-top { padding: 9px 14px; }
+    .contact-top { padding: 9px 13px; }
     .tabs { gap: 5px; margin: 0 -16px 8px; padding: 8px 16px; }
     .tab { flex: 1 1 0; min-width: 0; min-height: 44px; align-items: center; gap: 3px; padding: 6px 2px; border-radius: 12px; font-size: 14px; }
     .wrap { padding: 0 16px; }
@@ -527,12 +534,12 @@
 <body>
   <header>
     <div class="wrap hero">
-      <img class="mascot" src="./icons/dog-gatekeeper.png" alt="小狗波比" width="96" height="96">
+      <div class="team"><img src="./icons/doctor-matt.jpg" alt="IT 醫生 Matt" width="68" height="68"><img src="./icons/doctor-bobi.jpg" alt="波比院長" width="68" height="68"></div>
       <div class="hero-text">
         <h1>Matt 的免費小工具</h1>
-        <p class="sync-line" id="syncStatus">自己做的，歡迎拿去用</p>
+        <p class="sync-line" id="syncStatus">IT 醫生診療室</p>
       </div>
-      <a class="contact-top" href="#contact">聯絡我</a>
+      <a class="contact-top" href="https://line.me/R/ti/p/@542azjxw" target="_blank" rel="noopener">LINE 問我</a>
     </div>
   </header>
 
@@ -561,10 +568,14 @@
 
     <section class="help-box contact" id="contact" aria-label="聯絡我">
       <div>
-        <h2>聯絡我</h2>
-        <p>工具壞了、有建議，或想要什麼功能，都可以留言給我。留言在 GitHub 上，需要登入，而且是公開的，請不要寫電話或密碼。</p>
+        <h2>IT 醫生診療室</h2>
+        <p>工具有問題、有建議，或電腦、網路需要幫忙，都可以加 LINE 問我。</p>
+        <ul class="services"><li>遠端故障排除</li><li>系統配置優化</li><li>客製化建置</li><li>網路設備設定</li><li>電腦健檢維護</li></ul>
       </div>
-      <a href="https://github.com/mic1491/mic1491.github.io/issues/new" target="_blank" rel="noopener">到 GitHub 留言</a>
+      <div class="contact-act">
+        <a href="https://line.me/R/ti/p/@542azjxw" target="_blank" rel="noopener">加 LINE 諮詢</a>
+        <p>LINE ID：<b>@542azjxw</b></p>
+      </div>
     </section>
 
     <footer>
@@ -859,7 +870,7 @@
       const res = await fetch('./apps.json?t=' + Date.now());
       const data = await res.json();
       allApps = data.apps || [];
-      syncEl.textContent = `自己做的，歡迎拿去用 · ${formatDate(data.syncedAt).slice(5).replace('-', '/')} 更新`;
+      syncEl.textContent = `IT 醫生診療室 · ${formatDate(data.syncedAt).slice(5).replace('-', '/')} 更新`;
       renderTabs();
       renderGrid();
       liveCheckLatestReleases(data.owner || 'mic1491');

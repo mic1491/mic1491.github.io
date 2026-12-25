@@ -126,3 +126,11 @@ footer { padding: 24px 20px 40px; color: var(--muted); font-size: 14px; text-ali
 .video p { margin: 0 0 4px; }
 @media print { .tools, .see, .video iframe { display: none !important; } }
 figure img[src*="update-"], figure img[src*="wifi-off"] { background: #edf4fe; }
+/* 快速流程 */
+main .quick { margin: 0 0 16px; padding: 0; list-style: none; counter-reset: q; }
+.quick li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; margin: 0; padding: 11px 0; border-bottom: 1px solid var(--line); counter-increment: q; }
+.quick li::before { content: counter(q); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 700; }
+.quick b { display: block; font-size: 17px; line-height: 1.4; }
+.quick span { color: #34435f; font-size: 15px; line-height: 1.6; }
+.quick a { display: grid; place-items: center; min-width: 52px; min-height: 44px; font-size: 14px; font-weight: 700; }
+@media print { .quick a { display: none; } }

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """產生「舊 Mac 升級 macOS」教學：python3 scripts/build_old_mac_guide.py
 共通步驟只寫一份，機型不同的地方放在 MODELS，避免改了這頁忘了那頁。"""
+import hashlib
 import re
 from pathlib import Path
 
@@ -193,12 +194,12 @@ IMAC_AI = "Apple Intelligence 和 iPhone 鏡像輸出需要的硬體，這台沒
 IMAC_WIFI = "Sonoma 起舊的 Broadcom 無線驅動被移除，要有心理準備需要無線修補。"
 
 MODELS = [
-    dict(slug="macbookair62", id="MacBookAir6,2", name="MacBook Air 13 吋", year="2013 年中／2014 年初", native="Big Sur 11", date="2026-09-09",
+    dict(slug="macbookair62", q_plug="筆電要一直接著充電器。", q_warn="修補要下載檔案。裝 Sequoia 15 的話，網路先準備好，Wi-Fi 可能要修補後才能用。", id="MacBookAir6,2", name="MacBook Air 13 吋", year="2013 年中／2014 年初", native="Big Sur 11", date="2026-09-09",
          check="<p>機型識別碼必須是 <strong>MacBookAir6,2</strong>，也就是 13 吋的 2013 年中與 2014 年初款。11 吋的 MacBookAir6,1 不能混用。</p><p>這份以原廠 Intel HD Graphics 5000 為準。換過零件的話，以 OCLP 偵測到的為準。</p>",
          version=table(["系統", "這台要注意"], HASWELL_ROWS("HD 5000")) + note(LEGACY),
          prepare=["接上充電器。", "準備 USB 或 Thunderbolt 網路轉接器，修補前 Wi-Fi 可能不能用。"], patch=HASWELL_PATCH, verify=VERIFY_LAPTOP,
          sources=[("Apple：辨識 MacBook Air", "https://support.apple.com/en-ie/102869"), ("OCLP：Sequoia 注意事項", D + "SEQUOIA-DROP.html"), ("OCLP：Sonoma 注意事項", D + "SONOMA-DROP.html")]),
-    dict(slug="macbook91", id="MacBook9,1", name="MacBook 12 吋", year="2016 年初", native="Monterey 12", date="2026-10-13",
+    dict(slug="macbook91", q_plug="要用能同時充電的 USB-C 轉接器。", q_warn="只有一個 USB-C 孔，轉接器要能一邊充電、一邊接 USB。想要最穩，就留在 Monterey 12，不用裝 OCLP。", id="MacBook9,1", name="MacBook 12 吋", year="2016 年初", native="Monterey 12", date="2026-10-13",
          check="<p>機型識別碼必須是 <strong>MacBook9,1</strong>（Retina 12 吋，2016 年初）。2015 年的 MacBook8,1、2017 年的 MacBook10,1、MacBookAir9,1 都是不同機型。</p><p>這台只有<strong>一個 USB-C 孔</strong>，充電、USB、螢幕都靠它，也沒有網路孔。轉接器是安裝前一定要準備的東西。</p>"
                "<h3>現在就開不了機？先不要清除磁碟</h3><p>只要通得了電、按 Option 看得到選單，就可以先用 USB 的 EFI Boot 進去。能進原本的系統，先備份；確定要重裝，再選 Install macOS。完全沒電、沒畫面，要先檢查充電器、USB-C 孔和電池。</p>",
          version=table(["系統", "這台要注意"], [["Monterey 12", "Apple 原生支援。想要最穩，就留在這版。"], ["Ventura 13", "需要 OCLP，Intel HD 515 要顯示修補。"], ["Sonoma 14", "需要 OCLP，顯示和無線都要修補。"], ["Sequoia 15", "同樣要顯示和無線修補。記憶體只有 8 GB，先在備用磁碟試速度。"], ["Tahoe 26／Beta", "不在這份教學範圍，不要升級。"]]) + note(LEGACY),
@@ -210,19 +211,19 @@ MODELS = [
          v_full="從 OCLP 開機、進入安裝程式、選磁碟，到安裝期間多次重新啟動的順序。這台安裝時，USB-C 多埠轉接器要一直接著電源。", v_disk="把 OpenCore 安裝到內部 SSD 的 EFI，做完才能拔掉安裝 USB 開機。選磁碟時，一定要確認是這台的內部 SSD。",
          rescue=[("Wi-Fi 壞了，Root Patch 又需要網路", "用 USB-C 網路轉接器，或先在另一台電腦下載官方 OCLP 套件。不要從來路不明的網站抓驅動。"), ("看不到 USB 裡的安裝程式", "關機後重插轉接器和 USB，確認轉接器在開機前就有供電。")],
          sources=[("Apple：辨識 MacBook", "https://support.apple.com/en-gb/103257"), ("Apple：2016 年初技術規格", "https://support.apple.com/en-gb/112033"), ("OCLP：Ventura 注意事項", D + "VENTURA-DROP.html")]),
-    dict(slug="macbookpro111", id="MacBookPro11,1", name="MacBook Pro 13 吋", year="2013 年底／2014 年中", native="Big Sur 11", date="2026-09-20",
+    dict(slug="macbookpro111", q_plug="筆電要一直接著充電器。", q_warn="修補要下載檔案。裝 Sequoia 15 的話，網路先準備好，Wi-Fi 可能要修補後才能用。", id="MacBookPro11,1", name="MacBook Pro 13 吋", year="2013 年底／2014 年中", native="Big Sur 11", date="2026-09-20",
          check="<p>機型識別碼必須是 <strong>MacBookPro11,1</strong>，也就是 Retina 13 吋的 2013 年底與 2014 年中款。15 吋的 MacBookPro11,2／11,3，還有 2015 年 13 吋的 MacBookPro12,1，都不能混用。</p><p>這份以原廠 Intel Iris 顯示為準。換過零件的話，以 OCLP 偵測到的為準。</p>",
          version=table(["系統", "這台要注意"], HASWELL_ROWS("Intel Iris")) + note(LEGACY),
          prepare=["接上充電器。", "準備 USB 或 Thunderbolt 網路轉接器，修補前 Wi-Fi 可能不能用。"], patch=HASWELL_PATCH, verify=VERIFY_LAPTOP,
          sources=[("Apple：辨識 MacBook Pro", "https://support.apple.com/en-us/108052"), ("OCLP：Sequoia 注意事項", D + "SEQUOIA-DROP.html"), ("OCLP：Sonoma 注意事項", D + "SONOMA-DROP.html")]),
-    dict(slug="imac131", id="iMac13,1", name="iMac 21.5 吋", year="2012 年底", native="Catalina 10.15", date="2026-09-03",
+    dict(slug="imac131", q_plug="準備有線鍵盤、滑鼠和網路線。", q_warn="建議先裝 Sonoma 14。有 Fusion Drive 的話，先看「磁碟注意」，不要分開清除兩顆磁碟。", id="iMac13,1", name="iMac 21.5 吋", year="2012 年底", native="Catalina 10.15", date="2026-09-03",
          check="<p>機型識別碼必須是 <strong>iMac13,1</strong>。不要只看年份或外型。</p>" + table(["項目", "原廠規格"], [["螢幕", "21.5 吋，1920 × 1080"], ["處理器", "四核心 Core i5 2.7／2.9 GHz，可選 i7 3.1 GHz"], ["顯示卡", "NVIDIA GT 640M／650M，512 MB"], ["記憶體", "8 GB，可選 16 GB"], ["無線", "802.11n Wi-Fi、藍牙 4.0"], ["磁碟", "1 TB 硬碟，部分是 Fusion Drive"]]),
          version="<p><strong>建議先從 Sonoma 14 試起。</strong>真的有 App 需要 Sequoia 15，再往上測。顯示記憶體只有 512 MB，不適合太重的圖形工作。</p>" + note("這是這份教學的建議，不是官方指定的最佳版本。Ventura 13 起這台屬於 Legacy Metal，部分 App 可能不相容。" + IMAC_AI) + note("<strong>Monterey 12 也要做顯示修補。</strong>NVIDIA Kepler 從 Monterey 起就沒有原生加速，不能因為版本低於 13 就跳過。"),
          prepare=["先把 Catalina 10.15 的更新全部裝完，順便更新韌體。", "準備有線鍵盤、滑鼠和網路線。"], erase=" Fusion Drive 先看「磁碟注意」。",
          patch=["Monterey 12 起就需要 NVIDIA Kepler 顯示修補。", IMAC_WIFI, "AirDrop、接力不保證全部能用。藍牙有問題，不等於一定要換網卡。"],
          storage="<p>原廠 5400 轉硬碟很慢，常常是卡頓的主因。先用外接 USB 3 SSD 試；要換內部 SSD，請找熟悉薄型 iMac 的人，螢幕是黏住的，不要自己硬拆。</p>" + IMAC_STORAGE,
          verify=VERIFY_IMAC, rescue=IMAC_FAQ, sources=[("Apple：iMac 2012 年底技術規格", "https://support.apple.com/en-ie/112435"), ("OCLP：Monterey 顯示支援", D + "MONTEREY-DROP.html")] + IMAC_SRC),
-    dict(slug="imac171", id="iMac17,1", name="iMac 5K 27 吋", year="2015 年底", native="Monterey 12", date="2026-09-03",
+    dict(slug="imac171", q_plug="準備有線鍵盤、滑鼠和網路線。", q_warn="有 SSD、記憶體夠，可以裝 Sequoia 15。有 Fusion Drive 的話，先看「磁碟注意」，不要分開清除兩顆磁碟。", id="iMac17,1", name="iMac 5K 27 吋", year="2015 年底", native="Monterey 12", date="2026-09-03",
          check="<p>機型識別碼必須是 <strong>iMac17,1</strong>。不要只看年份或外型。</p>" + table(["項目", "原廠規格"], [["螢幕", "27 吋 5K，5120 × 2880"], ["處理器", "四核心 Core i5 3.2／3.3 GHz，可選 i7 4.0 GHz"], ["顯示卡", "AMD R9 M380／M390／M395，可選 M395X"], ["記憶體", "8 GB，四個插槽可自己換"], ["無線", "802.11ac Wi-Fi、藍牙 4.0"], ["磁碟", "硬碟、Fusion Drive 或 SSD"]]),
          version="<p><strong>有 SSD、記憶體夠，可以評估 Sequoia 15。</strong>遇到影響工作的問題，改試 Sonoma 14。想要最少修補，就留在原生的 Monterey 12。</p>" + note("這是這份教學的建議，不是官方指定的最佳版本。Ventura 13 起這台屬於 Legacy Metal，部分 App 可能不相容。" + IMAC_AI),
          prepare=["先把 Monterey 12 的更新全部裝完，順便更新韌體。", "準備有線鍵盤、滑鼠和網路線。"], erase=" Fusion Drive 先看「磁碟注意」。",
@@ -230,7 +231,7 @@ MODELS = [
          storage="<p>Fusion Drive 是 SSD 加硬碟，不能看到有 SSD 就當成全 SSD。還是很慢的話，先檢查硬碟健康和剩餘空間。</p>" + IMAC_STORAGE,
          verify=["5K 解析度正確。"] + VERIFY_IMAC, rescue=[("5K 畫面有出來，動畫還是卡", "確認是從 OpenCore 開機、Root Patch 已完成而且重開過機。不要套用其他年份 5K iMac 的特殊修正。")] + IMAC_FAQ,
          sources=[("Apple：iMac 2015 年底技術規格", "https://support.apple.com/en-ug/112035")] + IMAC_SRC),
-    dict(slug="general", id="你的 Mac 機型", name="其他機型", year="通用流程", native="查官方清單", date=CHECKED,
+    dict(slug="general", q_plug="筆電要一直接著充電器。", q_warn="每台能裝的版本和限制不同，先到「確認機型」查官方清單。", id="你的 Mac 機型", name="其他機型", year="通用流程", native="查官方清單", date=CHECKED,
          check=f"<p>這份是通用流程。先到{a(D + 'MODELS.html', 'OCLP 支援清單')}找到你的機型識別碼，看它原生最高到哪一版、有哪些限制。</p>" + note("步驟大致通用，但 <strong>OpenCore 設定不通用</strong>。USB 上的機型和你的 Mac 不同，就不要繼續，可能會開不了機。", "bad"),
          version=f"<p>先看{a(D + 'MODELS.html', '支援清單')}裡這台有沒有標註限制，再決定版本。主要工作機以穩定為先，不用追最新。</p>" + note(LEGACY),
          prepare=["筆電接上充電器；桌機避開可能停電的時候。", "先把 Apple 原生支援的更新裝完，順便更新韌體。", "準備網路線或網路轉接器，修補時可能要下載檔案。"],
@@ -239,10 +240,31 @@ MODELS = [
 ]
 
 
+def quick(steps, warn):
+    """新手版：每步一句話，右邊可以點進去看細節。"""
+    items = "".join(f'<li><div><b>{t}</b><span>{d}</span></div><a href="#{ch}" aria-label="{t}，看細節">細節</a></li>' for t, d, ch in steps)
+    return ('<p>照順序做就好。哪一步看不懂，再按右邊的「細節」。</p>'
+            f'<ol class="quick">{items}</ol>' + note("<strong>這台特別注意：</strong>" + warn) + note("不確定是哪顆磁碟，就<strong>不要按「清除」</strong>，資料會不見。", "bad"))
+
+
+def ch_quick(m):
+    model = "USB 上的機型和你的 Mac 要一樣" if m["slug"] == "general" else f"要是 {m['id']}，USB 也要是這個機型的"
+    return quick([
+        ("確認機型", f"蘋果 → 關於這台 Mac → 系統報告。{model}。", "check"),
+        ("備份，接好電源", "重要資料先存到別的地方。" + m.get("q_plug", ""), "prepare"),
+        ("用 USB 開機", "插上 USB，開機馬上按住 Option，選 <strong>EFI Boot</strong>，再選 <strong>Install macOS</strong>。", "install"),
+        ("開始安裝", "選「安裝 macOS」和原本的磁碟。要保留資料，就不要按清除。", "install"),
+        ("重開機時", "會重開好幾次。每次都選 <strong>EFI Boot</strong> → <strong>macOS Installer</strong>。", "install"),
+        ("進桌面後修補", "先關自動更新，再打開 OCLP → <strong>Post-Install Root Patch</strong>，做完重開機。", "patch"),
+        ("讓內部磁碟能開機", "OCLP → <strong>Build and Install OpenCore</strong>，選內部磁碟的 EFI，不要選到 USB。", "internal"),
+        ("拔掉 USB 試開機", "開得起來就完成了。USB 留著，以後救援用。", "verify"),
+    ], m["q_warn"])
+
+
 def chapters(m):
-    out = [("check", "確認機型", m["check"]), ("version", "選系統版本", m["version"]), ("video", "教學影片", ch_video(m)), ("prepare", "開始前準備", ch_prepare(m)), ("install", "安裝 macOS", ch_install(m))]
+    out = [("quick", "快速流程", ch_quick(m)), ("check", "確認機型", m["check"]), ("version", "選系統版本", m["version"]), ("video", "教學影片", ch_video(m)), ("prepare", "開始前準備", ch_prepare(m)), ("install", "安裝 macOS", ch_install(m))]
     if m.get("storage"):
-        out.insert(4, ("storage", "磁碟注意", m["storage"]))
+        out.insert(5, ("storage", "磁碟注意", m["storage"]))
     return out + [("patch", "進桌面後修補", ch_patch(m)), ("internal", "內部磁碟開機", ch_internal(m)), ("verify", "完成檢查", ch_verify(m)),
                   ("update", "以後怎麼更新", ch_update(m)), ("rescue", "問題與救援", ch_rescue(m)), ("sources", "資料來源", ch_sources(m))]
 
@@ -251,7 +273,16 @@ def macpro():
     """MacPro5,1 流程差很多，內容獨立放在 macpro51.html。"""
     src = (Path(__file__).resolve().parent / "macpro51.html").read_text(encoding="utf-8")
     parts = re.findall(r'<section data-id="(\w+)" data-title="([^"]+)">(.*?)</section>', src, re.S)
-    out = []
+    out = [("quick", "快速流程", quick([
+        ("確認機型和顯示卡", "要是 MacPro5,1。裝的是 RX 6600，就要先換卡，例如 RX 580。", "warning"),
+        ("備份，接好鍵盤滑鼠", "有線鍵盤、滑鼠先接 USB Hub，再接 Mac Pro。網路線也接上。", "prepare"),
+        ("檢查 BootROM", "系統報告裡要是 <strong>144.0.0.0.0</strong>，不是就先更新。", "rom"),
+        ("用 USB 開機", "開機馬上按住 Option，選 <strong>EFI Boot</strong>，再選 <strong>Install macOS Sequoia</strong>。", "install"),
+        ("安裝，中途會重開機", "要保留資料就不要按清除。每次重開都選 <strong>EFI Boot</strong> → <strong>macOS Installer</strong>。", "install"),
+        ("進桌面後修補", "先關自動更新，再打開 OCLP → <strong>Post-Install Root Patch</strong>，做完重開機。", "update"),
+        ("讓內部磁碟能開機", "OCLP → <strong>Build and Install OpenCore</strong>，選內部磁碟的 EFI，不要選到 USB。", "install"),
+        ("拔掉 USB 試開機", "開得起來就完成了。USB 留著，以後救援用。", "done"),
+    ], "按 Option 要看得到開機選單才能裝。看不到，多半是顯示卡沒有 Mac 開機畫面，先不要繼續。"))]
     for i, t, b in parts:
         if i == "video":
             b = b.replace("{{VIDEO}}", video("DyhlQjaJi2k", "這台專用", "Prepping for Sequoia, 2010 Mac Pro", "Borderline Obsolete 的英文影片，14:46，沒有中文字幕。下面整理了中文準備重點。"))
@@ -280,6 +311,10 @@ def tree(cur, chaps, base):
     return "".join(out)
 
 
+def ver(name):
+    return hashlib.md5((ROOT / name).read_bytes()).hexdigest()[:8]
+
+
 def page(title, desc, cur, chaps, main, base):
     where = f'{cur["name"]}<span id="where"></span>' if cur else "選擇機型"
     return f'''<!doctype html>
@@ -293,7 +328,7 @@ def page(title, desc, cur, chaps, main, base):
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:image" content="https://mic1491.github.io/apps/og.jpg">
-<link rel="stylesheet" href="{base}style.css">
+<link rel="stylesheet" href="{base}style.css?v={ver("style.css")}">
 </head>
 <body>
 <header><div class="wrap"><a class="back" href="{base}../../">← Matt 的作品</a><strong>舊 Mac 升級 macOS 教學</strong></div></header>
@@ -303,7 +338,7 @@ def page(title, desc, cur, chaps, main, base):
 <main>{main}</main>
 </div>
 <footer>文件整理：Matt · 非 Apple 或 Dortania 官方網站 · <a href="https://line.me/R/ti/p/@542azjxw" target="_blank" rel="noopener">卡住了？LINE 問我</a></footer>
-<script src="{base}script.js"></script>
+<script src="{base}script.js?v={ver("script.js")}"></script>
 </body>
 </html>
 '''

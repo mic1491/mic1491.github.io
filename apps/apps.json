@@ -1,7 +1,7 @@
 {
   "owner": "mic1491",
   "syncedAt": "2026-12-25T00:55:49Z",
-  "count": 34,
+  "count": 35,
   "apps": [
     {
       "repo": "LightView",
@@ -465,6 +465,48 @@
       "liveLabel": "",
       "liveNote": "",
       "story": null
+    },
+    {
+      "repo": "mac-file-share",
+      "name": "MacFileShare 區網唯讀分享",
+      "emoji": "📤",
+      "icon": "./icons/macfileshare.png",
+      "category": "desktop",
+      "featured": false,
+      "order": 11,
+      "tagline": "選好檔案或資料夾就能分享給同一個 Wi-Fi 的人，對方只能下載、不能改。",
+      "audience": "適合想臨時給同事或家人拿檔案，又怕被改到的人",
+      "highlights": [
+        "對方用瀏覽器打開網址或掃 QR Code 就能下載",
+        "可用免登入、HTTPS 帳號或 SMB 分享；SMB 會要求輸入 Mac 管理員密碼",
+        "需要 macOS 15 以上；尚未經 Apple 公證，第一次要到「隱私權與安全性」允許打開"
+      ],
+      "platforms": [
+        "macOS"
+      ],
+      "version": null,
+      "updatedAt": "",
+      "downloads": [
+        {
+          "label": "下載 Mac 版",
+          "hint": "解壓後拖進「應用程式」",
+          "os": "mac",
+          "primary": true,
+          "file": "MacFileShare-v1.0.zip",
+          "size": "0.7 MB",
+          "url": "./files/MacFileShare-v1.0.zip"
+        }
+      ],
+      "websiteUrl": null,
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false,
+      "story": {
+        "problem": "臨時要給別人幾個檔案，不想傳雲端，也不想讓對方改到原檔",
+        "users": "1.0 版，Intel 與 Apple 晶片的 Mac 共用同一個檔案；免登入模式請只在信任的網路使用"
+      }
     },
     {
       "repo": "home-photo-usb",

@@ -115,3 +115,14 @@ footer { padding: 24px 20px 40px; color: var(--muted); font-size: 14px; text-ali
   .js main > section { display: block !important; margin-bottom: 24px; }
   main { border: 0; padding: 0; }
 }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 22px !important; }
+.see, .tools button { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 16px; border: 1px solid var(--blue); border-radius: 999px; background: #fff; color: var(--blue); font: inherit; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.see { background: var(--blue); color: #fff; }
+.tools button { border-color: var(--line); color: var(--muted); font-weight: 500; }
+.video { margin: 0 0 24px; }
+.video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: #101d3a; }
+.video h3 { margin: 10px 0 4px; }
+.video h3 small { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 6px; background: var(--bg); color: var(--blue); font-size: 13px; vertical-align: 1px; }
+.video p { margin: 0 0 4px; }
+@media print { .tools, .see, .video iframe { display: none !important; } }
+figure img[src*="update-"], figure img[src*="wifi-off"] { background: #edf4fe; }

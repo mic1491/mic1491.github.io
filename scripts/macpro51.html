@@ -10,6 +10,20 @@
       </div>
       <div class="note"><strong>顯卡供電：</strong>開始安裝前，相容顯卡與正確供電應已安裝完成。安裝 macOS 的過程不需要再拆裝顯卡或電源線；不要使用 SATA 轉 PCIe，也不要自行改接未知規格的供電線。</div>
     </section>
+<section data-id="video" data-title="教學影片">
+      {{VIDEO}}
+      <h3>搭配影片觀看的準備重點</h3>
+      <ol>
+        <li>先確認 2010 Mac Pro 的 Model Identifier 為 <strong>MacPro5,1</strong>，並記錄 CPU、記憶體、顯卡、儲存裝置與目前 macOS。</li>
+        <li>在升級 Sequoia 前先處理原生韌體基線；本頁建議確認 BootROM 已到 <strong>144.0.0.0.0</strong>。</li>
+        <li>檢查顯卡是否適合 Sequoia。RX 6600 屬 Navi，受 MacPro5,1 缺少 AVX2 的限制，必須先換成 OCLP 可修補的相容卡。</li>
+        <li>確認顯卡供電、螢幕輸出與開機選單可見性，並保留原廠／Mac EFI 顯卡作韌體更新及救援。</li>
+        <li>準備獨立備份、32GB 以上 USB、空白測試 SSD、有線網路，以及 USB 2.0／3.0 Hub 與有線鍵鼠。</li>
+        <li>硬體條件通過後，先做好 OCLP 安裝碟，再依「安裝 macOS 15」的 10 個步驟啟動 Sequoia、執行 Root Patch，最後把 OpenCore 安裝到內部 EFI。</li>
+        <li>完成後測試冷開機、重啟、睡眠喚醒、顯示加速、網路、聲音與所有 USB 裝置，並保留可救援的 USB。</li>
+      </ol>
+      <div class="note"><strong>影片是準備參考，不是你這台電腦的相容性保證：</strong>影片主題雖然就是 2010 Mac Pro 與 Sequoia，但 RX 6600 仍有 AVX2 阻擋條件。實作時以 OCLP 官方相容性文件與「先看結論」為準。</div>
+    </section>
 <section data-id="prepare" data-title="開始前準備">
       <ul class="check">
         <li><strong>完整備份：</strong>Time Machine 之外，再保留一份重要資料的獨立拷貝；建議全新 SSD 乾淨安裝，不要直接覆蓋原系統。</li>
@@ -72,23 +86,8 @@
       <div class="step"><div class="num">9</div><div><h3>將 OpenCore 安裝到內部系統碟</h3><p>先在「磁碟工具」選取 macOS 15 磁碟並查看「裝置」名稱與容量，把它記下來。重新開啟 OCLP → <strong>Build and Install OpenCore</strong> → Build OpenCore → Install to disk，依剛才記錄的名稱與容量選擇<strong>內部實體磁碟</strong>，再選該磁碟的 EFI。不要選標示 External／Removable 的安裝 USB，也不要選容量約 32GB 的 USB。</p></div></div>
       <div class="step"><div class="num">10</div><div><h3>拔除 USB 並驗收</h3><p>關機後拔除安裝 USB，再開機確認能正常進入 macOS。接著測試重新啟動、睡眠喚醒、鍵鼠、聲音、Ethernet、Wi‑Fi／Bluetooth 與螢幕輸出。若拔掉 USB 後無法開機：重新插回 USB → 從 EFI Boot 啟動 macOS → 再做一次第 9 步，確認這次選的是內部系統碟而不是 USB。</p></div></div>
     </section>
-<section data-id="video" data-title="參考影片">
-      <p><a href="https://www.youtube.com/watch?v=DyhlQjaJi2k" target="_blank" rel="noopener">在 YouTube 看影片（14:46）</a></p>
-      <p class="small">影片：Borderline Obsolete〈Prepping for Sequoia, 2010 Mac Pro〉，14:46。YouTube 頁面未提供字幕；以下是依影片主題整理的中文準備重點，不是逐字稿或時間碼翻譯。</p>
-      <h3>搭配影片觀看的準備重點</h3>
-      <ol>
-        <li>先確認 2010 Mac Pro 的 Model Identifier 為 <strong>MacPro5,1</strong>，並記錄 CPU、記憶體、顯卡、儲存裝置與目前 macOS。</li>
-        <li>在升級 Sequoia 前先處理原生韌體基線；本頁建議確認 BootROM 已到 <strong>144.0.0.0.0</strong>。</li>
-        <li>檢查顯卡是否適合 Sequoia。RX 6600 屬 Navi，受 MacPro5,1 缺少 AVX2 的限制，必須先換成 OCLP 可修補的相容卡。</li>
-        <li>確認顯卡供電、螢幕輸出與開機選單可見性，並保留原廠／Mac EFI 顯卡作韌體更新及救援。</li>
-        <li>準備獨立備份、32GB 以上 USB、空白測試 SSD、有線網路，以及 USB 2.0／3.0 Hub 與有線鍵鼠。</li>
-        <li>硬體條件通過後，先做好 OCLP 安裝碟，再依「安裝 macOS 15」的 10 個步驟啟動 Sequoia、執行 Root Patch，最後把 OpenCore 安裝到內部 EFI。</li>
-        <li>完成後測試冷開機、重啟、睡眠喚醒、顯示加速、網路、聲音與所有 USB 裝置，並保留可救援的 USB。</li>
-      </ol>
-      <div class="note"><strong>影片是準備參考，不是你這台電腦的相容性保證：</strong>影片主題雖然就是 2010 Mac Pro 與 Sequoia，但 RX 6600 仍有 AVX2 阻擋條件。實作時以 OCLP 官方相容性文件與「先看結論」為準。</div>
-    </section>
 <section data-id="done" data-title="完成檢查"><ul class="todo"><li><label><input type="checkbox"><span>BootROM 是 144.0.0.0.0。</span></label></li><li><label><input type="checkbox"><span>RX 6600 已移除，換上相容顯卡。</span></label></li><li><label><input type="checkbox"><span>關機再開機成功。</span></label></li><li><label><input type="checkbox"><span>拔掉 USB 也能開機。</span></label></li><li><label><input type="checkbox"><span>Root Patch 已完成，顯示加速正常。</span></label></li><li><label><input type="checkbox"><span>鍵盤、滑鼠經 Hub 正常。</span></label></li><li><label><input type="checkbox"><span>網路線、Wi-Fi、藍牙都試過。</span></label></li><li><label><input type="checkbox"><span>救援 USB 已貼標籤，備份也確認過。</span></label></li></ul></section>
-<section data-id="trouble" data-title="更新與排錯"><p class="note bad"><strong>不要升級到 macOS Tahoe 26。</strong>查證日期 2026-12-25：OCLP 正式版是 2.5.1，支援 Tahoe 的 3.0 還在測試版。</p>
+<section data-id="trouble" data-title="更新與排錯">
       <div class="table-wrap"><table><thead><tr><th>症狀</th><th>先做什麼</th><th>不要做什麼</th></tr></thead><tbody>
         <tr><td class="danger-cell">RX 6600 在 macOS 15 黑畫面／無加速</td><td>關機，換成 OCLP 支援的顯卡後重新建置 OpenCore／執行 Root Patch。</td><td>不要繼續找 RX 6600 的 OCLP 勾選項；官方列為 non-functional。</td></tr>
         <tr><td>安裝器內鍵鼠不能用</td><td>有線鍵鼠 → USB 2.0／3.0 Hub → Mac Pro；換另一個 Hub 測試。</td><td>不要只靠 Bluetooth，也不要一直插拔同一個直接連接埠。</td></tr>

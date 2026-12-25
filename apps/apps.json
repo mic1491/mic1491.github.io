@@ -1,6 +1,6 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2026-12-25T13:15:20Z",
+  "syncedAt": "2026-12-25T15:25:18Z",
   "count": 53,
   "apps": [
     {
@@ -100,21 +100,21 @@
       "minOS": {
         "mac": "14"
       },
-      "version": "v3.0.1",
-      "updatedAt": "2026-12-18",
+      "version": "v3.0.2",
+      "updatedAt": "2026-12-25",
       "downloads": [
         {
           "label": "下載 Mac 版（通用）",
           "hint": "M 系列與 Intel 都能用",
           "os": "mac",
           "primary": true,
-          "file": "MacPulse-3.0.1-Universal.dmg",
+          "file": "MacPulse-3.0.2-Universal.dmg",
           "size": "4.9 MB",
-          "url": "https://github.com/mic1491/MacPulse-Releases/releases/download/v3.0.1/MacPulse-3.0.1-Universal.dmg"
+          "url": "https://github.com/mic1491/MacPulse-Releases/releases/download/v3.0.2/MacPulse-3.0.2-Universal.dmg"
         }
       ],
       "websiteUrl": null,
-      "releaseUrl": "https://github.com/mic1491/MacPulse-Releases/releases/tag/v3.0.1",
+      "releaseUrl": "https://github.com/mic1491/MacPulse-Releases/releases/tag/v3.0.2",
       "repoUrl": "https://github.com/mic1491/MacPulse-Releases",
       "isNew": false,
       "demo": false,

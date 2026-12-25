@@ -67,7 +67,14 @@
       "liveLabel": "",
       "liveNote": "",
       "story": null,
-      "shot": null
+      "shot": null,
+      "plain": "看圖、播影片、轉檔，一個視窗搞定",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": [],
+      "thumb": null
     },
     {
       "repo": "MacPulse-Releases",
@@ -113,7 +120,14 @@
       "liveLabel": "",
       "liveNote": "",
       "story": null,
-      "shot": null
+      "shot": null,
+      "plain": "Mac 變慢、空間不夠，一鍵整理",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": [],
+      "thumb": null
     },
     {
       "repo": "homedrop",
@@ -175,7 +189,14 @@
         "problem": "手機照片和大檔案要傳到電腦，不想經過雲端也不想插線",
         "users": "同一個 Wi-Fi 下的手機和電腦，家裡或辦公室都能用"
       },
-      "shot": "./shots/homedrop.jpg"
+      "shot": "./shots/homedrop.jpg",
+      "plain": "手機照片傳電腦，掃一下就好",
+      "thumb": "./shots/thumbs/homedrop.jpg",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "ITDoctorTurboControl",
@@ -220,7 +241,14 @@
       "liveLabel": "",
       "liveNote": "",
       "story": null,
-      "shot": null
+      "shot": null,
+      "plain": "筆電太燙、風扇太吵，幫它降溫",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": [],
+      "thumb": null
     },
     {
       "repo": "Battery-Logger-macOS",
@@ -263,7 +291,14 @@
       "liveLabel": "",
       "liveNote": "",
       "story": null,
-      "shot": null
+      "shot": null,
+      "plain": "找出筆電睡覺時偷偷耗電的原因",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": [],
+      "thumb": null
     },
     {
       "repo": "PCWatch",
@@ -300,7 +335,14 @@
         "problem": "不用一台台走去看，整間電腦教室的狀態和遠端控制在一頁完成",
         "users": "測試版，還沒在真的教室上線"
       },
-      "shot": null
+      "shot": "./shots/pcwatch.jpg",
+      "plain": "整間電腦教室，一個畫面看完",
+      "group": "it",
+      "groupOrder": 1,
+      "thumb": "./shots/thumbs/pcwatch.jpg",
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "disk-inspector",
@@ -338,7 +380,14 @@
       },
       "shot": null,
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "怕買到假硬碟、假記憶卡？先測再用",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": [],
+      "thumb": null
     },
     {
       "repo": "ITDoctorTurboLite",
@@ -387,7 +436,14 @@
       },
       "shot": null,
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "讓 Mac 安靜一點，不用改安全設定",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": [],
+      "thumb": null
     },
     {
       "repo": "FastSignalHunter",
@@ -426,7 +482,14 @@
       },
       "shot": null,
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "Wi-Fi 很慢？幫你找出卡在哪",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": [],
+      "thumb": null
     },
     {
       "repo": "linux-writer",
@@ -476,7 +539,14 @@
       },
       "shot": "./shots/linux-writer.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "做一支插上就能開機的 Linux 隨身碟",
+      "group": "it",
+      "groupOrder": 4,
+      "thumb": "./shots/thumbs/linux-writer.jpg",
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "word-equation-editor-3",
@@ -511,7 +581,14 @@
       "liveLabel": "",
       "liveNote": "",
       "story": null,
-      "shot": null
+      "shot": "./shots/word-equation-editor-3.jpg",
+      "plain": "打數學考卷，公式點一點就好",
+      "thumb": "./shots/thumbs/word-equation-editor-3.jpg",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "m-windows",
@@ -561,7 +638,14 @@
       },
       "shot": "./shots/m-windows.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "在 Mac 上也能用 Windows",
+      "group": "it",
+      "groupOrder": 3,
+      "thumb": "./shots/thumbs/m-windows.jpg",
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "NTFSBridge",
@@ -600,7 +684,14 @@
       },
       "shot": null,
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "讓 Mac 也能存檔到 Windows 硬碟",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": [],
+      "thumb": null
     },
     {
       "repo": "windows-toolkit",
@@ -650,7 +741,14 @@
       },
       "shot": null,
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "電腦重灌後的設定，勾一勾就好",
+      "group": "it",
+      "groupOrder": 7,
+      "before": "",
+      "after": "",
+      "steps": [],
+      "thumb": null
     },
     {
       "repo": "backupapp",
@@ -699,7 +797,14 @@
       },
       "shot": null,
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "重要資料夾，每天自動備份",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": [],
+      "thumb": null
     },
     {
       "repo": "ipad-sidecar-helper",
@@ -748,7 +853,14 @@
       },
       "shot": null,
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "iPad 當第二螢幕，斷線自動接回來",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": [],
+      "thumb": null
     },
     {
       "repo": "mac-file-share",
@@ -797,7 +909,14 @@
       },
       "shot": null,
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "臨時給檔案，對方只能下載、不能改",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": [],
+      "thumb": null
     },
     {
       "repo": "ltsc-builder",
@@ -847,7 +966,14 @@
       },
       "shot": "./shots/ltsc-builder.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "重灌電腦時，更新一次裝好",
+      "group": "it",
+      "groupOrder": 2,
+      "thumb": "./shots/thumbs/ltsc-builder.jpg",
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "home-photo-usb",
@@ -886,7 +1012,14 @@
       },
       "shot": null,
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "舊筆電變成家裡的相簿主機",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": [],
+      "thumb": null
     },
     {
       "repo": "image-resizer",
@@ -923,7 +1056,14 @@
       },
       "shot": "./shots/image-resizer.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "整批照片一次縮小，順便清掉重複的",
+      "group": "promo",
+      "groupOrder": 5,
+      "thumb": "./shots/thumbs/image-resizer.jpg",
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "project-dashboard",
@@ -962,7 +1102,14 @@
       },
       "shot": "./shots/demo-project-dashboard.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "電腦裡的專案，一頁找得到",
+      "group": "it",
+      "groupOrder": 6,
+      "thumb": "./shots/thumbs/project-dashboard.jpg",
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "dog-gatekeeper",
@@ -1004,9 +1151,16 @@
       "repoUrl": null,
       "isNew": false,
       "story": null,
-      "shot": null,
+      "shot": "./shots/dog-gatekeeper.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "滑社群太久，小狗來叫你休息",
+      "thumb": "./shots/thumbs/dog-gatekeeper.jpg",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "guide-windows-11-ltsc",
@@ -1038,9 +1192,16 @@
       "repoUrl": null,
       "isNew": false,
       "story": null,
-      "shot": null,
+      "shot": "./shots/guide-windows-11-ltsc.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "第一次重灌 Windows，看圖照著做",
+      "group": "it",
+      "groupOrder": 5,
+      "thumb": "./shots/thumbs/guide-windows-11-ltsc.jpg",
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "guide-old-mac",
@@ -1072,9 +1233,16 @@
       "repoUrl": null,
       "isNew": false,
       "story": null,
-      "shot": null,
+      "shot": "./shots/guide-old-mac.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "舊 Mac 別急著換，照步驟升級",
+      "thumb": "./shots/thumbs/guide-old-mac.jpg",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "album-index",
@@ -1112,7 +1280,14 @@
       },
       "shot": "./shots/demo-album-index.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "很多本相簿，整理成一頁目錄",
+      "group": "promo",
+      "groupOrder": 4,
+      "thumb": "./shots/thumbs/album-index.jpg",
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "star-adventure",
@@ -1155,7 +1330,14 @@
       "liveLabel": "",
       "liveNote": "",
       "story": null,
-      "shot": null
+      "shot": "./shots/star-adventure.jpg",
+      "thumb": "./shots/thumbs/star-adventure.jpg",
+      "plain": "",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "kart-racing-3d",
@@ -1188,7 +1370,14 @@
       "liveLabel": "",
       "liveNote": "",
       "story": null,
-      "shot": null
+      "shot": "./shots/kart-racing-3d.jpg",
+      "thumb": "./shots/thumbs/kart-racing-3d.jpg",
+      "plain": "",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "kart-monopoly-3d",
@@ -1221,7 +1410,14 @@
       "liveLabel": "",
       "liveNote": "",
       "story": null,
-      "shot": null
+      "shot": "./shots/kart-monopoly-3d.jpg",
+      "thumb": "./shots/thumbs/kart-monopoly-3d.jpg",
+      "plain": "",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "floating-isles",
@@ -1254,7 +1450,14 @@
       "liveLabel": "",
       "liveNote": "",
       "story": null,
-      "shot": null
+      "shot": "./shots/floating-isles.jpg",
+      "thumb": "./shots/thumbs/floating-isles.jpg",
+      "plain": "",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "cozy-meadow",
@@ -1287,7 +1490,14 @@
       "liveLabel": "",
       "liveNote": "",
       "story": null,
-      "shot": null
+      "shot": "./shots/cozy-meadow.jpg",
+      "thumb": "./shots/thumbs/cozy-meadow.jpg",
+      "plain": "",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "camper-trails",
@@ -1320,7 +1530,14 @@
       "liveLabel": "",
       "liveNote": "",
       "story": null,
-      "shot": null
+      "shot": "./shots/camper-trails.jpg",
+      "thumb": "./shots/thumbs/camper-trails.jpg",
+      "plain": "",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "office-boss",
@@ -1353,7 +1570,14 @@
       "liveLabel": "",
       "liveNote": "",
       "story": null,
-      "shot": null
+      "shot": "./shots/office-boss.jpg",
+      "thumb": "./shots/thumbs/office-boss.jpg",
+      "plain": "",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "sakurami-jrpg",
@@ -1384,9 +1608,16 @@
       "repoUrl": null,
       "isNew": false,
       "story": null,
-      "shot": null,
+      "shot": "./shots/sakurami-jrpg.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "thumb": "./shots/thumbs/sakurami-jrpg.jpg",
+      "plain": "",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "eagle-flight-game",
@@ -1417,9 +1648,16 @@
       "repoUrl": null,
       "isNew": false,
       "story": null,
-      "shot": null,
+      "shot": "./shots/eagle-flight-game.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "thumb": "./shots/thumbs/eagle-flight-game.jpg",
+      "plain": "",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "seaplane-flight",
@@ -1450,9 +1688,16 @@
       "repoUrl": null,
       "isNew": false,
       "story": null,
-      "shot": null,
+      "shot": "./shots/seaplane-flight.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "thumb": "./shots/thumbs/seaplane-flight.jpg",
+      "plain": "",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "iso-sketch-city",
@@ -1483,9 +1728,16 @@
       "repoUrl": null,
       "isNew": false,
       "story": null,
-      "shot": null,
+      "shot": "./shots/iso-sketch-city.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "thumb": "./shots/thumbs/iso-sketch-city.jpg",
+      "plain": "",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "pixel-life",
@@ -1516,9 +1768,16 @@
       "repoUrl": null,
       "isNew": false,
       "story": null,
-      "shot": null,
+      "shot": "./shots/pixel-life.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "thumb": "./shots/thumbs/pixel-life.jpg",
+      "plain": "",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "tower-deck",
@@ -1551,7 +1810,14 @@
       "story": null,
       "shot": "./shots/tower-deck.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "thumb": "./shots/thumbs/tower-deck.jpg",
+      "plain": "",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "moon-shop",
@@ -1584,7 +1850,14 @@
       "story": null,
       "shot": "./shots/moon-shop.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "thumb": "./shots/thumbs/moon-shop.jpg",
+      "plain": "",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "night-survivor",
@@ -1617,7 +1890,14 @@
       "story": null,
       "shot": "./shots/night-survivor.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "thumb": "./shots/thumbs/night-survivor.jpg",
+      "plain": "",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "lighthouse",
@@ -1650,7 +1930,14 @@
       "story": null,
       "shot": "./shots/lighthouse.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "thumb": "./shots/thumbs/lighthouse.jpg",
+      "plain": "",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "fighter",
@@ -1681,9 +1968,16 @@
       "repoUrl": null,
       "isNew": false,
       "story": null,
-      "shot": null,
+      "shot": "./shots/fighter.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "thumb": "./shots/thumbs/fighter.jpg",
+      "plain": "",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "demo-school-portal",
@@ -1721,7 +2015,14 @@
       },
       "shot": "./shots/demo-school-portal.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "好幾套系統，從一頁進去",
+      "thumb": "./shots/thumbs/demo-school-portal.jpg",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "demo-portal",
@@ -1759,7 +2060,14 @@
       },
       "shot": "./shots/demo-portal.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "雲端檔案好找、好上傳",
+      "thumb": "./shots/thumbs/demo-portal.jpg",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "demo-gallery",
@@ -1797,7 +2105,14 @@
       },
       "shot": "./shots/demo-gallery.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "活動照片變相簿，手機就能分享",
+      "group": "promo",
+      "groupOrder": 2,
+      "thumb": "./shots/thumbs/demo-gallery.jpg",
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "demo-clean",
@@ -1835,7 +2150,19 @@
       },
       "shot": "./shots/demo-clean.jpg",
       "case": "掃區問題，一路追到結案",
-      "caseOrder": 1
+      "caseOrder": 1,
+      "plain": "掃區問題，一路追到結案",
+      "before": "巡查、通知、複查散在各處，問題常沒下文",
+      "after": "每個問題都看得到進度，逾期可以催",
+      "steps": [
+        "掃碼評分",
+        "通知導師",
+        "拍照回報",
+        "複查結案"
+      ],
+      "thumb": "./shots/thumbs/demo-clean.jpg",
+      "group": "",
+      "groupOrder": 0
     },
     {
       "repo": "sunny-classbook",
@@ -1870,7 +2197,14 @@
       "story": null,
       "shot": "./shots/sunny-classbook.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "紙本聯絡簿，搬到手機上",
+      "thumb": "./shots/thumbs/sunny-classbook.jpg",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "demo-kiosk",
@@ -1908,7 +2242,19 @@
       },
       "shot": "./shots/demo-kiosk.jpg",
       "case": "圖書館不用再手抄登記",
-      "caseOrder": 2
+      "caseOrder": 2,
+      "plain": "圖書館不用再手抄登記",
+      "before": "手抄簽到表，學生一直來玩也難管",
+      "after": "櫃台一頁管理，鐘響自動鎖電腦",
+      "steps": [
+        "櫃台登記",
+        "電腦解鎖",
+        "開始計時",
+        "鐘響自動鎖"
+      ],
+      "thumb": "./shots/thumbs/demo-kiosk.jpg",
+      "group": "",
+      "groupOrder": 0
     },
     {
       "repo": "demo-booking",
@@ -1946,7 +2292,19 @@
       },
       "shot": "./shots/demo-booking.jpg",
       "case": "手機就能預約空堂",
-      "caseOrder": 3
+      "caseOrder": 3,
+      "plain": "手機就能預約空堂",
+      "before": "紙本登記，看不到還剩幾組名額",
+      "after": "名額即時更新，額滿自動擋下",
+      "steps": [
+        "選日期",
+        "選節次",
+        "送出預約",
+        "自己查詢取消"
+      ],
+      "thumb": "./shots/thumbs/demo-booking.jpg",
+      "group": "",
+      "groupOrder": 0
     },
     {
       "repo": "demo-site-mover",
@@ -1984,7 +2342,14 @@
       },
       "shot": "./shots/demo-site-mover.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "換新網站，內容不用一頁一頁搬",
+      "thumb": "./shots/thumbs/demo-site-mover.jpg",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "demo-photo-grabber",
@@ -2022,7 +2387,14 @@
       },
       "shot": "./shots/demo-photo-grabber.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "活動照片一次下載，檔名自動取好",
+      "group": "promo",
+      "groupOrder": 3,
+      "thumb": "./shots/thumbs/demo-photo-grabber.jpg",
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "demo-honor-roll",
@@ -2060,7 +2432,14 @@
       },
       "shot": "./shots/demo-honor-roll.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "貼上名單，自動排成榜單海報",
+      "group": "promo",
+      "groupOrder": 1,
+      "thumb": "./shots/thumbs/demo-honor-roll.jpg",
+      "before": "",
+      "after": "",
+      "steps": []
     },
     {
       "repo": "demo-club",
@@ -2099,7 +2478,14 @@
       },
       "shot": "./shots/demo-club.jpg",
       "case": "",
-      "caseOrder": 0
+      "caseOrder": 0,
+      "plain": "選社團、排志願，線上完成",
+      "thumb": "./shots/thumbs/demo-club.jpg",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": []
     }
   ]
 }

@@ -332,6 +332,23 @@
   .case-body > div { flex: 1; min-width: 0; }
   .case h3 { margin: 0; font-size: 16px; line-height: 1.4; }
   .case p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .cases.small { grid-template-columns: repeat(auto-fill, minmax(min(176px, 100%), 1fr)); }
+  .case-body > .row-acts { flex: none; }
+  .case img { aspect-ratio: 8 / 5; }
+  .small .case { display: flex; flex-direction: column; }
+  .small .case-body { flex: 1; flex-direction: column; align-items: stretch; padding: 10px 12px 12px; }
+  .small .case h3 { font-size: 15px; }
+  .st { margin-left: 6px; color: #8a4b00; font-weight: 600; white-space: nowrap; }
+  .flow { padding: 0 14px 14px; }
+  .flow p { display: flex; gap: 8px; margin: 0 0 5px; color: #4a5b7a; font-size: 13.5px; line-height: 1.5; }
+  .flow p b { flex: none; align-self: flex-start; padding: 0 7px; border-radius: 6px; background: #e6eaf1; color: #4a5b7a; font-size: 12px; line-height: 20px; }
+  .flow .now { color: var(--ink); font-weight: 600; }
+  .flow .now b { background: #dff3e4; color: #1f5c31; }
+  .flow ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 10px 0 0; padding: 0; list-style: none; }
+  .flow li { position: relative; display: grid; place-items: center; min-height: 40px; padding: 4px 2px; border-radius: 8px; background: var(--surface-soft); color: #124a9e; font-size: 12px; font-weight: 700; line-height: 1.3; text-align: center; text-wrap: balance; }
+  .flow li + li::before { content: "›"; position: absolute; left: -9px; top: 50%; transform: translateY(-50%); color: #5b7fb5; font-size: 15px; }
+  .plain { margin: 14px 0 0; color: var(--ink); font-size: 18px; font-weight: 700; line-height: 1.4; }
+  .tech { margin: 0 0 10px; color: var(--muted); font-size: 12.5px; }
   .skills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
   .skills li { padding: 3px 10px; border-radius: 6px; background: #0c2766; color: #fff; font-size: 13px; font-weight: 600; }
 
@@ -606,8 +623,13 @@
     /* 手機：左圖右字，三個作品一眼看完 */
     .cases { gap: 8px; }
     .case { display: flex; align-items: center; }
-    .case img { flex: 0 0 116px; width: 116px; aspect-ratio: auto; height: 84px; }
-    .case-body { flex: 1; min-width: 0; padding: 8px 10px; }
+    .case img { flex: 0 0 116px; width: 116px; aspect-ratio: auto; height: auto; min-height: 84px; align-self: stretch; }
+    .small .case { flex-direction: row; align-items: stretch; }
+    .small .case-body { flex-direction: row; align-items: center; }
+    .case-body, .small .case-body { flex: 1; min-width: 0; padding: 8px 10px; }
+    .hero-case { flex-wrap: wrap; }
+    .hero-case .case-body { flex: 1 1 0; }
+    .flow { flex: 1 0 100%; padding: 10px 12px 12px; }
     .case h3 { font-size: 15px; }
     .skills li { font-size: 12px; padding: 3px 8px; }
     /* 手機：證書各一行 */
@@ -632,6 +654,12 @@
     .dl-row small { overflow-wrap: anywhere; }
     .wrap { padding: 0 16px; }
     .rows { gap: 8px; }
+  }
+  @media (max-width: 360px) {
+    .case img { flex-basis: 84px; width: 84px; }
+    .small .case-body { gap: 8px; padding: 8px; }
+    .small .row-acts .row-btn { padding: 10px 8px; }
+    .case p { overflow-wrap: anywhere; }
   }
 </style>
 </head>
@@ -709,7 +737,7 @@
 (() => {
   const CATEGORY_LABELS = {
     all: '全部',
-    cloud: '學校系統 · GAS 專案',
+    cloud: '學校與辦公室系統',
     desktop: '電腦工具',
     web: '網頁工具',
     game: '網頁遊戲'
@@ -754,8 +782,21 @@
     return (app.platforms || []).map(p => {
       if (p === 'macOS') return `<span class="os">macOS${min.mac ? ` ${esc(min.mac)}+` : ''}</span>`;
       if (p === 'Windows') return `<span class="os win">Windows${min.win ? ` ${esc(min.win)}+` : ''}</span>`;
-      return `<span>${esc(p)}</span>`;
-    });
+      return PLAIN_TAG[p] === '' ? '' : `<span>${esc(PLAIN_TAG[p] || p)}</span>`;
+    }).filter(Boolean);
+  }
+
+  // 技術名稱不放在外面，移到介紹最下面給懂的人看
+  const PLAIN_TAG = { 'GAS': '', 'Node.js': '', 'Vercel': '', 'Firebase': '', '網頁': '免安裝', '網頁工具': '免安裝', '網頁教學': '圖解教學', '網頁遊戲': '免安裝', '假資料展示': '示範版', 'Chrome 擴充功能': 'Chrome 外掛' };
+  const techOf = app => (app.platforms || []).filter(p => PLAIN_TAG[p] === '');
+  const title = app => app.plain || app.name;
+  // 還在測試、還不能下載的，外面就先講清楚
+  function stateTag(app) {
+    const t = `${app.tagline}${(app.story || {}).users || ''}`;
+    if (/尚未啟用/.test(t)) return '尚未啟用';
+    if (/封閉試辦/.test((app.platforms || []).join())) return '';
+    if (/測試版/.test(t)) return '測試版';
+    return '';
   }
 
   // 有幾個系統就放幾顆下載按鈕，按鈕上直接寫系統；其他檔案在介紹裡
@@ -790,8 +831,40 @@
     `).join('');
   }
 
+  // 有畫面的用圖卡：大字講用途，小字是工具名稱
+  function renderCard(app) {
+    const st = stateTag(app);
+    const game = app.category === 'game';
+    return `
+      <article class="case">
+        <img src="${esc(app.thumb || app.shot)}" alt="" width="480" height="300" loading="lazy">
+        <div class="case-body">
+          <div><h3><button class="row-open" type="button" data-open="${esc(app.repo)}" aria-haspopup="dialog">${esc(title(app))}</button></h3><p>${esc(game ? app.tagline : app.name)}${st ? `<b class="st">${st}</b>` : ''}</p></div>
+          <div class="row-acts">${mainAction(app)}</div>
+        </div>
+      </article>`;
+  }
+
+  // 代表作：原本怎樣、現在怎樣、怎麼用
+  function renderHero(app) {
+    return `
+      <article class="case hero-case">
+        <img src="${esc(app.thumb || app.shot)}" alt="" width="480" height="300">
+        <div class="case-body">
+          <div><h3><button class="row-open" type="button" data-open="${esc(app.repo)}" aria-haspopup="dialog">${esc(title(app))}</button></h3><p>${esc(app.name)}</p></div>
+          <div class="row-acts">${mainAction(app)}</div>
+        </div>
+        <div class="flow">
+          <p><b>原本</b>${esc(app.before)}</p>
+          <p class="now"><b>現在</b>${esc(app.after)}</p>
+          <ol>${(app.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+        </div>
+      </article>`;
+  }
+
   function renderRow(app, compact) {
     const meta = osTags(app);
+    if (stateTag(app)) meta.push(`<span>${stateTag(app)}</span>`);
     const ver = v => esc(/^v/i.test(v) ? v : 'v' + v);
     const older = (app.downloads || []).find(d => d.ver);
     if (app.version) meta.push(`<span>${ver(app.version)}${older ? `（Windows 版 ${ver(older.ver)}）` : ''}</span>`);
@@ -800,8 +873,8 @@
       <article class="row">
         ${renderIcon(app)}
         <div class="row-body">
-          <h3><button class="row-open" type="button" data-open="${esc(app.repo)}" aria-haspopup="dialog">${esc(app.name)}</button></h3>
-          <p class="row-tag">${esc(compact && app.short || app.tagline)}</p>
+          <h3><button class="row-open" type="button" data-open="${esc(app.repo)}" aria-haspopup="dialog">${esc(title(app))}</button></h3>
+          <p class="row-tag">${esc(app.plain ? app.name : app.tagline)}</p>
           ${compact ? '' : `<p class="row-meta">${meta.join('')}</p>`}
         </div>
         <div class="row-acts">${mainAction(app, compact)}</div>
@@ -810,35 +883,22 @@
 
   const COOP = '<p class="coop">學校或單位也想要一套？可以照你們的流程調整。 <a href="https://line.me/R/ti/p/@542azjxw" target="_blank" rel="noopener">LINE 合作接洽 ↗</a></p>';
 
-  // 學校系統放在同一區：前幾個附畫面，其他用小卡片
-  function renderSchool(title, list) {
-    const cases = list.filter(a => a.case);
-    const rest = list.filter(a => !a.case);
-    return `
-      <section class="sec" id="sec-cloud">
-        <div class="sec-head"><h2>${esc(title)}</h2><span>${list.length} 個，都能試用（假資料）</span></div>
-        <div class="cases">${cases.map(a => `
-          <article class="case">
-            <img src="${esc(a.shot)}" alt="" width="1000" height="625">
-            <div class="case-body">
-              <div><h3><button class="row-open" type="button" data-open="${esc(a.repo)}" aria-haspopup="dialog">${esc(a.case)}</button></h3><p>${esc(a.name)}</p></div>
-              ${mainAction(a)}
-            </div>
-          </article>`).join('')}</div>
-        <div class="rows">${rest.map(a => renderRow(a)).join('')}</div>
-        ${COOP}
-      </section>`;
-  }
+  const SUB = { case: '真的解決過的問題，都能打開試用', promo: '做活動、發公告用得到', cloud: '都能打開試用，內容是示範資料', it: '管很多台電腦、重灌時用' };
 
-  function renderSection(key, title, list, limit) {
+  function renderSection(key, heading, list, limit) {
     const open = !limit || expanded.has(key) || list.length <= limit;
     const shown = open ? list : list.slice(0, limit);
+    const pics = key === 'featured' ? [] : shown.filter(a => a.thumb || a.shot);
+    const rows = shown.filter(a => !pics.includes(a));
+    const body = key === 'case'
+      ? `<div class="cases heroes">${shown.map(renderHero).join('')}</div>`
+      : `${pics.length ? `<div class="cases small">${pics.map(renderCard).join('')}</div>` : ''}${rows.length ? `<div class="rows">${rows.map(a => renderRow(a, key === 'featured')).join('')}</div>` : ''}`;
     return `
       <section class="sec ${key === 'featured' ? 'feat' : ''}" id="sec-${key}">
-        <div class="sec-head"><h2>${esc(title)}</h2><span>${list.length} 個</span></div>
-        <div class="rows">${shown.map(a => renderRow(a, key === 'featured')).join('')}</div>
+        <div class="sec-head"><h2>${esc(heading)}</h2><span>${SUB[key] || `${list.length} 個`}</span></div>
+        ${body}
         ${limit && list.length > limit ? `<button class="more" type="button" data-more="${key}" aria-expanded="${open}">${open ? '收合' : `顯示全部 ${list.length} 個`}</button>` : ''}
-        ${list.every(a => a.category === 'cloud') ? COOP : ''}
+        ${key !== 'case' && list.every(a => a.category === 'cloud') ? COOP : ''}
       </section>`;
   }
 
@@ -846,21 +906,28 @@
   function groups() {
     const known = Object.keys(CATEGORY_LABELS).filter(k => k !== 'all');
     const cases = allApps.filter(a => a.case).sort((a, b) => a.caseOrder - b.caseOrder);
-    // 還不能下載或試用的排到後面
-    const ready = a => (a.websiteUrl || (a.downloads || []).length ? 0 : 1);
-    const rest = allApps.filter(a => !a.featured && !a.case).sort((a, b) => ready(a) - ready(b));
+    // 有畫面的排前面，還不能下載或試用的排到後面
+    const ready = a => (a.websiteUrl || (a.downloads || []).length ? 0 : 2) + (a.thumb || a.shot ? 0 : 1);
+    const pick = g => allApps.filter(a => a.group === g && !a.case && !a.featured).sort((a, b) => a.groupOrder - b.groupOrder);
+    const rest = allApps.filter(a => !a.featured && !a.case && !['promo', 'it'].includes(a.group)).sort((a, b) => ready(a) - ready(b));
+    const cat = k => [k, CATEGORY_LABELS[k], k === 'game' ? allApps.filter(a => a.category === 'game') : rest.filter(a => a.category === k)];
     return [
-      ['cloud', CATEGORY_LABELS.cloud, [...cases, ...rest.filter(a => a.category === 'cloud')]],
+      ['case', '代表作', cases],
+      ['promo', '活動與宣傳工具', pick('promo')],
+      cat('cloud'),
       ['featured', '免費工具推薦', allApps.filter(a => a.featured)],
-      ...known.filter(k => k !== 'cloud').map(k => [k, CATEGORY_LABELS[k], rest.filter(a => a.category === k)]),
+      cat('desktop'),
+      cat('web'),
+      ['it', '給資訊人員', pick('it')],
+      cat('game'),
       ['others', '其他', rest.filter(a => !known.includes(a.category))]
     ].filter(g => g[2].length);
   }
 
   function renderTree() {
-    treeEl.innerHTML = groups().map(([key, title, list], i) => `
-      <details${i < 1 ? ' open' : ''} data-key="${key}">
-        <summary>${esc(title)}<span>${list.length}</span></summary>
+    treeEl.innerHTML = groups().map(([key, heading, list], i) => `
+      <details${i < 3 ? ' open' : ''} data-key="${key}">
+        <summary>${esc(heading)}<span>${list.length}</span></summary>
         <ul>${list.map(a => `<li><button type="button" data-open="${esc(a.repo)}" aria-haspopup="dialog">${esc(a.name)}</button></li>`).join('')}</ul>
       </details>`).join('') + '<a class="tree-link" href="#contact">聯絡我</a>';
   }
@@ -881,14 +948,15 @@
       return;
     }
 
-    const parts = groups().map(([key, title, items]) => key === 'cloud' ? renderSchool(title, items) : renderSection(key, title, items, key === 'featured' ? 0 : key === 'game' ? 3 : PREVIEW));
+    const LIMIT = { desktop: PREVIEW, it: 5, game: 5 };
+    const parts = groups().map(([key, heading, items]) => renderSection(key, heading, items, LIMIT[key] || 0));
     gridEl.innerHTML = parts.join('');
   }
 
   function renderStory(app) {
     const s = app.story;
     if (!s || (!s.problem && !s.users)) return '';
-    return `<div class="story">${s.problem ? `<div><b>解決：</b>${esc(s.problem)}</div>` : ''}${s.users ? `<div><b>誰在用：</b>${esc(s.users)}</div>` : ''}</div>`;
+    return `<div class="story">${s.problem ? `<div><b>解決：</b>${esc(s.problem)}</div>` : ''}${s.users ? `<div><b>${/版|自用|目前|自己/.test(s.users) ? '目前狀況' : '給誰用'}：</b>${esc(s.users)}</div>` : ''}</div>`;
   }
 
   function openModal(repoName, from) {
@@ -909,8 +977,8 @@
     const webRow = app.websiteUrl ? `
       <a class="dl-row" href="${esc(app.websiteUrl)}" target="_blank" rel="noopener">
         <div>
-          <strong>${app.category === 'game' ? '免下載，打開網頁直接玩' : (app.category === 'cloud' || app.demo) ? '試用展示版（假資料）' : '前往專屬網頁'}</strong>
-          <small>${esc(app.websiteUrl)}</small>
+          <strong>${app.category === 'game' ? '免下載，打開網頁直接玩' : (app.category === 'cloud' || app.demo) ? '打開示範版試用' : '前往專屬網頁'}</strong>
+          <small>${app.category === 'cloud' || app.demo ? '不用安裝，內容是示範資料，可以放心按' : '用瀏覽器打開就可以'}</small>
         </div>
         <span class="dl-arrow">開啟 ↗</span>
       </a>
@@ -940,15 +1008,17 @@
         </div>
         <button class="modal-close" type="button" id="modalCloseBtn" aria-label="關閉">×</button>
       </div>
-      <p style="margin:14px 0 0;color:#3a3a3c;font-size:15px;">${esc(app.tagline)}</p>
+      ${app.plain ? `<p class="plain">${esc(app.plain)}</p>` : ''}
+      <p style="margin:${app.plain ? 2 : 14}px 0 0;color:#3a3a3c;font-size:15px;">${esc(app.tagline)}</p>
       ${app.shot ? `<img class="shot" src="${esc(app.shot)}" alt="${esc(app.name)} 的畫面" width="1000" height="625">` : ''}
       <div class="dl-list">${dlRows}${webRow}${liveRow}</div>
       ${renderStory(app)}
       ${app.audience ? `<div class="audience">💡 ${esc(app.audience)}</div>` : ''}
       ${highlights ? `<ul class="highlights">${highlights}</ul>` : ''}
+      ${techOf(app).length ? `<p class="tech">使用技術：${esc(techOf(app).join('、'))}</p>` : ''}
       ${app.category === 'cloud' ? COOP : ''}
       <div class="modal-foot">
-        <span>${app.repoUrl ? '版本會隨 GitHub 自動保持最新' : app.category === 'cloud' ? '展示版使用假資料，不連正式系統' : '由 Matt 製作'}</span>
+        <span>${app.repoUrl ? '這裡會自動換成最新版' : app.category === 'cloud' ? '示範資料，不會動到真的系統' : '由 Matt 製作'}</span>
         <button class="copy-link" type="button" aria-live="polite">複製這個工具的連結</button>
         ${app.repoUrl ? `<a href="${esc(app.releaseUrl || app.repoUrl)}" target="_blank" rel="noopener">前往 GitHub 頁面 ↗</a>` : ''}
       </div>

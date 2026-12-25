@@ -37,7 +37,10 @@
           "size": "2.2 MB",
           "url": "./files/dog-gatekeeper-1.0.0.zip"
         }
-      ]
+      ],
+      "plain": "滑社群太久，小狗來叫你休息",
+      "thumb": "./shots/thumbs/dog-gatekeeper.jpg",
+      "shot": "./shots/dog-gatekeeper.jpg"
     },
     {
       "id": "guide-windows-11-ltsc",
@@ -55,7 +58,12 @@
         "每個關鍵畫面都有示意圖，會刪資料的步驟特別標紅",
         "不含製作 USB，並需自備合法授權"
       ],
-      "websiteUrl": "./guides/windows-11-ltsc/"
+      "websiteUrl": "./guides/windows-11-ltsc/",
+      "plain": "第一次重灌 Windows，看圖照著做",
+      "group": "it",
+      "groupOrder": 5,
+      "thumb": "./shots/thumbs/guide-windows-11-ltsc.jpg",
+      "shot": "./shots/guide-windows-11-ltsc.jpg"
     },
     {
       "id": "guide-old-mac",
@@ -73,7 +81,10 @@
         "從選版本、安裝、修補到救援，手機上也有目錄可以跳",
         "使用社群工具，不是 Apple 官方支援，動手前請先備份"
       ],
-      "websiteUrl": "./guides/old-mac/"
+      "websiteUrl": "./guides/old-mac/",
+      "plain": "舊 Mac 別急著換，照步驟升級",
+      "thumb": "./shots/thumbs/guide-old-mac.jpg",
+      "shot": "./shots/guide-old-mac.jpg"
     },
     {
       "id": "sakurami-jrpg",
@@ -90,7 +101,9 @@
         "街道、咖啡廳、神社多個場景，還有日夜變化",
         "手機有虛擬方向鍵，也能切換視角"
       ],
-      "websiteUrl": "./play/sakurami-jrpg/"
+      "websiteUrl": "./play/sakurami-jrpg/",
+      "thumb": "./shots/thumbs/sakurami-jrpg.jpg",
+      "shot": "./shots/sakurami-jrpg.jpg"
     },
     {
       "id": "eagle-flight-game",
@@ -107,7 +120,9 @@
         "第三人稱 3D 飛行，可切換視角",
         "需要電腦鍵盤操作"
       ],
-      "websiteUrl": "./play/eagle-flight-game/"
+      "websiteUrl": "./play/eagle-flight-game/",
+      "thumb": "./shots/thumbs/eagle-flight-game.jpg",
+      "shot": "./shots/eagle-flight-game.jpg"
     },
     {
       "id": "seaplane-flight",
@@ -124,7 +139,9 @@
         "油門、襟翼、俯仰、滾轉都能控制",
         "四種天色可切換，需要電腦鍵盤操作"
       ],
-      "websiteUrl": "./play/seaplane-ai-flight/"
+      "websiteUrl": "./play/seaplane-ai-flight/",
+      "thumb": "./shots/thumbs/seaplane-flight.jpg",
+      "shot": "./shots/seaplane-flight.jpg"
     },
     {
       "id": "iso-sketch-city",
@@ -141,7 +158,9 @@
         "四季、跨年夜、午後雷陣雨可切換",
         "也能搜尋任意地址產生街區，可存圖"
       ],
-      "websiteUrl": "./play/iso-sketch-city/"
+      "websiteUrl": "./play/iso-sketch-city/",
+      "thumb": "./shots/thumbs/iso-sketch-city.jpg",
+      "shot": "./shots/iso-sketch-city.jpg"
     },
     {
       "id": "pixel-life",
@@ -158,7 +177,9 @@
         "點家具，小人就會自己走過去",
         "免安裝，打開就能玩"
       ],
-      "websiteUrl": "./play/pixel-life/"
+      "websiteUrl": "./play/pixel-life/",
+      "thumb": "./shots/thumbs/pixel-life.jpg",
+      "shot": "./shots/pixel-life.jpg"
     },
     {
       "id": "demo-portal",
@@ -184,7 +205,9 @@
         "problem": "教學和行政檔案散落在各處雲端硬碟，老師常找不到",
         "users": "全校教職員用學校帳號找檔案，處室管理者負責上傳"
       },
-      "shot": "./shots/demo-portal.jpg"
+      "shot": "./shots/demo-portal.jpg",
+      "plain": "雲端檔案好找、好上傳",
+      "thumb": "./shots/thumbs/demo-portal.jpg"
     },
     {
       "id": "demo-gallery",
@@ -210,7 +233,11 @@
         "problem": "活動照片又多又散，難找也難管理",
         "users": "學生、教職員和家長看活動相簿，老師分帳號上傳"
       },
-      "shot": "./shots/demo-gallery.jpg"
+      "shot": "./shots/demo-gallery.jpg",
+      "plain": "活動照片變相簿，手機就能分享",
+      "group": "promo",
+      "groupOrder": 2,
+      "thumb": "./shots/thumbs/demo-gallery.jpg"
     },
     {
       "id": "sunny-classbook",
@@ -230,7 +257,9 @@
         "展示版可切換家長、學生、老師、管理者身分，資料都是範例"
       ],
       "websiteUrl": "https://sunny-classbook-alpha.vercel.app/demo.html",
-      "shot": "./shots/sunny-classbook.jpg"
+      "shot": "./shots/sunny-classbook.jpg",
+      "plain": "紙本聯絡簿，搬到手機上",
+      "thumb": "./shots/thumbs/sunny-classbook.jpg"
     },
     {
       "id": "demo-kiosk",
@@ -256,7 +285,17 @@
       },
       "shot": "./shots/demo-kiosk.jpg",
       "case": "圖書館不用再手抄登記",
-      "caseOrder": 2
+      "caseOrder": 2,
+      "plain": "圖書館不用再手抄登記",
+      "before": "手抄簽到表，學生一直來玩也難管",
+      "after": "櫃台一頁管理，鐘響自動鎖電腦",
+      "steps": [
+        "櫃台登記",
+        "電腦解鎖",
+        "開始計時",
+        "鐘響自動鎖"
+      ],
+      "thumb": "./shots/thumbs/demo-kiosk.jpg"
     },
     {
       "id": "demo-booking",
@@ -282,7 +321,17 @@
       },
       "shot": "./shots/demo-booking.jpg",
       "case": "手機就能預約空堂",
-      "caseOrder": 3
+      "caseOrder": 3,
+      "plain": "手機就能預約空堂",
+      "before": "紙本登記，看不到還剩幾組名額",
+      "after": "名額即時更新，額滿自動擋下",
+      "steps": [
+        "選日期",
+        "選節次",
+        "送出預約",
+        "自己查詢取消"
+      ],
+      "thumb": "./shots/thumbs/demo-booking.jpg"
     },
     {
       "id": "demo-school-portal",
@@ -306,7 +355,9 @@
         "problem": "好幾套校務系統各有各的網址，集中到一頁直接點",
         "users": "全校師生的系統入口，由學務處維護"
       },
-      "shot": "./shots/demo-school-portal.jpg"
+      "shot": "./shots/demo-school-portal.jpg",
+      "plain": "好幾套系統，從一頁進去",
+      "thumb": "./shots/thumbs/demo-school-portal.jpg"
     },
     {
       "id": "disk-inspector",
@@ -328,7 +379,8 @@
       "story": {
         "problem": "買 SSD、記憶卡怕被偷換料或買到擴容假卡，以前要裝好幾套工具才查得出來",
         "users": "測試版，Mac 和 Windows 都能跑，安裝檔還在準備"
-      }
+      },
+      "plain": "怕買到假硬碟、假記憶卡？先測再用"
     },
     {
       "id": "ITDoctorTurboLite",
@@ -363,7 +415,8 @@
       ],
       "minOS": {
         "mac": "13"
-      }
+      },
+      "plain": "讓 Mac 安靜一點，不用改安全設定"
     },
     {
       "id": "FastSignalHunter",
@@ -387,7 +440,8 @@
       },
       "minOS": {
         "mac": "13"
-      }
+      },
+      "plain": "Wi-Fi 很慢？幫你找出卡在哪"
     },
     {
       "id": "NTFSBridge",
@@ -411,7 +465,8 @@
       },
       "minOS": {
         "mac": "26"
-      }
+      },
+      "plain": "讓 Mac 也能存檔到 Windows 硬碟"
     },
     {
       "id": "home-photo-usb",
@@ -435,7 +490,8 @@
       },
       "minOS": {
         "mac": "14"
-      }
+      },
+      "plain": "舊筆電變成家裡的相簿主機"
     },
     {
       "id": "mac-file-share",
@@ -471,7 +527,8 @@
       ],
       "minOS": {
         "mac": "15"
-      }
+      },
+      "plain": "臨時給檔案，對方只能下載、不能改"
     },
     {
       "id": "backupapp",
@@ -507,7 +564,8 @@
       ],
       "minOS": {
         "mac": "13"
-      }
+      },
+      "plain": "重要資料夾，每天自動備份"
     },
     {
       "id": "demo-clean",
@@ -533,7 +591,17 @@
       },
       "shot": "./shots/demo-clean.jpg",
       "case": "掃區問題，一路追到結案",
-      "caseOrder": 1
+      "caseOrder": 1,
+      "plain": "掃區問題，一路追到結案",
+      "before": "巡查、通知、複查散在各處，問題常沒下文",
+      "after": "每個問題都看得到進度，逾期可以催",
+      "steps": [
+        "掃碼評分",
+        "通知導師",
+        "拍照回報",
+        "複查結案"
+      ],
+      "thumb": "./shots/thumbs/demo-clean.jpg"
     },
     {
       "id": "demo-club",
@@ -558,7 +626,9 @@
         "problem": "紙本志願單要人工收集、統計和分發",
         "users": "為學生和社團承辦人員設計"
       },
-      "shot": "./shots/demo-club.jpg"
+      "shot": "./shots/demo-club.jpg",
+      "plain": "選社團、排志願，線上完成",
+      "thumb": "./shots/thumbs/demo-club.jpg"
     },
     {
       "id": "image-resizer",
@@ -581,7 +651,11 @@
         "problem": "照片又大又重複，一張一張整理太花時間",
         "users": "測試版，安裝檔還在準備"
       },
-      "shot": "./shots/image-resizer.jpg"
+      "shot": "./shots/image-resizer.jpg",
+      "plain": "整批照片一次縮小，順便清掉重複的",
+      "group": "promo",
+      "groupOrder": 5,
+      "thumb": "./shots/thumbs/image-resizer.jpg"
     },
     {
       "id": "project-dashboard",
@@ -607,7 +681,11 @@
         "problem": "專案散在很多資料夾，找不到也常忘記備份",
         "users": "我自己用來管理專案；程式用 Python 寫，不用另裝套件"
       },
-      "shot": "./shots/demo-project-dashboard.jpg"
+      "shot": "./shots/demo-project-dashboard.jpg",
+      "plain": "電腦裡的專案，一頁找得到",
+      "group": "it",
+      "groupOrder": 6,
+      "thumb": "./shots/thumbs/project-dashboard.jpg"
     },
     {
       "id": "album-index",
@@ -632,7 +710,11 @@
         "problem": "分享連結散在各處，新增相簿後還要手動改網頁",
         "users": "為要公開大量活動相簿的單位設計"
       },
-      "shot": "./shots/demo-album-index.jpg"
+      "shot": "./shots/demo-album-index.jpg",
+      "plain": "很多本相簿，整理成一頁目錄",
+      "group": "promo",
+      "groupOrder": 4,
+      "thumb": "./shots/thumbs/album-index.jpg"
     },
     {
       "id": "linux-writer",
@@ -671,7 +753,11 @@
           "size": "5.9 MB",
           "url": "./files/Linux-Writer-v0.6.1-Intel.zip"
         }
-      ]
+      ],
+      "plain": "做一支插上就能開機的 Linux 隨身碟",
+      "group": "it",
+      "groupOrder": 4,
+      "thumb": "./shots/thumbs/linux-writer.jpg"
     },
     {
       "id": "ipad-sidecar-helper",
@@ -706,7 +792,8 @@
           "size": "35 KB",
           "url": "./files/iPad-Sidecar-Helper-v1.2.0.zip"
         }
-      ]
+      ],
+      "plain": "iPad 當第二螢幕，斷線自動接回來"
     },
     {
       "id": "m-windows",
@@ -745,7 +832,11 @@
           "size": "3.8 MB",
           "url": "./files/M-Windows-Beta.zip"
         }
-      ]
+      ],
+      "plain": "在 Mac 上也能用 Windows",
+      "group": "it",
+      "groupOrder": 3,
+      "thumb": "./shots/thumbs/m-windows.jpg"
     },
     {
       "id": "windows-toolkit",
@@ -781,7 +872,10 @@
           "size": "50 KB",
           "url": "./files/Windows-Toolkit-v1.3.3.zip"
         }
-      ]
+      ],
+      "plain": "電腦重灌後的設定，勾一勾就好",
+      "group": "it",
+      "groupOrder": 7
     },
     {
       "id": "ltsc-builder",
@@ -820,7 +914,11 @@
           "size": "7 KB",
           "url": "./files/Windows11-LTSC-ISO-Builder-v1.0.zip"
         }
-      ]
+      ],
+      "plain": "重灌電腦時，更新一次裝好",
+      "group": "it",
+      "groupOrder": 2,
+      "thumb": "./shots/thumbs/ltsc-builder.jpg"
     },
     {
       "id": "demo-site-mover",
@@ -844,7 +942,9 @@
       "story": {
         "problem": "換網站時，上百個頁面和附件要一個一個搬",
         "users": "為負責搬遷學校網站的資訊人員設計"
-      }
+      },
+      "plain": "換新網站，內容不用一頁一頁搬",
+      "thumb": "./shots/thumbs/demo-site-mover.jpg"
     },
     {
       "id": "demo-photo-grabber",
@@ -868,7 +968,11 @@
       "story": {
         "problem": "網站照片要一張一張存，檔名又都是數字",
         "users": "為整理活動照片的承辦人員設計"
-      }
+      },
+      "plain": "活動照片一次下載，檔名自動取好",
+      "group": "promo",
+      "groupOrder": 3,
+      "thumb": "./shots/thumbs/demo-photo-grabber.jpg"
     },
     {
       "id": "demo-honor-roll",
@@ -892,7 +996,11 @@
       "story": {
         "problem": "上百人的榜單手動排版很慢，改一個字又要重排",
         "users": "為製作榜單的承辦人員設計"
-      }
+      },
+      "plain": "貼上名單，自動排成榜單海報",
+      "group": "promo",
+      "groupOrder": 1,
+      "thumb": "./shots/thumbs/demo-honor-roll.jpg"
     },
     {
       "id": "tower-deck",
@@ -910,7 +1018,8 @@
         "滑鼠就能玩，手機請橫放"
       ],
       "websiteUrl": "./play/tower-deck/",
-      "shot": "./shots/tower-deck.jpg"
+      "shot": "./shots/tower-deck.jpg",
+      "thumb": "./shots/thumbs/tower-deck.jpg"
     },
     {
       "id": "moon-shop",
@@ -928,7 +1037,8 @@
         "需要電腦鍵盤操作"
       ],
       "websiteUrl": "./play/moon-shop/",
-      "shot": "./shots/moon-shop.jpg"
+      "shot": "./shots/moon-shop.jpg",
+      "thumb": "./shots/thumbs/moon-shop.jpg"
     },
     {
       "id": "night-survivor",
@@ -946,7 +1056,8 @@
         "需要電腦鍵盤操作"
       ],
       "websiteUrl": "./play/night-survivor/",
-      "shot": "./shots/night-survivor.jpg"
+      "shot": "./shots/night-survivor.jpg",
+      "thumb": "./shots/thumbs/night-survivor.jpg"
     },
     {
       "id": "lighthouse",
@@ -964,7 +1075,8 @@
         "需要電腦鍵盤和滑鼠"
       ],
       "websiteUrl": "./play/lighthouse/",
-      "shot": "./shots/lighthouse.jpg"
+      "shot": "./shots/lighthouse.jpg",
+      "thumb": "./shots/thumbs/lighthouse.jpg"
     },
     {
       "id": "fighter",
@@ -981,7 +1093,9 @@
         "連打、重擊、氣彈、防禦和奧義都有",
         "需要電腦鍵盤操作"
       ],
-      "websiteUrl": "https://mic1491.github.io/floating-isles/fighter/"
+      "websiteUrl": "https://mic1491.github.io/floating-isles/fighter/",
+      "thumb": "./shots/thumbs/fighter.jpg",
+      "shot": "./shots/fighter.jpg"
     }
   ],
   "overrides": {
@@ -1007,7 +1121,8 @@
       "minOS": {
         "mac": "13"
       },
-      "short": "看圖、播影片、轉檔，一個視窗搞定"
+      "short": "看圖、播影片、轉檔，一個視窗搞定",
+      "plain": "看圖、播影片、轉檔，一個視窗搞定"
     },
     "MacPulse-Releases": {
       "displayName": "MacPulse 健康管家",
@@ -1028,7 +1143,8 @@
       "minOS": {
         "mac": "14"
       },
-      "short": "清空間、刪軟體、抓假記憶卡"
+      "short": "清空間、刪軟體、抓假記憶卡",
+      "plain": "Mac 變慢、空間不夠，一鍵整理"
     },
     "homedrop": {
       "displayName": "HomeDrop 區網傳檔",
@@ -1074,7 +1190,9 @@
         }
       ],
       "short": "掃 QR Code，手機電腦互傳大檔",
-      "shot": "./shots/homedrop.jpg"
+      "shot": "./shots/homedrop.jpg",
+      "plain": "手機照片傳電腦，掃一下就好",
+      "thumb": "./shots/thumbs/homedrop.jpg"
     },
     "ITDoctorTurboControl": {
       "displayName": "IT Doctor 電腦降溫",
@@ -1093,7 +1211,8 @@
       ],
       "minOS": {
         "mac": "13"
-      }
+      },
+      "plain": "筆電太燙、風扇太吵，幫它降溫"
     },
     "Battery-Logger-macOS": {
       "displayName": "Battery Logger 電池紀錄",
@@ -1109,7 +1228,8 @@
       "highlights": [
         "自動追蹤睡眠耗電與半夜被喚醒的原因",
         "幫你抓出偷吃電的兇手，延長外出續航"
-      ]
+      ],
+      "plain": "找出筆電睡覺時偷偷耗電的原因"
     },
     "PCWatch": {
       "displayName": "PCWatch 電腦監控",
@@ -1131,7 +1251,12 @@
       "story": {
         "problem": "不用一台台走去看，整間電腦教室的狀態和遠端控制在一頁完成",
         "users": "測試版，還沒在真的教室上線"
-      }
+      },
+      "plain": "整間電腦教室，一個畫面看完",
+      "group": "it",
+      "groupOrder": 1,
+      "thumb": "./shots/thumbs/pcwatch.jpg",
+      "shot": "./shots/pcwatch.jpg"
     },
     "word-equation-editor-3": {
       "displayName": "Word 方程式編輯器 3.0",
@@ -1149,7 +1274,10 @@
         "經典 Equation Editor 3.0 操作介面，點一下就插入分數、根號、積分",
         "支援 Word for Mac、Windows 與網頁版，免裝複雜環境"
       ],
-      "websiteUrl": "https://mic1491.github.io/word-equation-editor-3/"
+      "websiteUrl": "https://mic1491.github.io/word-equation-editor-3/",
+      "plain": "打數學考卷，公式點一點就好",
+      "thumb": "./shots/thumbs/word-equation-editor-3.jpg",
+      "shot": "./shots/word-equation-editor-3.jpg"
     },
     "star-adventure": {
       "displayName": "星星大冒險",
@@ -1165,7 +1293,9 @@
         "免安裝，手機電腦點開就玩",
         "收集星星、挑戰關卡，操作超簡單"
       ],
-      "websiteUrl": "https://mic1491.github.io/star-adventure/"
+      "websiteUrl": "https://mic1491.github.io/star-adventure/",
+      "thumb": "./shots/thumbs/star-adventure.jpg",
+      "shot": "./shots/star-adventure.jpg"
     },
     "kart-racing-3d": {
       "displayName": "跑跑積木卡丁車 3D",
@@ -1181,7 +1311,9 @@
         "內建 3D 畫面、音效與音樂，不用裝遊戲主程式",
         "支援 4 人區網連線一起比賽"
       ],
-      "websiteUrl": "https://mic1491.github.io/kart-racing-3d/"
+      "websiteUrl": "https://mic1491.github.io/kart-racing-3d/",
+      "thumb": "./shots/thumbs/kart-racing-3d.jpg",
+      "shot": "./shots/kart-racing-3d.jpg"
     },
     "kart-monopoly-3d": {
       "displayName": "積木卡丁大富翁 3D",
@@ -1197,7 +1329,9 @@
         "免下載安裝，點開就能開局",
         "立體積木棋盤風格，輕鬆好上手"
       ],
-      "websiteUrl": "https://mic1491.github.io/kart-monopoly-3d/"
+      "websiteUrl": "https://mic1491.github.io/kart-monopoly-3d/",
+      "thumb": "./shots/thumbs/kart-monopoly-3d.jpg",
+      "shot": "./shots/kart-monopoly-3d.jpg"
     },
     "floating-isles": {
       "displayName": "浮光群島",
@@ -1213,7 +1347,9 @@
         "電腦與手機瀏覽器都能直接試玩",
         "免安裝，目前持續更新中"
       ],
-      "websiteUrl": "https://mic1491.github.io/floating-isles/"
+      "websiteUrl": "https://mic1491.github.io/floating-isles/",
+      "thumb": "./shots/thumbs/floating-isles.jpg",
+      "shot": "./shots/floating-isles.jpg"
     },
     "cozy-meadow": {
       "displayName": "小草原日記",
@@ -1229,7 +1365,9 @@
         "Q 版可愛畫風，操作非常直覺",
         "瀏覽器點開即可散步體驗"
       ],
-      "websiteUrl": "https://mic1491.github.io/cozy-meadow/"
+      "websiteUrl": "https://mic1491.github.io/cozy-meadow/",
+      "thumb": "./shots/thumbs/cozy-meadow.jpg",
+      "shot": "./shots/cozy-meadow.jpg"
     },
     "camper-trails": {
       "displayName": "露營車旅行",
@@ -1244,7 +1382,9 @@
       "highlights": [
         "單一網頁檔免安裝，選台喜歡的露營車就出發",
         "可以找營地車露、釣魚，帶著毛孩一起探險"
-      ]
+      ],
+      "thumb": "./shots/thumbs/camper-trails.jpg",
+      "shot": "./shots/camper-trails.jpg"
     },
     "office-boss": {
       "displayName": "動物老闆待辦遊戲",
@@ -1259,7 +1399,9 @@
       "highlights": [
         "把待辦派給動物員工，現實中做完就按下完成",
         "邊完成工作邊升級辦公室，療癒又有成就感"
-      ]
+      ],
+      "thumb": "./shots/thumbs/office-boss.jpg",
+      "shot": "./shots/office-boss.jpg"
     },
     "disk-inspector": {
       "displayName": "Disk Inspector 硬碟健檢",

@@ -215,6 +215,14 @@ def guess_category(repo: dict, has_downloads: bool) -> str:
     return "desktop"
 
 
+# 給一般人看的白話標題、分組、縮圖和流程，原樣帶到頁面
+def plain_fields(src: dict) -> dict:
+    return {
+        "plain": src.get("plain", ""), "group": src.get("group", ""), "groupOrder": src.get("groupOrder", 0),
+        "before": src.get("before", ""), "after": src.get("after", ""), "steps": src.get("steps", []), "thumb": src.get("thumb"),
+    }
+
+
 def extra_apps(catalog: dict) -> list[dict]:
     return [{
         "repo": x["id"], "name": x["displayName"], "emoji": x.get("emoji", "☁️"), "icon": x.get("icon"),
@@ -223,7 +231,7 @@ def extra_apps(catalog: dict) -> list[dict]:
         "platforms": x.get("platforms", []), "minOS": x.get("minOS", {}), "demo": bool(x.get("demo")), "version": None, "updatedAt": "", "downloads": x.get("downloads", []),
         "websiteUrl": x.get("websiteUrl"), "liveUrl": x.get("liveUrl"), "liveNote": x.get("liveNote", ""),
         "releaseUrl": None, "repoUrl": None, "isNew": False, "story": x.get("story"), "shot": x.get("shot"),
-        "case": x.get("case", ""), "caseOrder": x.get("caseOrder", 0),
+        "case": x.get("case", ""), "caseOrder": x.get("caseOrder", 0), **plain_fields(x),
     } for x in catalog.get("extras", [])]
 
 
@@ -320,6 +328,7 @@ def main():
             "liveNote": ov.get("liveNote", ""),
             "story": ov.get("story"),
             "shot": ov.get("shot"),
+            **plain_fields(ov),
         })
 
     # 沒有公開 repo 的雲端 / GAS 系統：直接用 catalog.json 的 extras

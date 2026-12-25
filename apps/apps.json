@@ -1,7 +1,7 @@
 {
   "owner": "mic1491",
   "syncedAt": "2026-12-24T22:34:31Z",
-  "count": 31,
+  "count": 33,
   "apps": [
     {
       "repo": "LightView",
@@ -498,6 +498,64 @@
         }
       ],
       "websiteUrl": null,
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false,
+      "story": null
+    },
+    {
+      "repo": "guide-windows-11-ltsc",
+      "name": "Windows 11 LTSC 安裝教學",
+      "emoji": "🪟",
+      "icon": null,
+      "category": "web",
+      "featured": false,
+      "order": 13,
+      "tagline": "安裝 USB 做好之後，從開機選單一路帶你裝到桌面的圖解步驟。",
+      "audience": "適合第一次自己重灌 Windows、怕按錯鍵或選錯硬碟的人",
+      "highlights": [
+        "常見品牌的開機選單、BIOS 按鍵整理成一張表",
+        "每個關鍵畫面都有示意圖，會刪資料的步驟特別標紅",
+        "不含製作 USB，並需自備合法授權"
+      ],
+      "platforms": [
+        "網頁教學"
+      ],
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "./guides/windows-11-ltsc/",
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false,
+      "story": null
+    },
+    {
+      "repo": "guide-macpro51-sequoia",
+      "name": "MacPro5,1 安裝 macOS 15 教學",
+      "emoji": "🧰",
+      "icon": null,
+      "category": "web",
+      "featured": false,
+      "order": 14,
+      "tagline": "2010～2012 年的 Mac Pro 想裝 macOS 15，先看顯卡能不能用，再照步驟做。",
+      "audience": "適合手上有 MacPro5,1、想繼續用下去的進階使用者",
+      "highlights": [
+        "開頭就說清楚 RX 6600 為什麼不能用、該換哪種顯卡",
+        "BootROM 檢查、USB Hub 接法、安裝與修補共 10 個步驟",
+        "使用社群工具，非 Apple 官方支援，動手前請先備份"
+      ],
+      "platforms": [
+        "網頁教學"
+      ],
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "./guides/macpro51-sequoia/",
       "liveUrl": null,
       "liveNote": "",
       "releaseUrl": null,

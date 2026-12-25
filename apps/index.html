@@ -793,7 +793,12 @@
   const MODE = { job: 'job', client: 'client' }[new URLSearchParams(location.search).get('for')] || '';
   const LINE = 'https://line.me/R/ti/p/@542azjxw';
   function applyMode() {
-    if (!MODE) return;
+    if (!MODE) {
+      // 一般版：給想找工具的人，程式放最前面
+      document.querySelector('#about h1').innerHTML = '<span>自己做的小工具，</span><span>下載就能用</span>';
+      document.querySelector('#about h1 + p').textContent = '我是 Matt。看圖、傳檔、清空間、備份，我把自己用得到的做成工具，也做網頁遊戲和學校用的系統。電腦、網路、印表機出問題，也能處理。';
+      return;
+    }
     document.documentElement.dataset.mode = MODE;
     const contact = document.getElementById('contact');
     contact.querySelector('p').textContent = MODE === 'job'
@@ -819,8 +824,6 @@
         <li><b>活動與宣傳</b>榜單海報、活動相簿、照片整理</li>
         <li><b>電腦與網路</b>故障排除、設備設定、健檢維護、舊 Mac 升級</li></ul>
         <h2>怎麼合作</h2><div class="flow in-modal"><ol><li>LINE 說需求</li><li>看示範版</li><li>談範圍費用</li><li>製作試用</li></ol></div></div>`;
-      about.querySelector('h1').innerHTML = '<span>告訴我哪裡麻煩，</span><span>我幫你做成系統</span>';
-      about.querySelector('h1 + p').textContent = '我是 Matt。登記、預約、巡查、整理照片，這些每天重複的事，都能變成手機或電腦上點一點就好。';
       cta.querySelector('.main').textContent = 'LINE 說說你的需求';
       cta.after(lead);
     }
@@ -908,7 +911,8 @@
   function renderTabs() {
     const counts = { all: allApps.length, desktop: 0, web: 0, guide: 0, game: 0, cloud: 0 };
     allApps.forEach(a => { if (counts[a.category] !== undefined) counts[a.category]++; });
-    tabsEl.innerHTML = Object.keys(CATEGORY_LABELS).map(key => `
+    const cats = MODE ? Object.keys(CATEGORY_LABELS) : ['all', 'desktop', 'web', 'game', 'guide', 'cloud'];
+    tabsEl.innerHTML = cats.map(key => `
       <button type="button" class="tab ${activeCat === key ? 'active' : ''}" data-cat="${key}" aria-pressed="${activeCat === key}" aria-label="${CATEGORY_LABELS[key]}，${counts[key]} 個">
         ${TAB_LABELS[key]}<span class="cnt">${counts[key]}</span>
       </button>
@@ -973,26 +977,29 @@
 
   // 找工作版：先看代表作、學校系統、資訊工具
   const JOB = ['case', 'cloud', 'promo', 'guide', 'it', 'featured', 'desktop', 'web', 'game', 'others'];
+  const ANY = ['featured', 'desktop', 'web', 'game', 'guide', 'case', 'promo', 'cloud', 'it', 'others'];
   // 兩個入口各自只先放這幾區，其他收在「其他作品」
   const MAIN = { job: ['case', 'cloud', 'promo', 'guide', 'it'], client: ['case', 'promo', 'cloud', 'featured'] }[MODE];
+  // 一般版只有電腦工具直接攤開
+  const OPEN = MAIN || ['desktop'];
   const HEAD = {
     job: { case: ['代表作', '需求、設計、開發、維護都由我負責'], it: ['維護電腦用的工具', '管很多台電腦、重灌時用'], guide: ['我寫的教學', '把複雜步驟寫到別人看得懂'] },
     client: { case: ['這些麻煩，我解決過', '你也有類似的，可以照你的流程做'], promo: ['活動、宣傳可以這樣省時間', '都是現成示範，可以改成你要的'], cloud: ['學校、單位常用的系統', '內容是示範資料，放心按'], featured: ['先免費試用我的工具', '好用再找我'] }
   }[MODE] || {};
   // 後面這幾區先收成一行，點了才展開
-  const FOLD = { desktop: '降溫、電池、備份、傳檔', guide: '舊 Mac 升級、重灌 Windows', web: '方程式、休息提醒', it: '電腦教室、重灌、開機碟', game: '免安裝，打開就玩' };
+  const FOLD = { desktop: '降溫、電池、備份、傳檔', guide: '舊 Mac 升級、重灌 Windows', web: '方程式、休息提醒', promo: '榜單海報、相簿、照片下載', cloud: '校務入口、聯絡簿、選課', it: '電腦教室、重灌、開機碟', game: '免安裝，打開就玩' };
 
   function renderSection(key, heading, list, limit) {
     const own = HEAD[key];
     if (own) heading = own[0];
     const sub = own ? own[1] : SUB[key];
-    if (FOLD[key] && !(MAIN && MAIN.includes(key)) && !expanded.has(key)) {
+    if (FOLD[key] && !OPEN.includes(key) && !expanded.has(key)) {
       return `
       <section class="fold" id="sec-${key}">
         <button class="more" type="button" data-more="${key}" aria-expanded="false"><b>${esc(heading)}</b><span>${list.length} 個<i>．${FOLD[key]}</i></span></button>
       </section>`;
     }
-    if (FOLD[key] && !(MAIN && MAIN.includes(key))) limit = 1;
+    if (FOLD[key] && !OPEN.includes(key)) limit = 1;
     const open = !limit || expanded.has(key) || list.length <= limit;
     const shown = open ? list : list.slice(0, limit);
     const pics = key === 'featured' ? [] : shown.filter(a => a.thumb || a.shot);
@@ -1029,7 +1036,10 @@
       ['it', '給資訊人員', pick('it')],
       cat('game'),
       ['others', '其他', rest.filter(a => !known.includes(a.category))]
-    ].filter(g => g[2].length).sort((a, b) => MODE === 'job' ? JOB.indexOf(a[0]) - JOB.indexOf(b[0]) : 0);
+    ].filter(g => g[2].length).sort((a, b) => {
+      const order = MODE === 'job' ? JOB : MODE ? [] : ANY;
+      return order.indexOf(a[0]) - order.indexOf(b[0]);
+    });
   }
 
   function renderTree() {
@@ -1057,7 +1067,7 @@
     }
 
     // 手機每區先放 3 個，其他按一下再展開
-    const LIMIT = phone.matches ? { promo: 3, cloud: 3, it: 3 } : MODE === 'job' ? { it: 5 } : {};
+    const LIMIT = phone.matches ? { desktop: 3, ...(MODE ? { promo: 3, cloud: 3, it: 3 } : {}) } : MODE === 'job' ? { it: 5 } : { desktop: 6 };
     const all = groups();
     const draw = list => list.map(([key, heading, items]) => renderSection(key, heading, items, LIMIT[key] || 0));
     if (MAIN) {

@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="theme-color" content="#0c2766">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Matt 製作的免費電腦工具、網頁工具與小遊戲總覽。點一下就下載或直接開，有新版本會自動更新。">
+<meta name="description" content="學校系統開發與資訊維護。把紙本登記、預約、公告，變成手機就能用的系統，可以直接試用。">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_TW">
-<meta property="og:title" content="Matt 的免費小工具">
-<meta property="og:description" content="電腦不舒服？來掛 IT 醫生的號。免費電腦工具、學校系統和網頁小遊戲。">
+<meta property="og:title" content="Matt 的作品集｜學校系統開發・資訊維護">
+<meta property="og:description" content="學校系統開發與資訊維護。把紙本登記、預約、公告，變成手機就能用的系統，可以直接試用。">
 <meta property="og:url" content="https://mic1491.github.io/apps/">
 <meta property="og:image" content="https://mic1491.github.io/apps/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<title>Matt 的免費小工具｜一鍵下載・自動更新</title>
+<title>Matt 的作品集｜學校系統開發・資訊維護</title>
 <style>
   :root {
     --bg: #d5e6fa;
@@ -308,17 +308,28 @@
   .contact b { color: var(--ink); user-select: all; }
   .contact a:hover { background: var(--blue); }
 
-  .certs .in { padding: 0; border: 0; align-self: center; }
-  .shot { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; margin: 12px 0 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); }
-  .copy-link { padding: 6px 0; border: 0; background: none; color: #124a9e; font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; }
-
   /* 學校系統底下的小小合作接洽 */
   .coop { margin: 10px 0 0; color: #34435f; font-size: 13px; line-height: 1.5; }
   .coop a { display: inline-block; padding: 6px 0; color: #124a9e; font-weight: 700; white-space: nowrap; }
-  .in-link { display: inline-block; padding: 6px 0; color: #124a9e; font-size: 14px; font-weight: 700; }
+  .brand { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.25; }
   .about { margin: 0 0 22px; }
   .about p { max-width: 46em; margin: 0; font-size: 15px; line-height: 1.7; }
-  .about strong { font-size: 17px; }
+  .about h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.35; }
+  .about h1 span { display: inline-block; }
+  .about .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 16px; }
+  .cta a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border: 1px solid #1557b8; border-radius: 999px; color: #124a9e; font-size: 15px; font-weight: 700; text-decoration: none; }
+  .cta .main { background: #0c2766; border-color: #0c2766; color: #fff; }
+  .cta a:hover { background: #1557b8; color: #fff; }
+
+  /* 代表作品：成果當標題，附實際畫面 */
+  .cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 12px; }
+  .case { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+  .case:hover { border-color: #7fa3d6; box-shadow: var(--shadow); }
+  .case img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; background: var(--surface-soft); }
+  .case-body { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+  .case-body > div { flex: 1; min-width: 0; }
+  .case h3 { margin: 0; font-size: 16px; line-height: 1.4; }
+  .case p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
   .skills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
   .skills li { padding: 3px 10px; border-radius: 6px; background: #0c2766; color: #fff; font-size: 13px; font-weight: 600; }
 
@@ -571,7 +582,15 @@
     .rows { gap: 8px; }
     .about { margin: 6px 0 18px; }
     .about p { font-size: 14px; line-height: 1.6; }
-    .about strong { font-size: 15px; }
+    .brand { font-size: 19px; }
+    .about h1 { font-size: 22px; }
+    .about .cta { margin: 12px 0; }
+    /* 手機：左圖右字，三個作品一眼看完 */
+    .cases { gap: 8px; }
+    .case { display: flex; align-items: center; }
+    .case img { flex: 0 0 116px; width: 116px; aspect-ratio: auto; height: 84px; }
+    .case-body { flex: 1; min-width: 0; padding: 8px 10px; }
+    .case h3 { font-size: 15px; }
     .skills li { font-size: 12px; padding: 3px 8px; }
     /* 手機：證書各一行 */
     .certs { margin-top: 10px; }
@@ -601,10 +620,10 @@
     <div class="wrap hero">
       <div class="team"><img src="./icons/doctor-matt.jpg" alt="IT 醫生 Matt" width="68" height="68"><img src="./icons/doctor-bobi.jpg" alt="波比院長" width="68" height="68"></div>
       <div class="hero-text">
-        <h1>Matt 的免費小工具</h1>
+        <p class="brand">Matt 的作品集</p>
         <p class="sync-line" id="syncStatus">IT 醫生診療室</p>
       </div>
-      <a class="contact-top" href="https://line.me/R/ti/p/@542azjxw" target="_blank" rel="noopener">LINE 問我</a>
+      <a class="contact-top" href="https://line.me/R/ti/p/@542azjxw" target="_blank" rel="noopener">合作接洽</a>
     </div>
   </header>
 
@@ -615,9 +634,11 @@
     <nav class="tree" id="tree" aria-label="工具目錄"></nav>
     <div>
     <section class="about" id="about" aria-label="關於我">
-      <p><strong>電腦不舒服？來掛 IT 醫生的號。</strong><br>我是 Matt，主治當機、斷網、印表機鬧脾氣。常見的毛病，我寫成小工具，免費領藥。</p>
-      <ul class="skills" aria-label="專長"><li>Mac／Windows 疑難排解</li><li>網路與設備設定</li><li>校園系統開發</li><li>AI：Claude、Codex、Antigravity</li></ul>
-      <ul class="certs" aria-label="證書"><li><b>Google AI Professional Certificate</b><span>2026 年 5 月<i>取得</i></span></li><li><b>Gemini Certified Faculty</b><span><i>Google for Education，有效</i>至 2029 年 9 月</span></li><li class="in"><a class="in-link" href="https://www.linkedin.com/in/matt-tseng-020682128" target="_blank" rel="noopener">LinkedIn 個人檔案 ↗</a></li></ul>
+      <h1><span>把學校的紙本流程，</span><span>變成手機就能用的系統</span></h1>
+      <p>我是 Matt。登記、預約、找檔案、發聯絡簿，我都做成了系統，下面可以直接試用。電腦、網路、印表機出問題，也能處理。</p>
+      <p class="cta"><a class="main" href="https://line.me/R/ti/p/@542azjxw" target="_blank" rel="noopener">LINE 合作接洽</a><a href="https://www.linkedin.com/in/matt-tseng-020682128" target="_blank" rel="noopener">LinkedIn ↗</a></p>
+      <ul class="skills" aria-label="專長"><li>校園系統開發</li><li>Mac／Windows 疑難排解</li><li>網路與設備設定</li><li>AI：Claude、Codex、Antigravity</li></ul>
+      <ul class="certs" aria-label="證書"><li><b>Google AI Professional Certificate</b><span>2026 年 5 月<i>取得</i></span></li><li><b>Gemini Certified Faculty</b><span><i>Google for Education，有效</i>至 2029 年 9 月</span></li></ul>
     </section>
     <main id="grid"></main>
 
@@ -634,7 +655,7 @@
         </div>
         <div class="help-item">
           <h3>🌐 網頁工具 / 小遊戲</h3>
-          <p>完全不用下載！按「<b>打開</b>」、「<b>玩</b>」或「<b>試玩</b>」，就能在電腦或手機的瀏覽器直接使用。</p>
+          <p>完全不用下載！按「<b>打開</b>」、「<b>玩</b>」或「<b>試用</b>」，就能在電腦或手機的瀏覽器直接使用。</p>
         </div>
       </div>
     </section>
@@ -734,7 +755,7 @@
     if (dls[0]) return link(dls[0].url, '下載', `下載 ${app.name}`);
     if (app.websiteUrl) {
       const demo = app.category === 'cloud' || app.demo;
-      return link(app.websiteUrl, demo ? '試玩' : '打開', `${demo ? '試玩' : '打開'} ${app.name}`, true);
+      return link(app.websiteUrl, demo ? '試用' : '打開', `${demo ? '試用' : '打開'} ${app.name}`, true);
     }
     return `<button class="row-btn" type="button" data-open="${esc(app.repo)}" aria-label="看 ${esc(app.name)} 的介紹">介紹</button>`;
   }
@@ -769,6 +790,21 @@
 
   const COOP = '<p class="coop">學校或單位也想要一套？可以照你們的流程調整。 <a href="https://line.me/R/ti/p/@542azjxw" target="_blank" rel="noopener">LINE 合作接洽 ↗</a></p>';
 
+  function renderCases(list) {
+    return `
+      <section class="sec" id="sec-case">
+        <div class="sec-head"><h2>代表作品</h2><span>在學校實際用過，展示版是假資料</span></div>
+        <div class="cases">${list.map(a => `
+          <article class="case">
+            <img src="${esc(a.shot)}" alt="" width="1000" height="625">
+            <div class="case-body">
+              <div><h3><button class="row-open" type="button" data-open="${esc(a.repo)}" aria-haspopup="dialog">${esc(a.case)}</button></h3><p>${esc(a.name)}</p></div>
+              ${mainAction(a)}
+            </div>
+          </article>`).join('')}</div>
+      </section>`;
+  }
+
   function renderSection(key, title, list, limit) {
     const open = !limit || expanded.has(key) || list.length <= limit;
     const shown = open ? list : list.slice(0, limit);
@@ -784,10 +820,15 @@
   // 依頁面上的順序分組，左側選單和清單共用
   function groups() {
     const known = Object.keys(CATEGORY_LABELS).filter(k => k !== 'all');
-    const rest = allApps.filter(a => !a.featured);
+    const cases = allApps.filter(a => a.case).sort((a, b) => a.caseOrder - b.caseOrder);
+    // 還不能下載或試用的排到後面
+    const ready = a => (a.websiteUrl || (a.downloads || []).length ? 0 : 1);
+    const rest = allApps.filter(a => !a.featured && !a.case).sort((a, b) => ready(a) - ready(b));
     return [
-      ['featured', '推薦', allApps.filter(a => a.featured)],
-      ...known.map(k => [k, CATEGORY_LABELS[k], rest.filter(a => a.category === k)]),
+      ['case', '代表作品', cases],
+      ['cloud', '更多學校系統 · GAS', rest.filter(a => a.category === 'cloud')],
+      ['featured', '免費工具推薦', allApps.filter(a => a.featured)],
+      ...known.filter(k => k !== 'cloud').map(k => [k, CATEGORY_LABELS[k], rest.filter(a => a.category === k)]),
       ['others', '其他', rest.filter(a => !known.includes(a.category))]
     ].filter(g => g[2].length);
   }
@@ -816,7 +857,7 @@
       return;
     }
 
-    const parts = groups().map(([key, title, items]) => renderSection(key, title, items, key === 'featured' ? 0 : PREVIEW));
+    const parts = groups().map(([key, title, items]) => key === 'case' ? renderCases(items) : renderSection(key, title, items, key === 'featured' ? 0 : key === 'game' ? 3 : PREVIEW));
     gridEl.innerHTML = parts.join('');
   }
 
@@ -844,7 +885,7 @@
     const webRow = app.websiteUrl ? `
       <a class="dl-row" href="${esc(app.websiteUrl)}" target="_blank" rel="noopener">
         <div>
-          <strong>${app.category === 'game' ? '免下載，打開網頁直接玩' : (app.category === 'cloud' || app.demo) ? '試玩展示版（假資料）' : '前往專屬網頁'}</strong>
+          <strong>${app.category === 'game' ? '免下載，打開網頁直接玩' : (app.category === 'cloud' || app.demo) ? '試用展示版（假資料）' : '前往專屬網頁'}</strong>
           <small>${esc(app.websiteUrl)}</small>
         </div>
         <span class="dl-arrow">開啟 ↗</span>

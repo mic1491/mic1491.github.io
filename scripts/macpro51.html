@@ -1,0 +1,115 @@
+<section data-id="warning" data-title="先看結論"><h3>RX 6600 不能用在這台的 macOS 15</h3>
+      <p class="verdict">MacPro5,1 + RX 6600（AMD Navi 23）無法得到可用的 Ventura／Sonoma／Sequoia 圖形環境。請先換顯卡，再開始 macOS 15 安裝。</p>
+      <p>OCLP 官方文件明確標示：AMD Navi（RX 5000–6000 系列）在 2008–2012 Mac Pro 上，於 Ventura 以上因 Xeon CPU 缺少 AVX2 而<strong>無法運作</strong>。這不是勾選 OCLP 設定、刷顯卡 ROM 或做 Root Patch 就能解決的問題。</p>
+      <p><strong>OCLP 2.4.1 也沒有解除限制：</strong>2.4.1 的 Release Notes 只修正下載 macOS 安裝程式時顯示缺漏或版本錯誤，沒有加入 Navi／RX 6600 的 pre-AVX2 顯示驅動修補。</p>
+      <p><strong>白話說明：</strong>RX 6600 顯示卡本身沒有問題，但這一代 Mac Pro 的處理器較早，無法配合 macOS 13–15 對 RX 6600 的新驅動要求。若要在這代 Mac Pro 安裝 macOS 15，需要改用相容的顯示卡；RX 6600 仍可保留給其他支援的平台使用。</p>
+    
+      <div class="grid">
+        <div class="mini good"><span class="tag">建議</span><h3>路線 A：要 macOS 15</h3><p>先將 RX 6600 換成 OCLP 可修補的 Metal 顯卡，例如常見的 RX 580（Polaris）。保留原廠 Mac EFI 顯卡作韌體更新與救援用途。</p></div>
+        <div class="mini bad"><span class="tag stop">停止</span><h3>路線 B：堅持 RX 6600</h3><p>不要安裝 macOS 15。需另案評估較舊的 macOS 與顯卡 ROM／開機畫面需求；不在本教學範圍內。</p></div>
+      </div>
+      <div class="note"><strong>顯卡供電：</strong>開始安裝前，相容顯卡與正確供電應已安裝完成。安裝 macOS 的過程不需要再拆裝顯卡或電源線；不要使用 SATA 轉 PCIe，也不要自行改接未知規格的供電線。</div>
+    </section>
+<section data-id="prepare" data-title="開始前準備">
+      <ul class="check">
+        <li><strong>完整備份：</strong>Time Machine 之外，再保留一份重要資料的獨立拷貝；建議全新 SSD 乾淨安裝，不要直接覆蓋原系統。</li>
+        <li><strong>OCLP 安裝 USB：</strong>準備 32GB 以上的 USB，先依 OCLP 官方說明<a href="https://dortania.github.io/OpenCore-Legacy-Patcher/INSTALLER.html" target="_blank" rel="noopener">製作安裝碟</a>，再<a href="https://dortania.github.io/OpenCore-Legacy-Patcher/BUILD.html" target="_blank" rel="noopener">把 OpenCore 裝進這支 USB</a>，Target Model 要選 MacPro5,1。製作時會清除 USB 內容。</li>
+        <li><strong>有線鍵盤、滑鼠 + USB 2.0／3.0 Hub：</strong>鍵鼠先接 Hub，再把 Hub 接 Mac Pro 後方 USB 埠。</li>
+        <li><strong>有線網路：</strong>Post-Install Root Patch 可能需要下載對應 KDK／修補套件；開始前先測試 Ethernet。</li>
+        <li><strong>相容顯卡：</strong>安裝 macOS 15 前先移除 RX 6600，換上已確認可由 OCLP 支援的卡。</li>
+        <li><strong>穩定電源：</strong>BootROM 更新期間不可斷電；能用 UPS 更好。</li>
+        <li><strong>暫停 FileVault：</strong>完成安裝、Root Patch 與數次冷開機測試後，再評估是否開啟。</li>
+      </ul>
+      <div class="diagram" role="img" aria-label="USB Hub 連接示意圖">
+        <svg viewBox="0 0 850 230" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#132b50"/><stop offset="1" stop-color="#265d9f"/></linearGradient></defs>
+          <rect x="22" y="35" width="210" height="160" rx="22" fill="url(#g)"/><circle cx="193" cy="75" r="5" fill="#68e0ba"/><text x="127" y="118" text-anchor="middle" fill="white" font-size="24" font-family="sans-serif" font-weight="700">Mac Pro 5,1</text>
+          <path d="M232 115H330" stroke="#1261ff" stroke-width="7"/><polygon points="330,115 310,104 310,126" fill="#1261ff"/>
+          <rect x="340" y="67" width="180" height="96" rx="18" fill="#fff" stroke="#9eb7df" stroke-width="3"/><text x="430" y="109" text-anchor="middle" fill="#142033" font-size="22" font-family="sans-serif" font-weight="700">USB 2.0 / 3.0 Hub</text><text x="430" y="137" text-anchor="middle" fill="#617083" font-size="15" font-family="sans-serif">強制走 EHCI / USB 2 模式</text>
+          <path d="M520 92H620M520 138H620" stroke="#1261ff" stroke-width="5"/><polygon points="620,92 604,83 604,101" fill="#1261ff"/><polygon points="620,138 604,129 604,147" fill="#1261ff"/>
+          <rect x="632" y="54" width="185" height="65" rx="14" fill="#eaf9f3" stroke="#7bc7aa"/><text x="725" y="94" text-anchor="middle" fill="#0c6e50" font-size="21" font-family="sans-serif" font-weight="700">有線鍵盤</text>
+          <rect x="632" y="129" width="185" height="65" rx="14" fill="#eaf9f3" stroke="#7bc7aa"/><text x="725" y="169" text-anchor="middle" fill="#0c6e50" font-size="21" font-family="sans-serif" font-weight="700">有線滑鼠</text>
+        </svg>
+        <div class="small">示意圖：鍵鼠不要直接插 Mac Pro；安裝與系統更新後第一次開機尤其重要。</div>
+      </div>
+      <p>原因：Ventura 起已移除舊 USB 1.1 驅動。OCLP 官方建議在 MacPro3,1–5,1 的電腦與鍵鼠之間放一個 USB 2.0／3.0 Hub，讓裝置改走較可靠的 USB 2.0 控制器。</p>
+    </section>
+<section data-id="rom" data-title="檢查 BootROM">
+      <p class="note"><strong>先檢查再繼續：</strong>BootROM 顯示 144.0.0.0.0 可直接進入後面的安裝步驟；若版本較舊，請先依本節的韌體更新流程完成升級。不要下載來源不明的 ROM 檔，也不要使用第三方工具直接寫入主機板 ROM。</p>
+      <p class="lead">OCLP 官方建議先把 Mac 更新到最後一版原生支援的 macOS，以取得最高韌體。MacPro5,1 社群公認的最後 BootROM 是 <strong>144.0.0.0.0</strong>，來自完整 Mojave 安裝程式。</p>
+      <h3>如何查看</h3>
+      <p>左上角  →「關於這台 Mac」→「系統報告」→「硬體」→ 查看「Boot ROM 版本」。也可以在終端機輸入：</p>
+      <pre class="code">system_profiler SPHardwareDataType | grep -E "Model Identifier|Boot ROM Version"</pre>
+      <div class="table-wrap"><table><thead><tr><th>目前版本</th><th>處理方式</th><th>額外條件</th></tr></thead><tbody>
+        <tr><td>144.0.0.0.0</td><td>通過，進入顯卡與 OCLP 準備。</td><td>仍要備份；BootROM 正確不代表 RX 6600 可用。</td></tr>
+        <tr><td>138／139／140.x</td><td>使用 Apple 完整版 Mojave 安裝程式觸發韌體更新，更新後可退出，不必覆蓋現有資料。</td><td>需要 Mojave 可辨識的 Metal 顯卡。</td></tr>
+        <tr><td>早於 MP51.0089.B00</td><td>先用完整 High Sierra 10.13.6 安裝程式更新到 MP51.0089.B00，再用完整 Mojave 安裝程式升到 144.0.0.0.0。</td><td>第一階段需要能顯示 Apple 開機畫面的 Mac EFI 顯卡；建議交專業人員。</td></tr>
+      </tbody></table></div>
+      <h3>韌體更新安全動作</h3>
+      <ol>
+        <li>確認重要資料已備份、電源穩定，移除非必要 USB／FireWire 裝置。</li>
+        <li>由完整 Mojave 安裝程式依畫面選擇關機／更新韌體。</li>
+        <li>Mac 完全關機後，按住電源鍵，直到電源燈閃爍或聽到長音後放開。</li>
+        <li>等待進度完成並自動重新啟動。過程中<strong>不可斷電、關機或重啟</strong>。</li>
+        <li>回到「系統報告」再次確認 Boot ROM Version = 144.0.0.0.0。</li>
+      </ol>
+      <div class="note"><strong>不要用來源不明的 ROM 檔直接刷寫。</strong>MacPro5,1 韌體若含異常 NVRAM 憑證或已被修改，應先由熟悉 cMP ROM 的人員檢查。OCLP 本身不要求你手動魔改主機板 ROM。</div>
+    </section>
+<section data-id="install" data-title="安裝 macOS 15">
+      <p class="ok"><strong>以下步驟從 USB 做好之後開始：</strong>還沒有安裝 USB 的話，請先完成「開始前準備」的製作步驟。做好後不要再清除這支 USB。</p>
+      <p class="note"><strong>開始前先確認：</strong>相容顯卡已安裝、BootROM 為 144.0.0.0.0、重要資料已備份、有線鍵盤與滑鼠已經由 USB Hub 連接。若仍裝著 RX 6600、沒有備份，或尚未決定要「保留資料升級」還是「清除空白 SSD 全新安裝」，請先不要開始。</p>
+      <p class="note"><strong>必須看得到開機選單：</strong>換上相容顯卡後，先測試開機按住 Option（⌥）能否看到磁碟圖示。一般 PC 版 RX 580 可能沒有 Apple 原生開機畫面；這種情況必須先使用具 Mac EFI／EnableGop 開機畫面的顯卡，或讓既有系統已把 OpenCore 設為預設啟動項目。若看不到開機選單，單靠安裝 USB 無法安全地進行全自助安裝。</p>
+      <div class="flow"><div class="box">備好安裝 USB</div><div class="arrow">→</div><div class="box">EFI Boot／安裝</div><div class="arrow">→</div><div class="box">修補／拔 USB 測試</div></div>
+
+      <div class="step"><div class="num">1</div><div><h3>關機並接好設備</h3><p>將 Mac Pro 完全關機。把<strong>安裝 USB 直接接到 Mac Pro 後方 USB 埠</strong>；有線鍵盤與滑鼠則接到 USB 2.0／3.0 Hub，再把 Hub 接到另一個後方 USB 埠。接上網路線並確認螢幕已開啟。</p></div></div>
+      <div class="step"><div class="num">2</div><div><h3>開機並選擇 EFI Boot</h3><p>按下電源鍵後立刻按住 <strong>Option（⌥）</strong>，看到開機磁碟選單後放開。使用方向鍵選擇 <strong>EFI Boot</strong>（通常是橘色或 OpenCore 圖示），按 Enter。若兩分鐘後仍沒有畫面：關機 → 重新插緊安裝 USB → 確認螢幕線與輸入來源 → 換另一個顯卡輸出孔後重試。仍無畫面代表目前顯卡沒有 Apple 開機畫面，或 OpenCore 尚未設為預設啟動；此時不要盲目按鍵或清除磁碟，必須先完成上一段的「看得到開機選單」條件。</p></div></div>
+      <div class="step"><div class="num">3</div><div><h3>進入 macOS Sequoia 安裝程式</h3><p>進入 OpenCore 選單後，選 <strong>Install macOS Sequoia</strong>，按 Enter。第一次載入可能需要數分鐘，期間可能出現文字、黑畫面或進度條，請耐心等待，不要強制關機。</p></div></div>
+      <div class="step"><div class="num">4</div><div><h3>選擇安裝方式，避免誤刪資料</h3><p><strong>保留原資料升級：</strong>不要進入磁碟工具清除磁碟，直接選「安裝 macOS」並選目前的系統磁碟。<br><strong>全新安裝：</strong>僅限已準備一顆不含重要資料的空白 SSD。開啟磁碟工具 → 顯示所有裝置 → 依名稱與容量找到空白 SSD 的最上層裝置 → 清除為 APFS、配置選 GUID Partition Map。<br><strong>安全原則：</strong>無法百分之百確認名稱與容量時，不要按「清除」；返回上一頁改用保留資料升級。</p></div></div>
+      <div class="step"><div class="num">5</div><div><h3>開始安裝，不要中途斷電</h3><p>選擇正確的目標磁碟後開始安裝。全程保持電源與網路連接，安裝可能需要 45–120 分鐘並自動重新啟動多次；進度條停留一段時間通常是正常現象。</p></div></div>
+      <div class="step"><div class="num">6</div><div><h3>每次重開機都先進 OpenCore</h3><p>如果重新啟動後沒有自動繼續，請再次按住 Option（⌥）→ 選 <strong>EFI Boot</strong>；進入 OpenCore 後，選 <strong>macOS Installer</strong> 或安裝中的內部磁碟。不要再次選最初的「Install macOS Sequoia」USB 項目，否則可能回到安裝第一頁。</p></div></div>
+      <div class="step"><div class="num">7</div><div><h3>完成 macOS 初始設定</h3><p>看到國家／地區、鍵盤與帳號設定畫面，代表主要安裝已完成。依畫面完成設定並進入桌面；此時先不要開啟 FileVault，也不要立即執行 macOS 系統更新。</p></div></div>
+      <div class="step"><div class="num">8</div><div><h3>執行 Post-Install Root Patch</h3><p>保持 Ethernet 連線，開啟 USB 內或「應用程式」中的 <strong>OpenCore Legacy Patcher</strong> → 選 <strong>Post-Install Root Patch</strong> → <strong>Start Root Patching</strong>。依提示輸入管理員密碼，完成後重新啟動。若找不到程式，從「資料來源」裡的 OCLP 官方 GitHub Releases下載 <strong>OpenCore-Patcher.pkg</strong> 安裝後再執行。下載 KDK／修補套件可能需要一段時間。</p></div></div>
+      <div class="step"><div class="num">9</div><div><h3>將 OpenCore 安裝到內部系統碟</h3><p>先在「磁碟工具」選取 macOS 15 磁碟並查看「裝置」名稱與容量，把它記下來。重新開啟 OCLP → <strong>Build and Install OpenCore</strong> → Build OpenCore → Install to disk，依剛才記錄的名稱與容量選擇<strong>內部實體磁碟</strong>，再選該磁碟的 EFI。不要選標示 External／Removable 的安裝 USB，也不要選容量約 32GB 的 USB。</p></div></div>
+      <div class="step"><div class="num">10</div><div><h3>拔除 USB 並驗收</h3><p>關機後拔除安裝 USB，再開機確認能正常進入 macOS。接著測試重新啟動、睡眠喚醒、鍵鼠、聲音、Ethernet、Wi‑Fi／Bluetooth 與螢幕輸出。若拔掉 USB 後無法開機：重新插回 USB → 從 EFI Boot 啟動 macOS → 再做一次第 9 步，確認這次選的是內部系統碟而不是 USB。</p></div></div>
+    </section>
+<section data-id="video" data-title="參考影片">
+      <p><a href="https://www.youtube.com/watch?v=DyhlQjaJi2k" target="_blank" rel="noopener">在 YouTube 看影片（14:46）</a></p>
+      <p class="small">影片：Borderline Obsolete〈Prepping for Sequoia, 2010 Mac Pro〉，14:46。YouTube 頁面未提供字幕；以下是依影片主題整理的中文準備重點，不是逐字稿或時間碼翻譯。</p>
+      <h3>搭配影片觀看的準備重點</h3>
+      <ol>
+        <li>先確認 2010 Mac Pro 的 Model Identifier 為 <strong>MacPro5,1</strong>，並記錄 CPU、記憶體、顯卡、儲存裝置與目前 macOS。</li>
+        <li>在升級 Sequoia 前先處理原生韌體基線；本頁建議確認 BootROM 已到 <strong>144.0.0.0.0</strong>。</li>
+        <li>檢查顯卡是否適合 Sequoia。RX 6600 屬 Navi，受 MacPro5,1 缺少 AVX2 的限制，必須先換成 OCLP 可修補的相容卡。</li>
+        <li>確認顯卡供電、螢幕輸出與開機選單可見性，並保留原廠／Mac EFI 顯卡作韌體更新及救援。</li>
+        <li>準備獨立備份、32GB 以上 USB、空白測試 SSD、有線網路，以及 USB 2.0／3.0 Hub 與有線鍵鼠。</li>
+        <li>硬體條件通過後，先做好 OCLP 安裝碟，再依「安裝 macOS 15」的 10 個步驟啟動 Sequoia、執行 Root Patch，最後把 OpenCore 安裝到內部 EFI。</li>
+        <li>完成後測試冷開機、重啟、睡眠喚醒、顯示加速、網路、聲音與所有 USB 裝置，並保留可救援的 USB。</li>
+      </ol>
+      <div class="note"><strong>影片是準備參考，不是你這台電腦的相容性保證：</strong>影片主題雖然就是 2010 Mac Pro 與 Sequoia，但 RX 6600 仍有 AVX2 阻擋條件。實作時以 OCLP 官方相容性文件與「先看結論」為準。</div>
+    </section>
+<section data-id="done" data-title="完成檢查"><ul class="todo"><li><label><input type="checkbox"><span>BootROM 是 144.0.0.0.0。</span></label></li><li><label><input type="checkbox"><span>RX 6600 已移除，換上相容顯卡。</span></label></li><li><label><input type="checkbox"><span>關機再開機成功。</span></label></li><li><label><input type="checkbox"><span>拔掉 USB 也能開機。</span></label></li><li><label><input type="checkbox"><span>Root Patch 已完成，顯示加速正常。</span></label></li><li><label><input type="checkbox"><span>鍵盤、滑鼠經 Hub 正常。</span></label></li><li><label><input type="checkbox"><span>網路線、Wi-Fi、藍牙都試過。</span></label></li><li><label><input type="checkbox"><span>救援 USB 已貼標籤，備份也確認過。</span></label></li></ul></section>
+<section data-id="trouble" data-title="更新與排錯"><p class="note bad"><strong>不要升級到 macOS Tahoe 26。</strong>查證日期 2026-12-25：OCLP 正式版是 2.5.1，支援 Tahoe 的 3.0 還在測試版。</p>
+      <div class="table-wrap"><table><thead><tr><th>症狀</th><th>先做什麼</th><th>不要做什麼</th></tr></thead><tbody>
+        <tr><td class="danger-cell">RX 6600 在 macOS 15 黑畫面／無加速</td><td>關機，換成 OCLP 支援的顯卡後重新建置 OpenCore／執行 Root Patch。</td><td>不要繼續找 RX 6600 的 OCLP 勾選項；官方列為 non-functional。</td></tr>
+        <tr><td>安裝器內鍵鼠不能用</td><td>有線鍵鼠 → USB 2.0／3.0 Hub → Mac Pro；換另一個 Hub 測試。</td><td>不要只靠 Bluetooth，也不要一直插拔同一個直接連接埠。</td></tr>
+        <tr><td>開機完全沒有選單</td><td>使用 Mac EFI 顯卡救援，或先由現有系統將 OpenCore 設為啟動項目。</td><td>不要在看不到畫面時盲選磁碟工具或清除磁碟。</td></tr>
+        <tr><td>安裝重複回到第一頁</td><td>先選 EFI Boot，再選 OpenCore 裡的 macOS Installer／灰色硬碟。</td><td>不要每次都重新選「Install macOS Sequoia」USB 項目。</td></tr>
+        <tr><td>進桌面但動畫很卡</td><td>連網後重新執行 Post-Install Root Patch，確認對應 KDK 已成功下載。</td><td>不要在未修補完成時啟用自動更新。</td></tr>
+        <tr><td>系統小更新後黑畫面／鍵鼠失效</td><td>用 Hub／Ethernet 進系統，更新 OCLP，重新做 Root Patch；必要時用保留的 USB 啟動。</td><td>不要先拔除救援 USB，也不要同時變更多項硬體。</td></tr>
+      </tbody></table></div>
+      <h3>更新原則</h3>
+      <ol><li>先確認該 macOS 版本已被目前正式版 OCLP 支援。</li><li>先備份，更新 OCLP，重新 Build and Install OpenCore 到內部 EFI。</li><li>再做 macOS 小版本更新；更新後重新執行 Root Patch。</li><li>建議關閉自動安裝大型更新，只保留通知。</li></ol>
+    </section>
+<section data-id="sources" data-title="資料來源">
+      <ul class="source-list">
+        <li><a href="https://dortania.github.io/OpenCore-Legacy-Patcher/POST-INSTALL.html" target="_blank" rel="noopener">OCLP 官方：Post-Installation</a> — RX 5000／6000 在 2008–2012 Mac Pro + Ventura 以上無法運作、KDK／Root Patch 說明。</li>
+        <li><a href="https://dortania.github.io/OpenCore-Legacy-Patcher/TROUBLESHOOT-HARDWARE.html" target="_blank" rel="noopener">OCLP 官方：Hardware issues</a> — MacPro3,1–5,1 鍵鼠需經 USB 2.0／3.0 Hub。</li>
+        <li><a href="https://dortania.github.io/OpenCore-Legacy-Patcher/BOOT.html" target="_blank" rel="noopener">OCLP 官方：Booting OpenCore and macOS</a> — EFI Boot、安裝重開機與新磁碟格式化。</li>
+        <li><a href="https://github.com/dortania/OpenCore-Legacy-Patcher/releases" target="_blank" rel="noopener">OCLP 官方 GitHub Releases</a> — 正式版與支援版本。</li>
+        <li><a href="https://support.apple.com/en-us/102887" target="_blank" rel="noopener">Apple：Identify your Mac Pro model</a> — MacPro5,1 原生最高 Mojave、需要 Metal 顯卡。</li>
+        <li><a href="https://support.apple.com/en-la/106455" target="_blank" rel="noopener">Apple：Mac Pro EFI Firmware Update</a> — 韌體更新時長按電源至閃燈／長音，以及不可中斷。</li>
+        <li><a href="https://forums.macrumors.com/threads/macpro5-1-bootrom-thread-144-0-0-0-0.2132317/page-137" target="_blank" rel="noopener">MacRumors MacPro5,1 BootROM 技術討論</a> — 144.0.0.0.0 與舊版本升級分支（社群來源，非 Apple 官方）。</li>
+        <li><a href="https://www.youtube.com/watch?v=DyhlQjaJi2k" target="_blank" rel="noopener">Borderline Obsolete：Prepping for Sequoia, 2010 Mac Pro</a> — 本頁參考影片。</li>
+      </ul>
+      <p class="small">免責聲明：OCLP 是社群專案，非 Apple 官方支援。舊機韌體更新、顯卡供電與非原生系統安裝均有資料遺失或無法開機風險。請先備份並在獨立磁碟測試。</p>
+    </section>

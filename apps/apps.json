@@ -724,19 +724,19 @@
       "shot": null
     },
     {
-      "repo": "guide-macpro51-sequoia",
-      "name": "MacPro5,1 安裝 macOS 15 教學",
+      "repo": "guide-old-mac",
+      "name": "舊 Mac 升級 macOS 教學",
       "emoji": "🧰",
       "icon": null,
       "category": "web",
       "featured": false,
       "order": 14,
-      "tagline": "2010～2012 年的 Mac Pro 想裝 macOS 15，先看顯卡能不能用，再照步驟做。",
-      "audience": "適合手上有 MacPro5,1、想繼續用下去的進階使用者",
+      "tagline": "先選你的機型，再一步一頁照著做。Mac Pro、MacBook、iMac 都有。",
+      "audience": "適合想讓舊 Mac 繼續用下去的人",
       "highlights": [
-        "開頭就說清楚 RX 6600 為什麼不能用、該換哪種顯卡",
-        "BootROM 檢查、USB Hub 接法、安裝與修補共 10 個步驟",
-        "使用社群工具，非 Apple 官方支援，動手前請先備份"
+        "6 款機型各有專用說明，另外有一份通用流程",
+        "從選版本、安裝、修補到救援，手機上也有目錄可以跳",
+        "使用社群工具，不是 Apple 官方支援，動手前請先備份"
       ],
       "platforms": [
         "網頁教學"
@@ -745,7 +745,7 @@
       "version": null,
       "updatedAt": "",
       "downloads": [],
-      "websiteUrl": "./guides/macpro51-sequoia/",
+      "websiteUrl": "./guides/old-mac/",
       "liveUrl": null,
       "liveNote": "",
       "releaseUrl": null,
@@ -1178,7 +1178,9 @@
         "problem": "好幾套校務系統各有各的網址，集中到一頁直接點",
         "users": "全校師生的系統入口，由學務處維護"
       },
-      "shot": "./shots/demo-school-portal.jpg"
+      "shot": "./shots/demo-school-portal.jpg",
+      "case": "所有系統，一頁找到",
+      "caseOrder": 3
     },
     {
       "repo": "demo-portal",
@@ -1315,7 +1317,9 @@
         "problem": "取代手抄簽到表，也管住下課一直來玩電腦的學生",
         "users": "學校圖書館櫃台館員，管理 6 台給學生借用的電腦"
       },
-      "shot": "./shots/demo-kiosk.jpg"
+      "shot": "./shots/demo-kiosk.jpg",
+      "case": "圖書館不用再手抄登記",
+      "caseOrder": 1
     },
     {
       "repo": "demo-booking",
@@ -1350,7 +1354,9 @@
         "problem": "紙本登記看不到還剩幾組名額",
         "users": "全校老師用手機預約圖書館空堂，館員在後台管理"
       },
-      "shot": "./shots/demo-booking.jpg"
+      "shot": "./shots/demo-booking.jpg",
+      "case": "手機就能預約空堂",
+      "caseOrder": 2
     }
   ]
 }

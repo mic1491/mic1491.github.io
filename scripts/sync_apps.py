@@ -223,6 +223,7 @@ def extra_apps(catalog: dict) -> list[dict]:
         "platforms": x.get("platforms", []), "minOS": x.get("minOS", {}), "version": None, "updatedAt": "", "downloads": x.get("downloads", []),
         "websiteUrl": x.get("websiteUrl"), "liveUrl": x.get("liveUrl"), "liveNote": x.get("liveNote", ""),
         "releaseUrl": None, "repoUrl": None, "isNew": False, "story": x.get("story"), "shot": x.get("shot"),
+        "case": x.get("case", ""), "caseOrder": x.get("caseOrder", 0),
     } for x in catalog.get("extras", [])]
 
 

@@ -2,19 +2,21 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#17493f">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Matt 製作的免費電腦工具、網頁工具與小遊戲總覽。點一下就下載或直接開，有新版本會自動更新。">
 <title>Matt 的免費小工具｜一鍵下載・自動更新</title>
 <style>
   :root {
-    --bg: #f5f5f7;
+    --bg: #dfeae6;
+    --brand: #17493f;
     --surface: #ffffff;
-    --surface-soft: #f0f4f8;
-    --ink: #1d1d1f;
-    --muted: #6e6e73;
-    --line: #e5e5ea;
-    --blue: #0071e3;
-    --blue-hover: #005bb5;
+    --surface-soft: #edf4f1;
+    --ink: #16241f;
+    --muted: #56665f;
+    --line: #cbdad4;
+    --blue: #0b6b57;
+    --blue-hover: #084f40;
     --green: #16a34a;
     --orange: #d97706;
     --pink: #e11d48;
@@ -41,9 +43,28 @@
   }
 
   /* 頁首 */
-  header { padding: 26px 0 8px; text-align: center; }
-  h1 { margin: 0; font-size: clamp(24px, 4vw, 36px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
-  .sync-line { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+  header { background: var(--brand); color: #fff; }
+  .hero { display: flex; align-items: center; gap: 16px; min-height: 104px; }
+  /* 波比坐在頁首邊緣 */
+  .mascot { align-self: flex-end; width: 96px; height: 96px; margin-bottom: -5px; object-fit: contain; flex-shrink: 0; }
+  .hero-text { flex: 1; min-width: 0; padding: 14px 0; }
+  h1 { margin: 0; font-size: clamp(22px, 3.4vw, 32px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+  .sync-line { margin: 4px 0 0; color: #cfe3dc; font-size: 14px; }
+  .contact-top {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: #ffd166;
+    color: #2b2410;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .contact-top:hover { background: #ffdc8a; }
+  .contact-top:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
   /* 分類：固定在上方，捲到哪都能切換 */
   .tabs {
@@ -68,7 +89,7 @@
     border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--surface);
-    color: #4b4b50;
+    color: #3c4b45;
     font: inherit;
     font-size: 14px;
     font-weight: 600;
@@ -76,7 +97,7 @@
     cursor: pointer;
   }
 
-  .tab:hover { border-color: #b9bcc4; color: var(--ink); }
+  .tab:hover { border-color: #8fb0a5; color: var(--ink); }
   .tab.active { background: var(--ink); border-color: var(--ink); color: #fff; }
   .tab:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
   .tab .cnt { font-size: 12px; font-weight: 500; opacity: 0.75; }
@@ -113,7 +134,7 @@
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
 
-  .row:hover { border-color: #b9bcc4; box-shadow: var(--shadow); }
+  .row:hover { border-color: #8fb0a5; box-shadow: var(--shadow); }
   .row .app-icon { width: 42px; height: 42px; border-radius: 11px; font-size: 22px; }
   .row-body { flex: 1; min-width: 0; }
   .row h3 { margin: 0; font-size: 15px; line-height: 1.35; }
@@ -140,7 +161,7 @@
     -webkit-line-clamp: 3;
     overflow: hidden;
     margin: 2px 0 0;
-    color: #4b4b50;
+    color: #3c4b45;
     font-size: 13px;
     line-height: 1.45;
   }
@@ -155,8 +176,8 @@
     padding: 8px 13px;
     border: 0;
     border-radius: 999px;
-    background: #e8f3ff;
-    color: #0060c2;
+    background: #d9ede6;
+    color: #0b5c4b;
     font: inherit;
     font-size: 13px;
     font-weight: 700;
@@ -167,7 +188,7 @@
 
   .row-btn:hover { background: var(--blue); color: #fff; }
 
-  .feat .row { padding: 16px; background: linear-gradient(180deg, #ffffff 0%, #f5faff 100%); border-color: #cce3fb; }
+  .feat .row { padding: 16px; background: linear-gradient(180deg, #ffffff 0%, #eef7f3 100%); border-color: #9fc9bb; }
   .feat .row .app-icon { width: 54px; height: 54px; border-radius: 14px; font-size: 28px; }
   .feat .row h3 { font-size: 16px; }
 
@@ -179,7 +200,7 @@
     border: 1px solid var(--line);
     border-radius: 12px;
     background: transparent;
-    color: #0060c2;
+    color: #0b5c4b;
     font: inherit;
     font-size: 14px;
     font-weight: 600;
@@ -233,7 +254,7 @@
   }
 
   .pill.ver {
-    background: #e8f3ff;
+    background: #d9ede6;
     color: var(--blue);
   }
 
@@ -246,6 +267,24 @@
     background: #fce7f3;
     color: var(--pink);
   }
+
+  .contact { display: flex; align-items: center; gap: 16px 24px; flex-wrap: wrap; scroll-margin-top: 70px; }
+  .contact > div { flex: 1 1 280px; }
+  .contact h2 { margin: 0 0 4px; }
+  .contact p { margin: 0; color: var(--muted); font-size: 14px; }
+  .contact a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 9px 20px;
+    border-radius: 999px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .contact a:hover { background: var(--blue); }
 
   .empty {
     grid-column: 1 / -1;
@@ -377,8 +416,8 @@
     margin: 16px 0 10px;
     padding: 10px 14px;
     border-radius: 12px;
-    background: #f0f7ff;
-    color: #0b4a8b;
+    background: #e6f2ee;
+    color: #134c40;
     font-size: 14px;
     font-weight: 600;
   }
@@ -417,7 +456,7 @@
 
   .dl-row:hover {
     border-color: var(--blue);
-    background: #f5faff;
+    background: #eef7f3;
   }
 
   .dl-row strong {
@@ -454,9 +493,12 @@
   }
 
   @media (max-width: 600px) {
-    header { padding: 14px 0 2px; }
-    h1 { font-size: 23px; }
-    .sync-line { margin-top: 2px; font-size: 13px; }
+    .hero { gap: 8px; min-height: 80px; }
+    .mascot { width: 68px; height: 68px; margin: 0 0 -4px -8px; }
+    .hero-text { padding: 10px 0; }
+    h1 { font-size: 20px; }
+    .sync-line { margin-top: 2px; font-size: 12.5px; }
+    .contact-top { padding: 9px 14px; }
     .tabs { gap: 5px; margin: 0 -16px 8px; padding: 8px 16px; }
     .tab { flex: 1 1 0; min-width: 0; min-height: 44px; align-items: center; gap: 3px; padding: 6px 2px; border-radius: 12px; font-size: 14px; }
     .wrap { padding: 0 16px; }
@@ -483,12 +525,18 @@
 </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <h1>Matt 的免費小工具</h1>
-      <p class="sync-line" id="syncStatus">點一下就能下載或直接使用</p>
-    </header>
+  <header>
+    <div class="wrap hero">
+      <img class="mascot" src="./icons/dog-gatekeeper.png" alt="小狗波比" width="96" height="96">
+      <div class="hero-text">
+        <h1>Matt 的免費小工具</h1>
+        <p class="sync-line" id="syncStatus">自己做的，歡迎拿去用</p>
+      </div>
+      <a class="contact-top" href="#contact">聯絡我</a>
+    </div>
+  </header>
 
+  <div class="wrap">
     <nav class="tabs" aria-label="分類" id="tabs"></nav>
 
     <main id="grid"></main>
@@ -509,6 +557,14 @@
           <p>完全不用下載！按「<b>打開</b>」、「<b>玩</b>」或「<b>試玩</b>」，就能在電腦或手機的瀏覽器直接使用。</p>
         </div>
       </div>
+    </section>
+
+    <section class="help-box contact" id="contact" aria-label="聯絡我">
+      <div>
+        <h2>聯絡我</h2>
+        <p>工具壞了、有建議，或想要什麼功能，都可以留言給我。留言在 GitHub 上，需要登入，而且是公開的，請不要寫電話或密碼。</p>
+      </div>
+      <a href="https://github.com/mic1491/mic1491.github.io/issues/new" target="_blank" rel="noopener">到 GitHub 留言</a>
     </section>
 
     <footer>
@@ -803,7 +859,7 @@
       const res = await fetch('./apps.json?t=' + Date.now());
       const data = await res.json();
       allApps = data.apps || [];
-      syncEl.textContent = `點一下就能下載或直接使用 · ${formatDate(data.syncedAt).slice(5).replace('-', '/')} 更新`;
+      syncEl.textContent = `自己做的，歡迎拿去用 · ${formatDate(data.syncedAt).slice(5).replace('-', '/')} 更新`;
       renderTabs();
       renderGrid();
       liveCheckLatestReleases(data.owner || 'mic1491');

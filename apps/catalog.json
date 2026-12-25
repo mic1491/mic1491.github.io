@@ -392,6 +392,27 @@
         "problem": "Mac 不能寫入 Windows 格式的外接硬碟，不用買付費軟體也能在 Finder 直接存檔",
         "users": "自用測試版，在 Mac mini M4 接 USB 碟驗證過讀寫，安裝檔還在準備"
       }
+    },
+    {
+      "id": "home-photo-usb",
+      "displayName": "家用相簿主機 USB 製作器",
+      "category": "desktop",
+      "emoji": "🖼️",
+      "order": 11,
+      "platforms": [
+        "macOS"
+      ],
+      "tagline": "用 Mac 做一支安裝 USB，把舊筆電變成放在家裡的相簿主機。",
+      "audience": "適合想把手機照片存回自己家、不想一直付雲端月費的人",
+      "highlights": [
+        "製作時下載 Ubuntu，搭配開源相簿軟體 Immich，附繁體中文安裝教學",
+        "清除硬碟前會顯示容量、型號和序號，讓你確認再繼續",
+        "非 Ubuntu、Immich 官方產品；安裝會清空筆電內建硬碟，請先備份"
+      ],
+      "story": {
+        "problem": "手機照片越來越多，想放在自己家裡，但自己架設主機的步驟太多",
+        "users": "給 macOS 14 以上的 Mac 製作 USB，裝到舊款 Intel 筆電；目前只有介紹，沒有提供下載"
+      }
     }
   ],
   "overrides": {

@@ -1,7 +1,7 @@
 {
   "owner": "mic1491",
   "syncedAt": "2026-12-25T00:41:00Z",
-  "count": 33,
+  "count": 34,
   "apps": [
     {
       "repo": "LightView",
@@ -465,6 +465,38 @@
       "liveLabel": "",
       "liveNote": "",
       "story": null
+    },
+    {
+      "repo": "home-photo-usb",
+      "name": "家用相簿主機 USB 製作器",
+      "emoji": "🖼️",
+      "icon": null,
+      "category": "desktop",
+      "featured": false,
+      "order": 11,
+      "tagline": "用 Mac 做一支安裝 USB，把舊筆電變成放在家裡的相簿主機。",
+      "audience": "適合想把手機照片存回自己家、不想一直付雲端月費的人",
+      "highlights": [
+        "製作時下載 Ubuntu，搭配開源相簿軟體 Immich，附繁體中文安裝教學",
+        "清除硬碟前會顯示容量、型號和序號，讓你確認再繼續",
+        "非 Ubuntu、Immich 官方產品；安裝會清空筆電內建硬碟，請先備份"
+      ],
+      "platforms": [
+        "macOS"
+      ],
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": null,
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false,
+      "story": {
+        "problem": "手機照片越來越多，想放在自己家裡，但自己架設主機的步驟太多",
+        "users": "給 macOS 14 以上的 Mac 製作 USB，裝到舊款 Intel 筆電；目前只有介紹，沒有提供下載"
+      }
     },
     {
       "repo": "dog-gatekeeper",

@@ -765,7 +765,7 @@
         "problem": "每次重灌完，同樣的設定要一台一台重做",
         "users": "1.3.3 測試版，做過模擬檢查，還沒在 Windows 實機驗證"
       },
-      "shot": null,
+      "shot": "./shots/windows-toolkit.jpg",
       "case": "",
       "caseOrder": 0,
       "plain": "電腦重灌後的設定，勾一勾就好",

@@ -333,6 +333,7 @@
   .case h3 { margin: 0; font-size: 16px; line-height: 1.4; }
   .case p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
   .cases.small { grid-template-columns: repeat(auto-fill, minmax(min(176px, 100%), 1fr)); }
+  @media (min-width: 1100px) { .cases.small.six { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
   .case-body > .row-acts { flex: none; }
   .case img { aspect-ratio: 8 / 5; }
   .small .case { display: flex; flex-direction: column; }
@@ -1008,7 +1009,7 @@
     const rows = shown.filter(a => !pics.includes(a));
     const body = key === 'case'
       ? `<div class="cases heroes">${shown.map(renderHero).join('')}</div>`
-      : `${pics.length ? `<div class="cases small">${pics.map(renderCard).join('')}</div>` : ''}${rows.length ? `<div class="rows">${rows.map(a => renderRow(a, key === 'featured')).join('')}</div>` : ''}`;
+      : `${pics.length ? `<div class="cases small${pics.length === 6 ? ' six' : ''}">${pics.map(renderCard).join('')}</div>` : ''}${rows.length ? `<div class="rows">${rows.map(a => renderRow(a, key === 'featured')).join('')}</div>` : ''}`;
     return `
       <section class="sec ${key === 'featured' ? 'feat' : ''}" id="sec-${key}">
         <div class="sec-head"><h2>${esc(heading)}</h2><span>${sub || `${list.length} 個`}</span></div>

@@ -879,7 +879,8 @@
       ],
       "plain": "電腦重灌後的設定，勾一勾就好",
       "group": "it",
-      "groupOrder": 6
+      "groupOrder": 6,
+      "shot": "./shots/windows-toolkit.jpg"
     },
     {
       "id": "ltsc-builder",

@@ -322,6 +322,48 @@
   .skills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
   .skills li { padding: 3px 10px; border-radius: 6px; background: #0c2766; color: #fff; font-size: 13px; font-weight: 600; }
 
+  /* 診療室小助手：自己輪流寫程式、喝茶、打瞌睡 */
+  .crew { display: flex; gap: 6px; margin: 12px 0 0; }
+  .pal { width: 92px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: center; cursor: pointer; border-radius: 12px; }
+  .pal:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .pal svg { display: block; width: 92px; height: 84px; overflow: visible; }
+  .pal b { display: block; font-size: 13px; line-height: 1.3; }
+  .pal small { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; white-space: nowrap; }
+  .pal .ink { stroke: #101d3a; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .pal .p { opacity: 0; transition: opacity 0.25s; }
+  .pal .bod, .pal .hand, .pal .fx, .pal .eye { transform-box: fill-box; transform-origin: 50% 100%; }
+  .pal .eye { transform-origin: center; }
+  .pal .shut { display: none; }
+  .pal[data-s=nap] .shut { display: inline; }
+  .pal[data-s=nap] .open { display: none; }
+  .pal[data-s=code] .p-code, .pal[data-s=nap] .p-nap, .pal[data-s=tea] .p-tea, .pal[data-s=done] .p-done { opacity: 1; }
+  .pal .mer { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0.4); transition: transform 1.5s; }
+  .pal[data-s=code] .mer { transform: scaleY(1); }
+  @media (prefers-reduced-motion: no-preference) {
+    .crew.on .eye { animation: pal-blink 4.2s infinite; }
+    .crew.on [data-s=code] .bod { animation: pal-bob 0.5s ease-in-out infinite alternate; }
+    .crew.on [data-s=code] .hand { animation: pal-tap 0.22s ease-in-out infinite alternate; }
+    .crew.on [data-s=code] .hand + .hand { animation-delay: -0.22s; }
+    .crew.on [data-s=nap] .bod { animation: pal-breathe 1.6s ease-in-out infinite alternate; }
+    .crew.on [data-s=tea] .bod { animation: pal-sway 1.4s ease-in-out infinite alternate; }
+    .crew.on [data-s=done] .bod { animation: pal-jump 0.42s ease-out infinite alternate; }
+    .crew.on .p-code .fx, .crew.on .p-nap .fx, .crew.on .p-tea .fx { animation: pal-rise 2.1s linear infinite; }
+    .crew.on .fx:nth-of-type(2) { animation-delay: -1.05s !important; }
+  }
+  @keyframes pal-blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(0.1); } }
+  @keyframes pal-bob { to { transform: translateY(1.5px); } }
+  @keyframes pal-tap { to { transform: translateY(-3px); } }
+  @keyframes pal-breathe { to { transform: scale(1.05, 0.94); } }
+  @keyframes pal-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+  @keyframes pal-jump { to { transform: translateY(-8px); } }
+  @keyframes pal-rise { 0% { opacity: 0; transform: translateY(5px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-9px); } }
+  @media (min-width: 1240px) {
+    .about { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
+    .about > * { grid-column: 1; }
+    .about .crew { grid-column: 2; grid-row: 1 / span 3; margin: 0; gap: 0; }
+    .about .certs { column-gap: 14px; }
+  }
+
   .certs { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.5; }
   .certs li { padding-left: 10px; border-left: 3px solid #1557b8; }
   .certs b { display: block; }
@@ -608,8 +650,9 @@
     <div>
     <section class="about" id="about" aria-label="關於我">
       <p><strong>電腦不舒服？來掛 IT 醫生的號。</strong><br>我是 Matt，主治當機、斷網、印表機鬧脾氣。常見的毛病，我寫成小工具，免費領藥。</p>
-      <ul class="skills" aria-label="專長"><li>Mac／Windows 疑難排解</li><li>網路與設備設定</li><li>校園系統開發</li><li>AI 協作開發</li></ul>
+      <ul class="skills" aria-label="專長"><li>Mac／Windows 疑難排解</li><li>網路與設備設定</li><li>校園系統開發</li><li>AI：Claude、Codex、Antigravity</li></ul>
       <ul class="certs" aria-label="證書"><li><b>Google AI Professional Certificate</b><span>2026 年 5 月取得</span></li><li><b>Gemini Certified Faculty</b><span>Google for Education，有效至 2029 年 9 月</span></li><li class="in"><a class="in-link" href="https://www.linkedin.com/in/matt-tseng-020682128" target="_blank" rel="noopener">LinkedIn 個人檔案 ↗</a></li></ul>
+      <div class="crew" id="crew" role="group" aria-label="診療室小助手"></div>
     </section>
     <main id="grid"></main>
 
@@ -1016,6 +1059,60 @@
       syncEl.textContent = '清單載入失敗，請重新整理試試。';
     }
   }
+
+  // 診療室小助手：原創角色，各自隨機換狀態，點一下就回去工作
+  (function crew() {
+    const box = document.getElementById('crew');
+    const face = (x, y) => `
+      <g class="open"><circle class="eye" cx="${x - 7}" cy="${y}" r="2.6" fill="#101d3a"/><circle class="eye" cx="${x + 7}" cy="${y}" r="2.6" fill="#101d3a"/></g>
+      <path class="shut ink" fill="none" d="M${x - 10} ${y}q3 3 6 0M${x + 4} ${y}q3 3 6 0"/>
+      <path class="ink" fill="none" d="M${x - 3} ${y + 5}q3 3 6 0"/>
+      <circle cx="${x - 12}" cy="${y + 5}" r="2.6" fill="#ff8fa3" opacity=".75"/><circle cx="${x + 12}" cy="${y + 5}" r="2.6" fill="#ff8fa3" opacity=".75"/>`;
+    const PALS = [
+      ['膠囊', `<rect class="ink" x="28" y="14" width="36" height="60" rx="18" fill="#fff"/><path d="M29.2 42V32a16.8 16.8 0 0 1 33.6 0v10z" fill="#5cc8b5"/><path class="ink" d="M28 43h36" fill="none"/><path d="M36 27q1.500-5 6-6.500" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>${face(46, 36)}`],
+      ['貼貼', `<path class="ink" d="M36 66v8M56 66v8" fill="none"/><rect class="ink" x="14" y="28" width="64" height="38" rx="19" fill="#ffd08a"/><rect x="29" y="29.500" width="34" height="35" fill="#fff3dc"/><g fill="#c98a3a"><circle cx="21" cy="42" r="1.500"/><circle cx="21" cy="52" r="1.500"/><circle cx="71" cy="42" r="1.500"/><circle cx="71" cy="52" r="1.500"/></g>${face(46, 42)}`],
+      ['度度', `<rect class="ink" x="37" y="6" width="18" height="46" rx="9" fill="#fff"/><rect class="mer" x="43" y="14" width="6" height="36" rx="3" fill="#8a7bf0"/><path class="ink" d="M50 18h4M50 25h4M50 32h4" fill="none" stroke-width="1.600"/><circle class="ink" cx="46" cy="54" r="21" fill="#b9affc"/>${face(46, 50)}`]
+    ];
+    const props = `
+      <g class="p p-code"><g fill="#1557b8" font-size="11" font-weight="700" font-family="monospace"><text class="fx" x="70" y="24">{ }</text><text class="fx" x="6" y="20">&lt;/&gt;</text></g>
+        <circle class="hand ink" cx="32" cy="62" r="4" fill="#fff"/><circle class="hand ink" cx="60" cy="62" r="4" fill="#fff"/><rect class="ink" x="27" y="62" width="38" height="17" rx="3" fill="#0c2766"/><path d="M46 66.500v8M42 70.500h8" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/></g>
+      <g class="p p-nap"><g fill="#4a5b7a" font-weight="700"><text class="fx" x="68" y="24" font-size="15">z</text><text class="fx" x="77" y="14" font-size="11">z</text></g></g>
+      <g class="p p-tea"><path class="fx" d="M73 53q-3-3 0-6t0-6" fill="none" stroke="#4a5b7a" stroke-width="2" stroke-linecap="round"/><path class="ink" d="M80 62h3a4 4 0 0 1 0 8h-3" fill="none"/><path class="ink" d="M65 58h16v11a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z" fill="#fff"/></g>
+      <g class="p p-done"><path d="M70 16l5 5 10-11" fill="none" stroke="#16803c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 22v8M6 26h8" stroke="#1557b8" stroke-width="2.600" stroke-linecap="round"/></g>`;
+    const SAY = { code: ['寫程式中', '改 bug 中', '趕工中'], tea: ['喝茶摸魚', '說在等編譯', '偷懶一下'], nap: ['睡著了', '充電中', '夢到 bug'], done: ['修好了！', '可以出院！'] };
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    box.innerHTML = PALS.map(([name, art]) => `<button class="pal" type="button" aria-label="叫${name}回去工作"><svg viewBox="0 0 92 84" aria-hidden="true"><ellipse cx="46" cy="79" rx="26" ry="3.500" fill="#101d3a" opacity=".12"/><g class="bod">${art}</g>${props}</svg><b>${name}</b><small></small></button>`).join('');
+    const pals = [...box.children];
+    const set = (el, s, say) => { el.dataset.s = s; el.lastElementChild.textContent = say || pick(SAY[s]); };
+    pals.forEach((el, i) => set(el, ['code', 'tea', 'nap'][i]));
+    const next = el => {
+      const s = el.dataset.s;
+      set(el, s === 'code' ? pick(['done', 'done', 'tea', 'nap']) : s === 'done' ? pick(['tea', 'nap', 'code']) : 'code');
+    };
+    const due = pals.map((_, i) => 4 + i * 2);
+    let seen = true;
+    const live = () => seen && !document.hidden;
+    const sync = () => box.classList.toggle('on', live());
+    new IntersectionObserver(e => { seen = e[0].isIntersecting; sync(); }).observe(box);
+    document.addEventListener('visibilitychange', sync);
+    sync();
+    box.addEventListener('click', e => {
+      const el = e.target.closest('.pal');
+      if (!el) return;
+      const idle = el.dataset.s === 'nap' || el.dataset.s === 'tea';
+      set(el, idle ? 'code' : 'done', idle ? '有在做啦！' : '');
+      due[pals.indexOf(el)] = 5;
+    });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setInterval(() => {
+      if (!live()) return;
+      pals.forEach((el, i) => {
+        if (--due[i] > 0) return;
+        next(el);
+        due[i] = el.dataset.s === 'done' ? 3 : 6 + Math.floor(Math.random() * 6);
+      });
+    }, 1000);
+  })();
 
   init();
 })();

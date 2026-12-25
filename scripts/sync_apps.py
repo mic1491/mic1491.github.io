@@ -220,7 +220,7 @@ def extra_apps(catalog: dict) -> list[dict]:
         "repo": x["id"], "name": x["displayName"], "emoji": x.get("emoji", "☁️"), "icon": x.get("icon"),
         "category": x.get("category", "cloud"), "featured": False, "order": x.get("order", 100),
         "tagline": x.get("tagline", ""), "audience": x.get("audience", ""), "highlights": x.get("highlights", []),
-        "platforms": x.get("platforms", []), "minOS": x.get("minOS", {}), "version": None, "updatedAt": "", "downloads": x.get("downloads", []),
+        "platforms": x.get("platforms", []), "minOS": x.get("minOS", {}), "demo": bool(x.get("demo")), "version": None, "updatedAt": "", "downloads": x.get("downloads", []),
         "websiteUrl": x.get("websiteUrl"), "liveUrl": x.get("liveUrl"), "liveNote": x.get("liveNote", ""),
         "releaseUrl": None, "repoUrl": None, "isNew": False, "story": x.get("story"), "shot": x.get("shot"),
         "case": x.get("case", ""), "caseOrder": x.get("caseOrder", 0),

@@ -559,6 +559,99 @@
         "users": "為學生和社團承辦人員設計"
       },
       "shot": "./shots/demo-club.jpg"
+    },
+    {
+      "id": "image-resizer",
+      "displayName": "ImageResizer 照片整理",
+      "category": "desktop",
+      "emoji": "🖼️",
+      "icon": "./icons/image-resizer.png",
+      "order": 12,
+      "platforms": [
+        "macOS"
+      ],
+      "tagline": "一次縮小整批照片，順便找出重複和太像的照片。（測試版）",
+      "audience": "適合照片很多，想縮小、改名、清掉重複的人",
+      "highlights": [
+        "整個資料夾拖進來就能瀏覽，也能用鍵盤切換上下張",
+        "依比例或最長邊批次縮圖，可輸出 JPEG、PNG、WebP",
+        "重複照片先列出來讓你確認，刪除只會移到垃圾桶"
+      ],
+      "story": {
+        "problem": "照片又大又重複，一張一張整理太花時間",
+        "users": "測試版，安裝檔還在準備"
+      },
+      "shot": "./shots/image-resizer.jpg"
+    },
+    {
+      "id": "project-dashboard",
+      "displayName": "專案總覽 Dashboard",
+      "category": "desktop",
+      "emoji": "🗂️",
+      "order": 12,
+      "platforms": [
+        "macOS",
+        "Windows",
+        "Linux"
+      ],
+      "demo": true,
+      "tagline": "把電腦裡散落的專案列成一頁，還能安全備份到外接硬碟。",
+      "audience": "適合專案資料夾越來越多、常忘記放哪的人",
+      "highlights": [
+        "自動掃描專案，可搜尋、收藏、記待辦，只讀取不更動原檔",
+        "備份只複製有變更的檔案，每個都用 SHA-256 核對",
+        "同名但內容不同會保留兩份，不會直接蓋掉；展示版全部是假資料"
+      ],
+      "websiteUrl": "./demo/project-dashboard/",
+      "story": {
+        "problem": "專案散在很多資料夾，找不到也常忘記備份",
+        "users": "我自己用來管理專案；程式用 Python 寫，不用另裝套件"
+      },
+      "shot": "./shots/demo-project-dashboard.jpg"
+    },
+    {
+      "id": "weiguang",
+      "displayName": "微光經文",
+      "category": "web",
+      "emoji": "✨",
+      "order": 15,
+      "platforms": [
+        "網頁工具"
+      ],
+      "tagline": "選一個現在的心情，抽一張聖經經文卡。",
+      "audience": "適合想用一句經文安靜一下的人",
+      "highlights": [
+        "五種心情、五個主題，可收藏和分享",
+        "不用登入，收藏只存在自己的裝置",
+        "經文是和合本原文，陪伴文字會另外標示；目前內建 12 張"
+      ],
+      "websiteUrl": "./demo/weiguang/",
+      "shot": "./shots/weiguang.jpg"
+    },
+    {
+      "id": "album-index",
+      "displayName": "Google 相簿目錄產生器",
+      "category": "web",
+      "emoji": "🗃️",
+      "order": 16,
+      "platforms": [
+        "網頁",
+        "假資料展示"
+      ],
+      "demo": true,
+      "tagline": "把很多本 Google 相簿，整理成一頁可搜尋的目錄。",
+      "audience": "適合相簿很多、分享連結常常找不到的單位或社團",
+      "highlights": [
+        "匯入相簿清單就產生網頁，新舊資料自動合併、去掉重複",
+        "可依年份篩選，也能搜尋標題和標籤",
+        "展示版的相簿和圖片都是假的"
+      ],
+      "websiteUrl": "./demo/album-index/",
+      "story": {
+        "problem": "分享連結散在各處，新增相簿後還要手動改網頁",
+        "users": "為要公開大量活動相簿的單位設計"
+      },
+      "shot": "./shots/demo-album-index.jpg"
     }
   ],
   "overrides": {

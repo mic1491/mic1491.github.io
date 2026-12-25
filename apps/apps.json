@@ -74,7 +74,8 @@
       "before": "",
       "after": "",
       "steps": [],
-      "thumb": null
+      "thumb": null,
+      "usedBy": ""
     },
     {
       "repo": "MacPulse-Releases",
@@ -127,7 +128,8 @@
       "before": "",
       "after": "",
       "steps": [],
-      "thumb": null
+      "thumb": null,
+      "usedBy": ""
     },
     {
       "repo": "homedrop",
@@ -196,7 +198,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "ITDoctorTurboControl",
@@ -248,7 +251,8 @@
       "before": "",
       "after": "",
       "steps": [],
-      "thumb": null
+      "thumb": null,
+      "usedBy": ""
     },
     {
       "repo": "Battery-Logger-macOS",
@@ -298,7 +302,8 @@
       "before": "",
       "after": "",
       "steps": [],
-      "thumb": null
+      "thumb": null,
+      "usedBy": ""
     },
     {
       "repo": "PCWatch",
@@ -342,7 +347,8 @@
       "thumb": "./shots/thumbs/pcwatch.jpg",
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "disk-inspector",
@@ -387,7 +393,8 @@
       "before": "",
       "after": "",
       "steps": [],
-      "thumb": null
+      "thumb": null,
+      "usedBy": ""
     },
     {
       "repo": "ITDoctorTurboLite",
@@ -443,7 +450,8 @@
       "before": "",
       "after": "",
       "steps": [],
-      "thumb": null
+      "thumb": null,
+      "usedBy": ""
     },
     {
       "repo": "FastSignalHunter",
@@ -489,7 +497,8 @@
       "before": "",
       "after": "",
       "steps": [],
-      "thumb": null
+      "thumb": null,
+      "usedBy": ""
     },
     {
       "repo": "linux-writer",
@@ -546,7 +555,8 @@
       "thumb": "./shots/thumbs/linux-writer.jpg",
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "word-equation-editor-3",
@@ -588,7 +598,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "m-windows",
@@ -645,7 +656,8 @@
       "thumb": "./shots/thumbs/m-windows.jpg",
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "NTFSBridge",
@@ -691,7 +703,8 @@
       "before": "",
       "after": "",
       "steps": [],
-      "thumb": null
+      "thumb": null,
+      "usedBy": ""
     },
     {
       "repo": "windows-toolkit",
@@ -748,7 +761,8 @@
       "before": "",
       "after": "",
       "steps": [],
-      "thumb": null
+      "thumb": null,
+      "usedBy": ""
     },
     {
       "repo": "backupapp",
@@ -804,7 +818,8 @@
       "before": "",
       "after": "",
       "steps": [],
-      "thumb": null
+      "thumb": null,
+      "usedBy": ""
     },
     {
       "repo": "ipad-sidecar-helper",
@@ -860,7 +875,8 @@
       "before": "",
       "after": "",
       "steps": [],
-      "thumb": null
+      "thumb": null,
+      "usedBy": ""
     },
     {
       "repo": "mac-file-share",
@@ -916,7 +932,8 @@
       "before": "",
       "after": "",
       "steps": [],
-      "thumb": null
+      "thumb": null,
+      "usedBy": ""
     },
     {
       "repo": "ltsc-builder",
@@ -973,7 +990,8 @@
       "thumb": "./shots/thumbs/ltsc-builder.jpg",
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "home-photo-usb",
@@ -1019,7 +1037,8 @@
       "before": "",
       "after": "",
       "steps": [],
-      "thumb": null
+      "thumb": null,
+      "usedBy": ""
     },
     {
       "repo": "image-resizer",
@@ -1063,7 +1082,8 @@
       "thumb": "./shots/thumbs/image-resizer.jpg",
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "project-dashboard",
@@ -1109,7 +1129,8 @@
       "thumb": "./shots/thumbs/project-dashboard.jpg",
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "dog-gatekeeper",
@@ -1160,7 +1181,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "guide-windows-11-ltsc",
@@ -1201,7 +1223,8 @@
       "thumb": "./shots/thumbs/guide-windows-11-ltsc.jpg",
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "guide-old-mac",
@@ -1242,7 +1265,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "album-index",
@@ -1287,7 +1311,8 @@
       "thumb": "./shots/thumbs/album-index.jpg",
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "star-adventure",
@@ -1337,7 +1362,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "kart-racing-3d",
@@ -1377,7 +1403,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "kart-monopoly-3d",
@@ -1417,7 +1444,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "floating-isles",
@@ -1457,7 +1485,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "cozy-meadow",
@@ -1497,7 +1526,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "camper-trails",
@@ -1537,7 +1567,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "office-boss",
@@ -1577,7 +1608,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "sakurami-jrpg",
@@ -1617,7 +1649,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "eagle-flight-game",
@@ -1657,7 +1690,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "seaplane-flight",
@@ -1697,7 +1731,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "iso-sketch-city",
@@ -1737,7 +1772,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "pixel-life",
@@ -1777,7 +1813,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "tower-deck",
@@ -1817,7 +1854,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "moon-shop",
@@ -1857,7 +1895,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "night-survivor",
@@ -1897,7 +1936,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "lighthouse",
@@ -1937,7 +1977,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "fighter",
@@ -1977,7 +2018,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "demo-school-portal",
@@ -2022,7 +2064,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "demo-portal",
@@ -2067,7 +2110,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "demo-gallery",
@@ -2112,7 +2156,8 @@
       "thumb": "./shots/thumbs/demo-gallery.jpg",
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "demo-clean",
@@ -2146,7 +2191,7 @@
       "isNew": false,
       "story": {
         "problem": "巡查、通知、改善和複查散在各處，問題常常沒有下文",
-        "users": "巡查員、班級導師和學務處"
+        "users": "目前由幾位行政人員使用；系統也設計給巡查員和班級導師"
       },
       "shot": "./shots/demo-clean.jpg",
       "case": "掃區問題，一路追到結案",
@@ -2162,7 +2207,8 @@
       ],
       "thumb": "./shots/thumbs/demo-clean.jpg",
       "group": "",
-      "groupOrder": 0
+      "groupOrder": 0,
+      "usedBy": "行政人員使用中"
     },
     {
       "repo": "sunny-classbook",
@@ -2204,7 +2250,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "demo-kiosk",
@@ -2238,14 +2285,14 @@
       "isNew": false,
       "story": {
         "problem": "取代手抄簽到表，也管住下課一直來玩電腦的學生",
-        "users": "學校圖書館櫃台館員，管理 6 台給學生借用的電腦"
+        "users": "全校老師和同仁都能借用，櫃台管理 6 台電腦；以前要一直管理，現在大多能自己處理"
       },
       "shot": "./shots/demo-kiosk.jpg",
       "case": "圖書館不用再手抄登記",
       "caseOrder": 2,
       "plain": "圖書館不用再手抄登記",
-      "before": "手抄簽到表，學生一直來玩也難管",
-      "after": "櫃台一頁管理，鐘響自動鎖電腦",
+      "before": "手抄簽到表，要一直有人管理",
+      "after": "大多能自己處理，鐘響自動鎖電腦",
       "steps": [
         "櫃台登記",
         "電腦解鎖",
@@ -2254,7 +2301,8 @@
       ],
       "thumb": "./shots/thumbs/demo-kiosk.jpg",
       "group": "",
-      "groupOrder": 0
+      "groupOrder": 0,
+      "usedBy": "全校老師、同仁可借用"
     },
     {
       "repo": "demo-booking",
@@ -2288,14 +2336,14 @@
       "isNew": false,
       "story": {
         "problem": "紙本登記看不到還剩幾組名額",
-        "users": "全校老師用手機預約圖書館空堂，館員在後台管理"
+        "users": "全校老師和同仁都能預約，館員在後台管理；以前要一直管理，現在大多能自己處理"
       },
       "shot": "./shots/demo-booking.jpg",
       "case": "手機就能預約空堂",
       "caseOrder": 3,
       "plain": "手機就能預約空堂",
-      "before": "紙本登記，看不到還剩幾組名額",
-      "after": "名額即時更新，額滿自動擋下",
+      "before": "紙本登記，要一直有人管理",
+      "after": "老師自己預約，額滿自動擋下",
       "steps": [
         "選日期",
         "選節次",
@@ -2304,7 +2352,8 @@
       ],
       "thumb": "./shots/thumbs/demo-booking.jpg",
       "group": "",
-      "groupOrder": 0
+      "groupOrder": 0,
+      "usedBy": "全校老師、同仁可預約"
     },
     {
       "repo": "demo-site-mover",
@@ -2349,7 +2398,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "demo-photo-grabber",
@@ -2394,7 +2444,8 @@
       "thumb": "./shots/thumbs/demo-photo-grabber.jpg",
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "demo-honor-roll",
@@ -2439,7 +2490,8 @@
       "thumb": "./shots/thumbs/demo-honor-roll.jpg",
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     },
     {
       "repo": "demo-club",
@@ -2485,7 +2537,8 @@
       "groupOrder": 0,
       "before": "",
       "after": "",
-      "steps": []
+      "steps": [],
+      "usedBy": ""
     }
   ]
 }

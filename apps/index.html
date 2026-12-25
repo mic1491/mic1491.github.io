@@ -647,7 +647,8 @@
     .small .case-body { flex-direction: row; align-items: center; }
     .case-body, .small .case-body { flex: 1; min-width: 0; padding: 8px 10px; }
     /* 手機：代表作只留一句「現在」，流程點進去看 */
-    .hero-case .flow p:not(.now), .hero-case .flow ol { display: none; }
+    .hero-case .flow p:not(.now):not(.who), .hero-case .flow ol { display: none; }
+    .hero-case .flow .who { margin-top: 4px; }
     .hero-case .flow p { margin: 0; }
     .help-box.how { padding: 0 16px; }
     .sec { margin-bottom: 20px; }
@@ -817,6 +818,7 @@
   const title = app => app.plain || app.name;
   // 還在測試、還不能下載的，外面就先講清楚
   function stateTag(app) {
+    if (app.usedBy) return '';
     const t = `${app.tagline}${(app.story || {}).users || ''}`;
     if (/尚未啟用/.test(t)) return '尚未啟用';
     if (/封閉試辦/.test((app.platforms || []).join())) return '';
@@ -882,6 +884,7 @@
         <div class="flow">
           <p><b>原本</b>${esc(app.before)}</p>
           <p class="now"><b>現在</b>${esc(app.after)}</p>
+          ${app.usedBy ? `<p class="who"><b>誰在用</b>${esc(app.usedBy)}</p>` : ''}
           <ol>${(app.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}</ol>
         </div>
       </article>`;
@@ -992,7 +995,7 @@
   function renderStory(app) {
     const s = app.story;
     if (!s || (!s.problem && !s.users)) return '';
-    return `<div class="story">${s.problem ? `<div><b>解決：</b>${esc(s.problem)}</div>` : ''}${s.users ? `<div><b>${/版|自用|目前|自己/.test(s.users) ? '目前狀況' : '給誰用'}：</b>${esc(s.users)}</div>` : ''}</div>`;
+    return `<div class="story">${s.problem ? `<div><b>解決：</b>${esc(s.problem)}</div>` : ''}${s.users ? `<div><b>${app.usedBy ? '誰在用' : /版|自用|目前|自己/.test(s.users) ? '目前狀況' : '給誰用'}：</b>${esc(s.users)}</div>` : ''}</div>`;
   }
 
   function openModal(repoName, from) {

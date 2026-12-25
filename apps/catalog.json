@@ -281,21 +281,22 @@
       "websiteUrl": "./demo/kiosk/",
       "story": {
         "problem": "取代手抄簽到表，也管住下課一直來玩電腦的學生",
-        "users": "學校圖書館櫃台館員，管理 6 台給學生借用的電腦"
+        "users": "全校老師和同仁都能借用，櫃台管理 6 台電腦；以前要一直管理，現在大多能自己處理"
       },
       "shot": "./shots/demo-kiosk.jpg",
       "case": "圖書館不用再手抄登記",
       "caseOrder": 2,
       "plain": "圖書館不用再手抄登記",
-      "before": "手抄簽到表，學生一直來玩也難管",
-      "after": "櫃台一頁管理，鐘響自動鎖電腦",
+      "before": "手抄簽到表，要一直有人管理",
+      "after": "大多能自己處理，鐘響自動鎖電腦",
       "steps": [
         "櫃台登記",
         "電腦解鎖",
         "開始計時",
         "鐘響自動鎖"
       ],
-      "thumb": "./shots/thumbs/demo-kiosk.jpg"
+      "thumb": "./shots/thumbs/demo-kiosk.jpg",
+      "usedBy": "全校老師、同仁可借用"
     },
     {
       "id": "demo-booking",
@@ -317,21 +318,22 @@
       "websiteUrl": "./demo/booking/",
       "story": {
         "problem": "紙本登記看不到還剩幾組名額",
-        "users": "全校老師用手機預約圖書館空堂，館員在後台管理"
+        "users": "全校老師和同仁都能預約，館員在後台管理；以前要一直管理，現在大多能自己處理"
       },
       "shot": "./shots/demo-booking.jpg",
       "case": "手機就能預約空堂",
       "caseOrder": 3,
       "plain": "手機就能預約空堂",
-      "before": "紙本登記，看不到還剩幾組名額",
-      "after": "名額即時更新，額滿自動擋下",
+      "before": "紙本登記，要一直有人管理",
+      "after": "老師自己預約，額滿自動擋下",
       "steps": [
         "選日期",
         "選節次",
         "送出預約",
         "自己查詢取消"
       ],
-      "thumb": "./shots/thumbs/demo-booking.jpg"
+      "thumb": "./shots/thumbs/demo-booking.jpg",
+      "usedBy": "全校老師、同仁可預約"
     },
     {
       "id": "demo-school-portal",
@@ -587,7 +589,7 @@
       "websiteUrl": "./demo/clean/",
       "story": {
         "problem": "巡查、通知、改善和複查散在各處，問題常常沒有下文",
-        "users": "巡查員、班級導師和學務處"
+        "users": "目前由幾位行政人員使用；系統也設計給巡查員和班級導師"
       },
       "shot": "./shots/demo-clean.jpg",
       "case": "掃區問題，一路追到結案",
@@ -601,7 +603,8 @@
         "拍照回報",
         "複查結案"
       ],
-      "thumb": "./shots/thumbs/demo-clean.jpg"
+      "thumb": "./shots/thumbs/demo-clean.jpg",
+      "usedBy": "行政人員使用中"
     },
     {
       "id": "demo-club",

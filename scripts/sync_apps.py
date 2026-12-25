@@ -219,7 +219,7 @@ def guess_category(repo: dict, has_downloads: bool) -> str:
 def plain_fields(src: dict) -> dict:
     return {
         "plain": src.get("plain", ""), "group": src.get("group", ""), "groupOrder": src.get("groupOrder", 0),
-        "before": src.get("before", ""), "after": src.get("after", ""), "steps": src.get("steps", []), "thumb": src.get("thumb"),
+        "before": src.get("before", ""), "after": src.get("after", ""), "steps": src.get("steps", []), "thumb": src.get("thumb"), "usedBy": src.get("usedBy", ""),
     }
 
 

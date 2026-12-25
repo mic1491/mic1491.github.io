@@ -65,7 +65,8 @@
       "liveUrl": null,
       "liveLabel": "",
       "liveNote": "",
-      "story": null
+      "story": null,
+      "short": "看圖、播影片、轉檔，一個視窗搞定"
     },
     {
       "repo": "MacPulse-Releases",
@@ -109,7 +110,8 @@
       "liveUrl": null,
       "liveLabel": "",
       "liveNote": "",
-      "story": null
+      "story": null,
+      "short": "清空間、刪軟體、抓假記憶卡"
     },
     {
       "repo": "homedrop",
@@ -169,7 +171,8 @@
       "story": {
         "problem": "手機照片和大檔案要傳到電腦，不想經過雲端也不想插線",
         "users": "同一個 Wi-Fi 下的手機和電腦，家裡或辦公室都能用"
-      }
+      },
+      "short": "掃 QR Code，手機電腦互傳大檔"
     },
     {
       "repo": "ITDoctorTurboControl",

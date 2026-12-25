@@ -301,6 +301,7 @@ def main():
             "featured": bool(ov.get("featured", False)),
             "order": ov.get("order", 100),
             "tagline": tagline,
+            "short": ov.get("short", ""),
             "audience": ov.get("audience", ""),
             "highlights": ov.get("highlights", []),
             "platforms": platforms,

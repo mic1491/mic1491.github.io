@@ -192,6 +192,12 @@
 
   .row-btn:hover { background: var(--blue); color: #fff; }
 
+  /* 推薦：緊湊版，下載按鈕直接寫系統版本，不再另外放標籤 */
+  .feat .row { flex-wrap: wrap; gap: 8px 10px; padding: 10px 12px; }
+  .feat .row .app-icon { width: 38px; height: 38px; border-radius: 10px; }
+  .feat .row-tag { margin: 0; }
+  .feat .row-acts { flex-direction: row; flex-basis: 100%; }
+  .feat .row-acts .row-btn { flex: 1 1 0; padding: 7px 6px; }
   .feat .row { background: linear-gradient(180deg, #ffffff 0%, #edf5ff 100%); border-color: #8db8ee; }
 
   .more {
@@ -293,6 +299,8 @@
   .contact b { color: var(--ink); user-select: all; }
   .contact a:hover { background: var(--blue); }
 
+  .certs .in { padding: 0; border: 0; align-self: center; }
+  .in-link { display: inline-block; padding: 6px 0; color: #124a9e; font-size: 14px; font-weight: 700; }
   .about { margin: 0 0 22px; }
   .about p { max-width: 46em; margin: 0; font-size: 15px; line-height: 1.7; }
   .about strong { font-size: 17px; }
@@ -551,6 +559,7 @@
     .skills li { font-size: 12px; padding: 3px 8px; }
     .row-acts .row-btn { padding: 11px 10px; }
     .row-acts .row-btn:not(:only-child) { padding: 8px 10px; }
+    .feat .row-acts .row-btn:not(:only-child), .feat .row-acts .row-btn { padding: 10px 6px; }
     /* 介紹改成從底部展開，不被瀏覽器工具列蓋住 */
     .modal-backdrop { align-items: flex-end; padding: 0; }
     .modal { max-width: none; max-height: 92vh; max-height: 92dvh; border-radius: 20px 20px 0 0; padding: 0 18px calc(20px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
@@ -583,9 +592,9 @@
     <nav class="tree" id="tree" aria-label="工具目錄"></nav>
     <div>
     <section class="about" id="about" aria-label="關於我">
-      <p><strong>我是 Matt，在學校做了近 20 年資訊維護。</strong><br>電腦、網路、印表機、投影機，都是我長年在處理的事。常遇到的麻煩，我就寫成小工具放在這裡，歡迎拿去用。頭像旁邊那位是波比院長。</p>
+      <p><strong>電腦不舒服？來掛 IT 醫生的號。</strong><br>我是 Matt，主治當機、斷網、印表機鬧脾氣。常見的毛病，我寫成小工具，免費領藥。</p>
       <ul class="skills" aria-label="專長"><li>Mac／Windows 疑難排解</li><li>網路與設備設定</li><li>校園系統開發</li><li>AI 協作開發</li></ul>
-      <ul class="certs" aria-label="證書"><li><b>Google AI Professional Certificate</b><span>2026 年 5 月取得</span></li><li><b>Gemini Certified Faculty</b><span>Google for Education，有效至 2029 年 9 月</span></li></ul>
+      <ul class="certs" aria-label="證書"><li><b>Google AI Professional Certificate</b><span>2026 年 5 月取得</span></li><li><b>Gemini Certified Faculty</b><span>Google for Education，有效至 2029 年 9 月</span></li><li class="in"><a class="in-link" href="https://www.linkedin.com/in/matt-tseng-020682128" target="_blank" rel="noopener">LinkedIn 個人檔案 ↗</a></li></ul>
     </section>
     <main id="grid"></main>
 
@@ -686,16 +695,18 @@
   }
 
   // 有幾個系統就放幾顆下載按鈕，按鈕上直接寫系統；其他檔案在介紹裡
-  function mainAction(app) {
+  function mainAction(app, full) {
     const dls = Array.isArray(app.downloads) ? app.downloads : [];
     const find = os => dls.find(d => d.os === os && d.primary) || dls.find(d => d.os === os);
     const link = (url, text, aria, ext) => `<a class="row-btn" href="${esc(url)}" aria-label="${esc(aria)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${text}</a>`;
     if (app.category === 'game' && app.websiteUrl) return link(app.websiteUrl, '玩', `玩 ${app.name}`, true);
+    const min = app.minOS || {};
+    const label = (name, short, v) => full ? `↓ ${name}${v ? ` ${esc(v)}+` : ''}` : `↓ ${short}`;
     const mac = find('mac');
     const win = find('win');
     if (mac || win) {
-      return (mac ? link(mac.url, '↓ Mac', `下載 ${app.name} Mac 版`) : '') +
-        (win ? link(win.url, '↓ Windows', `下載 ${app.name} Windows 版`) : '');
+      return (mac ? link(mac.url, label('macOS', 'Mac', min.mac), `下載 ${app.name} Mac 版`) : '') +
+        (win ? link(win.url, label('Windows', 'Windows', min.win), `下載 ${app.name} Windows 版`) : '');
     }
     if (dls[0]) return link(dls[0].url, '下載', `下載 ${app.name}`);
     if (app.websiteUrl) {
@@ -715,7 +726,7 @@
     `).join('');
   }
 
-  function renderRow(app) {
+  function renderRow(app, compact) {
     const meta = osTags(app);
     const ver = v => esc(/^v/i.test(v) ? v : 'v' + v);
     const older = (app.downloads || []).find(d => d.ver);
@@ -726,10 +737,10 @@
         ${renderIcon(app)}
         <div class="row-body">
           <h3><button class="row-open" type="button" data-open="${esc(app.repo)}" aria-haspopup="dialog">${esc(app.name)}</button></h3>
-          <p class="row-tag">${esc(app.tagline)}</p>
-          <p class="row-meta">${meta.join('')}</p>
+          <p class="row-tag">${esc(compact && app.short || app.tagline)}</p>
+          ${compact ? '' : `<p class="row-meta">${meta.join('')}</p>`}
         </div>
-        <div class="row-acts">${mainAction(app)}</div>
+        <div class="row-acts">${mainAction(app, compact)}</div>
       </article>`;
   }
 
@@ -739,7 +750,7 @@
     return `
       <section class="sec ${key === 'featured' ? 'feat' : ''}" id="sec-${key}">
         <div class="sec-head"><h2>${esc(title)}</h2><span>${list.length} 個</span></div>
-        <div class="rows">${shown.map(renderRow).join('')}</div>
+        <div class="rows">${shown.map(a => renderRow(a, key === 'featured')).join('')}</div>
         ${limit && list.length > limit ? `<button class="more" type="button" data-more="${key}" aria-expanded="${open}">${open ? '收合' : `顯示全部 ${list.length} 個`}</button>` : ''}
       </section>`;
   }

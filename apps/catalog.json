@@ -521,7 +521,8 @@
       ],
       "minOS": {
         "mac": "13"
-      }
+      },
+      "short": "看圖、播影片、轉檔，一個視窗搞定"
     },
     "MacPulse-Releases": {
       "displayName": "MacPulse 健康管家",
@@ -541,7 +542,8 @@
       ],
       "minOS": {
         "mac": "14"
-      }
+      },
+      "short": "清空間、刪軟體、抓假記憶卡"
     },
     "homedrop": {
       "displayName": "HomeDrop 區網傳檔",
@@ -585,7 +587,8 @@
           "url": "https://github.com/mic1491/homedrop/releases/download/v0.12.0/HomeDrop.exe",
           "ver": "0.12.0"
         }
-      ]
+      ],
+      "short": "掃 QR Code，手機電腦互傳大檔"
     },
     "ITDoctorTurboControl": {
       "displayName": "IT Doctor 電腦降溫",

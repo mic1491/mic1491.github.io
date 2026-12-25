@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Matt 製作的免費電腦工具、網頁工具與小遊戲總覽。點一下就下載或直接開，有新版本會自動更新。">
 <title>Matt 的免費小工具｜一鍵下載・自動更新</title>
 <style>
@@ -42,7 +42,7 @@
 
   /* Header */
   header {
-    padding: 52px 0 32px;
+    padding: 34px 0 14px;
     text-align: center;
   }
 
@@ -174,41 +174,112 @@
     pointer-events: none;
   }
 
-  /* Grid */
-  .grid {
+  /* 清單 */
+  .sec { margin: 0 0 26px; }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0 0 10px;
+  }
+
+  .sec-head h2 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
+  .sec-head span { color: var(--muted); font-size: 13px; }
+
+  .rows {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr));
-    gap: 18px;
+    gap: 10px;
   }
 
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 22px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    box-shadow: var(--shadow);
-    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-  }
-
-  .card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-hover);
-    border-color: #d2d2d7;
-  }
-
-  .card.featured {
-    border-color: #cce3fb;
-    background: linear-gradient(180deg, #ffffff 0%, #f9fcff 100%);
-  }
-
-  .card-head {
+  .row {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
+    min-width: 0;
+    padding: 11px 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
+
+  .row:hover { border-color: #b9bcc4; box-shadow: var(--shadow); }
+  .row .app-icon { width: 42px; height: 42px; border-radius: 11px; font-size: 22px; }
+  .row-body { flex: 1; min-width: 0; }
+  .row h3 { margin: 0; font-size: 15px; line-height: 1.35; }
+
+  .row-open {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  /* 整列都能點開介紹 */
+  .row-open::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+  .row-open:focus-visible { outline: none; }
+  .row-open:focus-visible::after { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  .row-tag {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    margin: 2px 0 0;
+    color: #4b4b50;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .row-meta { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+  .row-meta b { color: var(--pink); font-weight: 600; }
+
+  .row-btn {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    padding: 8px 13px;
+    border: 0;
+    border-radius: 999px;
+    background: #e8f3ff;
+    color: #0060c2;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .row-btn:hover { background: var(--blue); color: #fff; }
+
+  .feat .row { padding: 16px; background: linear-gradient(180deg, #ffffff 0%, #f5faff 100%); border-color: #cce3fb; }
+  .feat .row .app-icon { width: 54px; height: 54px; border-radius: 14px; font-size: 28px; }
+  .feat .row h3 { font-size: 16px; }
+
+  .more {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: transparent;
+    color: #0060c2;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .more:hover { background: var(--surface); }
 
   .app-icon {
     width: 58px;
@@ -223,12 +294,7 @@
     overflow: hidden;
   }
 
-  .app-icon img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
+  .app-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
   .card-title-box {
     min-width: 0;
@@ -272,68 +338,6 @@
   .pill.feat {
     background: #fce7f3;
     color: var(--pink);
-  }
-
-  .tagline {
-    margin: 0;
-    font-size: 15px;
-    color: #3a3a3c;
-    flex: 1;
-  }
-
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-  }
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 10px 15px;
-    border-radius: 12px;
-    font: inherit;
-    font-size: 14px;
-    font-weight: 650;
-    text-decoration: none;
-    cursor: pointer;
-    border: 1px solid transparent;
-    transition: all 0.15s ease;
-  }
-
-  .btn-primary {
-    background: var(--blue);
-    color: #fff;
-  }
-
-  .btn-primary:hover {
-    background: var(--blue-hover);
-  }
-
-  .btn-soft {
-    background: var(--surface-soft);
-    color: var(--ink);
-    border-color: var(--line);
-  }
-
-  .btn-soft:hover {
-    background: #e4ebf2;
-  }
-
-  .btn-link {
-    margin-left: auto;
-    background: transparent;
-    color: var(--muted);
-    padding: 8px 10px;
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  .btn-link:hover {
-    color: var(--blue);
   }
 
   .empty {
@@ -449,7 +453,7 @@
   }
 
   .story {
-    margin: 8px 0 0;
+    margin: 14px 0 0;
     padding: 8px 12px;
     border-radius: 10px;
     background: #f2f8f2;
@@ -550,14 +554,27 @@
     .subtitle br { display: none; }
     .sync-line { margin-top: 4px; font-size: 12px; }
     .toolbar { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px; margin: 10px 0 14px; padding: 8px; border-radius: 14px; }
-    .tabs { min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin: 0 -8px; padding: 0 8px; }
-    .tabs::-webkit-scrollbar { display: none; }
-    .tab { white-space: nowrap; flex-shrink: 0; font-size: 13px; padding: 6px 11px; }
+    /* 分類全部看得到，不用左右滑 */
+    .tabs { gap: 6px; }
+    .tab { flex: 1 1 auto; justify-content: center; white-space: nowrap; font-size: 13px; padding: 8px 9px; background: var(--surface-soft); }
+    .tab .long { display: none; }
+    .row-tag { display: block; overflow: visible; }
+    .row-btn { padding: 11px 13px; }
+    /* 介紹改成從底部展開，不被瀏覽器工具列蓋住 */
+    .modal-backdrop { align-items: flex-end; padding: 0; }
+    .modal { max-width: none; max-height: 92vh; max-height: 92dvh; border-radius: 20px 20px 0 0; padding: 0 18px calc(20px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+    .modal-top { position: sticky; top: 0; z-index: 1; margin: 0 -18px; padding: 16px 18px 12px; background: var(--surface); }
+    .modal-top .app-icon { width: 46px; height: 46px; border-radius: 12px; font-size: 24px; }
+    .modal-close { width: 44px; height: 44px; }
+    .modal-foot { flex-wrap: wrap; gap: 6px 12px; }
+    .dl-row small { overflow-wrap: anywhere; }
     .search input { padding-top: 7px; padding-bottom: 7px; }
     .search { max-width: none; min-width: 0; flex: none; }
     .wrap { padding: 0 16px; }
-    .card { padding: 18px; }
-    .btn-link { margin-left: 0; }
+    .rows { gap: 8px; }
+    .feat .row { padding: 11px 12px; }
+    .feat .row .app-icon { width: 42px; height: 42px; border-radius: 11px; font-size: 22px; }
+    .feat .row h3 { font-size: 15px; }
   }
 </style>
 </head>
@@ -578,7 +595,7 @@
       </div>
     </div>
 
-    <main class="grid" id="grid"></main>
+    <main id="grid"></main>
 
     <section class="help-box" aria-label="新手下載說明">
       <h2>下載後怎麼打開？（3 秒小教學）</h2>
@@ -593,7 +610,7 @@
         </div>
         <div class="help-item">
           <h3>🌐 網頁工具 / 小遊戲</h3>
-          <p>完全不用下載！點「<b>打開直接用</b>」就能在瀏覽器或手機直接玩、直接使用。</p>
+          <p>完全不用下載！按「<b>打開</b>」、「<b>玩</b>」或「<b>試玩</b>」，就能在電腦或手機的瀏覽器直接使用。</p>
         </div>
       </div>
     </section>
@@ -622,6 +639,9 @@
   let allApps = [];
   let activeCat = 'all';
   let searchQuery = '';
+  const PREVIEW = 6;
+  const expanded = new Set();
+  let lastFocus = '';
 
   const tabsEl = document.getElementById('tabs');
   const gridEl = document.getElementById('grid');
@@ -638,7 +658,7 @@
 
   function renderIcon(app) {
     if (app.icon) {
-      return `<div class="app-icon"><img src="${esc(app.icon)}" alt="${esc(app.name)}" loading="lazy" onerror="this.remove();this.parentNode.textContent='${esc(app.emoji || '📦')}';"></div>`;
+      return `<div class="app-icon"><img src="${esc(app.icon)}" alt="${esc(app.name)}" loading="lazy" onerror="this.parentNode.textContent='${esc(app.emoji || '📦')}';"></div>`;
     }
     return `<div class="app-icon">${esc(app.emoji || '📦')}</div>`;
   }
@@ -648,38 +668,21 @@
     return iso.slice(0, 10);
   }
 
-  function pickCardActions(app) {
+  // 每列只放一顆最常用的按鈕，其他連結都在介紹裡
+  function mainAction(app) {
     const dls = Array.isArray(app.downloads) ? app.downloads : [];
-    const primaryMac = dls.find(d => d.os === 'mac' && d.primary) || dls.find(d => d.os === 'mac');
-    const primaryWin = dls.find(d => d.os === 'win' && d.primary) || dls.find(d => d.os === 'win');
-    const fallbackZip = !primaryMac && !primaryWin ? dls[0] : null;
-    const btns = [];
-
-    if (userOS === 'win') {
-      if (primaryWin) btns.push(`<a class="btn btn-primary" href="${esc(primaryWin.url)}">⬇ 下載 Windows 版</a>`);
-      if (primaryMac) btns.push(`<a class="btn ${primaryWin ? 'btn-soft' : 'btn-primary'}" href="${esc(primaryMac.url)}">Mac 版</a>`);
-    } else {
-      if (primaryMac) btns.push(`<a class="btn btn-primary" href="${esc(primaryMac.url)}">⬇ 下載 Mac 版</a>`);
-      if (primaryWin) btns.push(`<a class="btn ${primaryMac ? 'btn-soft' : 'btn-primary'}" href="${esc(primaryWin.url)}">Windows 版</a>`);
+    const find = os => dls.find(d => d.os === os && d.primary) || dls.find(d => d.os === os);
+    const link = (url, text, aria, ext) => `<a class="row-btn" href="${esc(url)}" aria-label="${esc(aria)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${text}</a>`;
+    if (app.category === 'game' && app.websiteUrl) return link(app.websiteUrl, '玩', `玩 ${app.name}`, true);
+    const other = userOS === 'win' ? 'mac' : 'win';
+    if (find(userOS)) return link(find(userOS).url, '下載', `下載 ${app.name}`);
+    if (find(other)) return link(find(other).url, other === 'win' ? 'Windows 版' : 'Mac 版', `下載 ${app.name}`);
+    if (dls[0]) return link(dls[0].url, '下載', `下載 ${app.name}`);
+    if (app.websiteUrl) {
+      const demo = app.category === 'cloud' || app.demo;
+      return link(app.websiteUrl, demo ? '試玩' : '打開', `${demo ? '試玩' : '打開'} ${app.name}`, true);
     }
-
-    if (fallbackZip) {
-      btns.push(`<a class="btn btn-primary" href="${esc(fallbackZip.url)}">⬇ ${esc(fallbackZip.label)}</a>`);
-    }
-
-    if (btns.length === 0 && app.websiteUrl) {
-      const label = (app.category === 'cloud' || app.demo) ? '▶ 試玩展示版' : app.category === 'game' ? '▶ 打開直接玩' : '↗ 打開直接用';
-      btns.push(`<a class="btn btn-primary" href="${esc(app.websiteUrl)}" target="_blank" rel="noopener">${label}</a>`);
-    } else if (app.category === 'game' && app.websiteUrl) {
-      btns.unshift(`<a class="btn btn-primary" href="${esc(app.websiteUrl)}" target="_blank" rel="noopener">▶ 打開直接玩</a>`);
-    } else if (btns.length === 0 && app.repoUrl) {
-      btns.push(`<a class="btn btn-soft" href="${esc(app.repoUrl)}" target="_blank" rel="noopener">查看說明</a>`);
-    }
-
-    if (app.liveUrl) btns.push(`<a class="btn btn-soft" href="${esc(app.liveUrl)}" target="_blank" rel="noopener">${esc(app.liveLabel || '正式版')}${app.liveNote ? '（' + esc(app.liveNote) + '）' : ''}</a>`);
-
-    btns.push(`<button class="btn btn-link" type="button" data-open="${esc(app.repo)}">看介紹 ›</button>`);
-    return btns.join('');
+    return `<button class="row-btn" type="button" data-open="${esc(app.repo)}" aria-label="看 ${esc(app.name)} 的介紹">介紹</button>`;
   }
 
   function renderTabs() {
@@ -687,9 +690,35 @@
     allApps.forEach(a => { if (counts[a.category] !== undefined) counts[a.category]++; });
     tabsEl.innerHTML = Object.keys(CATEGORY_LABELS).map(key => `
       <button type="button" class="tab ${activeCat === key ? 'active' : ''}" data-cat="${key}" role="tab" aria-selected="${activeCat === key}">
-        ${CATEGORY_LABELS[key]} <span class="cnt">${counts[key]}</span>
+        <span>${CATEGORY_LABELS[key].replace(' · GAS 專案', '<span class="long"> · GAS 專案</span>')}</span> <span class="cnt">${counts[key]}</span>
       </button>
     `).join('');
+  }
+
+  function renderRow(app) {
+    const meta = [...(app.platforms || []).slice(0, 2), app.version].filter(Boolean).map(esc);
+    if (app.isNew) meta.unshift('<b>新上架</b>');
+    return `
+      <article class="row">
+        ${renderIcon(app)}
+        <div class="row-body">
+          <h3><button class="row-open" type="button" data-open="${esc(app.repo)}" aria-haspopup="dialog">${esc(app.name)}</button></h3>
+          <p class="row-tag">${esc(app.tagline)}</p>
+          <p class="row-meta">${meta.join(' · ')}</p>
+        </div>
+        ${mainAction(app)}
+      </article>`;
+  }
+
+  function renderSection(key, title, list, limit) {
+    const open = !limit || expanded.has(key) || list.length <= limit;
+    const shown = open ? list : list.slice(0, limit);
+    return `
+      <section class="sec ${key === 'featured' ? 'feat' : ''}" id="sec-${key}">
+        <div class="sec-head"><h2>${esc(title)}</h2><span>${list.length} 個</span></div>
+        <div class="rows">${shown.map(renderRow).join('')}</div>
+        ${limit && list.length > limit ? `<button class="more" type="button" data-more="${key}" aria-expanded="${open}">${open ? '收合' : `顯示全部 ${list.length} 個`}</button>` : ''}
+      </section>`;
   }
 
   function renderGrid() {
@@ -697,7 +726,8 @@
     const list = allApps.filter(app => {
       if (activeCat !== 'all' && app.category !== activeCat) return false;
       if (!q) return true;
-      const hay = [app.name, app.repo, app.tagline, app.audience, ...(app.highlights || []), ...(app.platforms || [])].join(' ').toLowerCase();
+      const s = app.story || {};
+      const hay = [app.name, app.repo, app.tagline, app.audience, s.problem, s.users, ...(app.highlights || []), ...(app.platforms || [])].join(' ').toLowerCase();
       return hay.includes(q);
     });
 
@@ -706,28 +736,23 @@
       return;
     }
 
-    gridEl.innerHTML = list.map(app => {
-      const pills = [];
-      if (app.featured) pills.push(`<span class="pill feat">推薦</span>`);
-      if (app.version) pills.push(`<span class="pill ver">${esc(app.version)}</span>`);
-      if (app.isNew) pills.push(`<span class="pill new">新上架</span>`);
-      (app.platforms || []).slice(0, 2).forEach(p => pills.push(`<span class="pill">${esc(p)}</span>`));
+    // 搜尋或選了分類：全部列出，不收合
+    if (q || activeCat !== 'all') {
+      gridEl.innerHTML = renderSection('result', q ? '搜尋結果' : CATEGORY_LABELS[activeCat], list, 0);
+      return;
+    }
 
-      return `
-        <article class="card ${app.featured ? 'featured' : ''}">
-          <div class="card-head">
-            ${renderIcon(app)}
-            <div class="card-title-box">
-              <h2 class="card-title">${esc(app.name)}</h2>
-              <div class="meta-row">${pills.join('')}</div>
-            </div>
-          </div>
-          <p class="tagline">${esc(app.tagline)}</p>
-          ${renderStory(app)}
-          <div class="actions">${pickCardActions(app)}</div>
-        </article>
-      `;
-    }).join('');
+    const featured = list.filter(a => a.featured);
+    const rest = list.filter(a => !a.featured);
+    const known = Object.keys(CATEGORY_LABELS).filter(k => k !== 'all');
+    const parts = featured.length ? [renderSection('featured', '推薦', featured, 0)] : [];
+    known.forEach(k => {
+      const items = rest.filter(a => a.category === k);
+      if (items.length) parts.push(renderSection(k, CATEGORY_LABELS[k], items, PREVIEW));
+    });
+    const others = rest.filter(a => !known.includes(a.category));
+    if (others.length) parts.push(renderSection('others', '其他', others, PREVIEW));
+    gridEl.innerHTML = parts.join('');
   }
 
   function renderStory(app) {
@@ -761,12 +786,23 @@
       </a>
     ` : '';
 
+    const liveRow = app.liveUrl ? `
+      <a class="dl-row" href="${esc(app.liveUrl)}" target="_blank" rel="noopener">
+        <div>
+          <strong>${esc(app.liveLabel || '正式版')}</strong>
+          <small>${esc(app.liveNote || app.liveUrl)}</small>
+        </div>
+        <span class="dl-arrow">開啟 ↗</span>
+      </a>
+    ` : '';
+
     modalBoxEl.innerHTML = `
       <div class="modal-top">
         ${renderIcon(app)}
         <div class="card-title-box">
           <h2 class="card-title" id="modalTitle">${esc(app.name)}</h2>
           <div class="meta-row">
+            ${(app.platforms || []).map(p => `<span class="pill">${esc(p)}</span>`).join('')}
             ${app.version ? `<span class="pill ver">最新 ${esc(app.version)}</span>` : ''}
             ${app.updatedAt ? `<span class="pill">更新：${esc(app.updatedAt)}</span>` : ''}
           </div>
@@ -774,22 +810,31 @@
         <button class="modal-close" type="button" id="modalCloseBtn" aria-label="關閉">×</button>
       </div>
       <p style="margin:14px 0 0;color:#3a3a3c;font-size:15px;">${esc(app.tagline)}</p>
+      <div class="dl-list">${dlRows}${webRow}${liveRow}</div>
       ${renderStory(app)}
       ${app.audience ? `<div class="audience">💡 ${esc(app.audience)}</div>` : ''}
       ${highlights ? `<ul class="highlights">${highlights}</ul>` : ''}
-      <div class="dl-list">${dlRows}${webRow}</div>
       <div class="modal-foot">
         <span>${app.repoUrl ? '版本會隨 GitHub 自動保持最新' : app.category === 'cloud' ? '展示版使用假資料，不連正式系統' : '由 Matt 製作'}</span>
         ${app.repoUrl ? `<a href="${esc(app.releaseUrl || app.repoUrl)}" target="_blank" rel="noopener">前往 GitHub 頁面 ↗</a>` : ''}
       </div>
     `;
 
+    lastFocus = repoName;
     backdropEl.classList.add('open');
-    document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+    document.body.style.overflow = 'hidden';
+    modalBoxEl.scrollTop = 0;
+    const closeBtn = document.getElementById('modalCloseBtn');
+    closeBtn.addEventListener('click', closeModal);
+    closeBtn.focus();
   }
 
   function closeModal() {
+    if (!backdropEl.classList.contains('open')) return;
     backdropEl.classList.remove('open');
+    document.body.style.overflow = '';
+    const back = [...gridEl.querySelectorAll('.row-open')].find(b => b.dataset.open === lastFocus);
+    if (back) back.focus({ preventScroll: true });
   }
 
   tabsEl.addEventListener('click', e => {
@@ -801,6 +846,17 @@
   });
 
   gridEl.addEventListener('click', e => {
+    const more = e.target.closest('[data-more]');
+    if (more) {
+      const key = more.dataset.more;
+      const closing = expanded.has(key);
+      closing ? expanded.delete(key) : expanded.add(key);
+      renderGrid();
+      const sec = document.getElementById(`sec-${key}`);
+      if (closing) sec.scrollIntoView({ block: 'start' });
+      sec.querySelector('.more').focus({ preventScroll: true });
+      return;
+    }
     const btn = e.target.closest('[data-open]');
     if (!btn) return;
     openModal(btn.dataset.open);

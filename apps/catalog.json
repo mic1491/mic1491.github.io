@@ -182,7 +182,8 @@
       "story": {
         "problem": "教學和行政檔案散落在各處雲端硬碟，老師常找不到",
         "users": "全校教職員用學校帳號找檔案，處室管理者負責上傳"
-      }
+      },
+      "shot": "./shots/demo-portal.jpg"
     },
     {
       "id": "demo-gallery",
@@ -207,7 +208,8 @@
       "story": {
         "problem": "活動照片又多又散，難找也難管理",
         "users": "學生、教職員和家長看活動相簿，老師分帳號上傳"
-      }
+      },
+      "shot": "./shots/demo-gallery.jpg"
     },
     {
       "id": "sunny-classbook",
@@ -226,7 +228,8 @@
         "請假、通知單、行事曆都在同一處",
         "展示版可切換家長、學生、老師、管理者身分，資料都是範例"
       ],
-      "websiteUrl": "https://sunny-classbook-alpha.vercel.app/demo.html"
+      "websiteUrl": "https://sunny-classbook-alpha.vercel.app/demo.html",
+      "shot": "./shots/sunny-classbook.jpg"
     },
     {
       "id": "demo-kiosk",
@@ -249,7 +252,8 @@
       "story": {
         "problem": "取代手抄簽到表，也管住下課一直來玩電腦的學生",
         "users": "學校圖書館櫃台館員，管理 6 台給學生借用的電腦"
-      }
+      },
+      "shot": "./shots/demo-kiosk.jpg"
     },
     {
       "id": "demo-booking",
@@ -272,7 +276,8 @@
       "story": {
         "problem": "紙本登記看不到還剩幾組名額",
         "users": "全校老師用手機預約圖書館空堂，館員在後台管理"
-      }
+      },
+      "shot": "./shots/demo-booking.jpg"
     },
     {
       "id": "demo-school-portal",
@@ -295,7 +300,8 @@
       "story": {
         "problem": "好幾套校務系統各有各的網址，集中到一頁直接點",
         "users": "全校師生的系統入口，由學務處維護"
-      }
+      },
+      "shot": "./shots/demo-school-portal.jpg"
     },
     {
       "id": "disk-inspector",
@@ -588,7 +594,8 @@
           "ver": "0.12.0"
         }
       ],
-      "short": "掃 QR Code，手機電腦互傳大檔"
+      "short": "掃 QR Code，手機電腦互傳大檔",
+      "shot": "./shots/homedrop.jpg"
     },
     "ITDoctorTurboControl": {
       "displayName": "IT Doctor 電腦降溫",
@@ -705,7 +712,7 @@
       "platforms": [
         "網頁遊戲"
       ],
-      "tagline": "免安裝的樂高風 3D 卡丁車賽車，還能揪朋友一起飆車！",
+      "tagline": "免安裝的積木風 3D 卡丁車賽車，還能揪朋友一起飆車！",
       "audience": "適合喜歡可愛賽車、想跟朋友或小孩對戰的人",
       "highlights": [
         "內建 3D 畫面、音效與音樂，不用裝遊戲主程式",

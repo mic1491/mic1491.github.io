@@ -5,6 +5,15 @@
 <meta name="theme-color" content="#0c2766">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Matt 製作的免費電腦工具、網頁工具與小遊戲總覽。點一下就下載或直接開，有新版本會自動更新。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="Matt 的免費小工具">
+<meta property="og:description" content="電腦不舒服？來掛 IT 醫生的號。免費電腦工具、學校系統和網頁小遊戲。">
+<meta property="og:url" content="https://mic1491.github.io/apps/">
+<meta property="og:image" content="https://mic1491.github.io/apps/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <title>Matt 的免費小工具｜一鍵下載・自動更新</title>
 <style>
   :root {
@@ -300,6 +309,9 @@
   .contact a:hover { background: var(--blue); }
 
   .certs .in { padding: 0; border: 0; align-self: center; }
+  .shot { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; margin: 12px 0 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); }
+  .copy-link { padding: 6px 0; border: 0; background: none; color: #124a9e; font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; }
+
   /* 學校系統底下的小小合作接洽 */
   .coop { margin: 10px 0 0; color: #34435f; font-size: 13px; line-height: 1.5; }
   .coop a { display: inline-block; padding: 6px 0; color: #124a9e; font-weight: 700; white-space: nowrap; }
@@ -855,6 +867,7 @@
         <button class="modal-close" type="button" id="modalCloseBtn" aria-label="關閉">×</button>
       </div>
       <p style="margin:14px 0 0;color:#3a3a3c;font-size:15px;">${esc(app.tagline)}</p>
+      ${app.shot ? `<img class="shot" src="${esc(app.shot)}" alt="${esc(app.name)} 的畫面" width="1000" height="625">` : ''}
       <div class="dl-list">${dlRows}${webRow}${liveRow}</div>
       ${renderStory(app)}
       ${app.audience ? `<div class="audience">💡 ${esc(app.audience)}</div>` : ''}
@@ -862,6 +875,7 @@
       ${app.category === 'cloud' ? COOP : ''}
       <div class="modal-foot">
         <span>${app.repoUrl ? '版本會隨 GitHub 自動保持最新' : app.category === 'cloud' ? '展示版使用假資料，不連正式系統' : '由 Matt 製作'}</span>
+        <button class="copy-link" type="button" aria-live="polite">複製這個工具的連結</button>
         ${app.repoUrl ? `<a href="${esc(app.releaseUrl || app.repoUrl)}" target="_blank" rel="noopener">前往 GitHub 頁面 ↗</a>` : ''}
       </div>
     `;
@@ -873,11 +887,23 @@
     const closeBtn = document.getElementById('modalCloseBtn');
     closeBtn.addEventListener('click', closeModal);
     closeBtn.focus();
+    // 每個工具有自己的網址，可以直接分享
+    history.replaceState(null, '', '?app=' + encodeURIComponent(repoName));
+    const copyBtn = modalBoxEl.querySelector('.copy-link');
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(location.href);
+        copyBtn.textContent = '已複製連結 ✓';
+      } catch (err) {
+        window.prompt('複製這個連結', location.href);
+      }
+    });
   }
 
   function closeModal() {
     if (!backdropEl.classList.contains('open')) return;
     backdropEl.classList.remove('open');
+    history.replaceState(null, '', location.pathname);
     document.body.style.overflow = '';
     const back = lastFocus.focus ? lastFocus : [...gridEl.querySelectorAll('.row-open')].find(b => b.dataset.open === lastFocus);
     if (back) back.focus({ preventScroll: true });
@@ -983,6 +1009,8 @@
       renderTabs();
       renderTree();
       renderGrid();
+      const wanted = new URLSearchParams(location.search).get('app');
+      if (wanted) openModal(wanted);
       liveCheckLatestReleases(data.owner || 'mic1491');
     } catch (err) {
       syncEl.textContent = '清單載入失敗，請重新整理試試。';

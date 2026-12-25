@@ -222,7 +222,7 @@ def extra_apps(catalog: dict) -> list[dict]:
         "tagline": x.get("tagline", ""), "audience": x.get("audience", ""), "highlights": x.get("highlights", []),
         "platforms": x.get("platforms", []), "minOS": x.get("minOS", {}), "version": None, "updatedAt": "", "downloads": x.get("downloads", []),
         "websiteUrl": x.get("websiteUrl"), "liveUrl": x.get("liveUrl"), "liveNote": x.get("liveNote", ""),
-        "releaseUrl": None, "repoUrl": None, "isNew": False, "story": x.get("story"),
+        "releaseUrl": None, "repoUrl": None, "isNew": False, "story": x.get("story"), "shot": x.get("shot"),
     } for x in catalog.get("extras", [])]
 
 
@@ -318,6 +318,7 @@ def main():
             "liveLabel": ov.get("liveLabel", ""),
             "liveNote": ov.get("liveNote", ""),
             "story": ov.get("story"),
+            "shot": ov.get("shot"),
         })
 
     # 沒有公開 repo 的雲端 / GAS 系統：直接用 catalog.json 的 extras

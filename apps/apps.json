@@ -172,7 +172,8 @@
       "story": {
         "problem": "手機照片和大檔案要傳到電腦，不想經過雲端也不想插線",
         "users": "同一個 Wi-Fi 下的手機和電腦，家裡或辦公室都能用"
-      }
+      },
+      "shot": "./shots/homedrop.jpg"
     },
     {
       "repo": "ITDoctorTurboControl",
@@ -786,7 +787,7 @@
       "category": "game",
       "featured": false,
       "order": 21,
-      "tagline": "免安裝的樂高風 3D 卡丁車賽車，還能揪朋友一起飆車！",
+      "tagline": "免安裝的積木風 3D 卡丁車賽車，還能揪朋友一起飆車！",
       "short": "",
       "audience": "適合喜歡可愛賽車、想跟朋友或小孩對戰的人",
       "highlights": [
@@ -1147,7 +1148,8 @@
       "story": {
         "problem": "好幾套校務系統各有各的網址，集中到一頁直接點",
         "users": "全校師生的系統入口，由學務處維護"
-      }
+      },
+      "shot": "./shots/demo-school-portal.jpg"
     },
     {
       "repo": "demo-portal",
@@ -1181,7 +1183,8 @@
       "story": {
         "problem": "教學和行政檔案散落在各處雲端硬碟，老師常找不到",
         "users": "全校教職員用學校帳號找檔案，處室管理者負責上傳"
-      }
+      },
+      "shot": "./shots/demo-portal.jpg"
     },
     {
       "repo": "demo-gallery",
@@ -1215,7 +1218,8 @@
       "story": {
         "problem": "活動照片又多又散，難找也難管理",
         "users": "學生、教職員和家長看活動相簿，老師分帳號上傳"
-      }
+      },
+      "shot": "./shots/demo-gallery.jpg"
     },
     {
       "repo": "sunny-classbook",
@@ -1246,7 +1250,8 @@
       "releaseUrl": null,
       "repoUrl": null,
       "isNew": false,
-      "story": null
+      "story": null,
+      "shot": "./shots/sunny-classbook.jpg"
     },
     {
       "repo": "demo-kiosk",
@@ -1280,7 +1285,8 @@
       "story": {
         "problem": "取代手抄簽到表，也管住下課一直來玩電腦的學生",
         "users": "學校圖書館櫃台館員，管理 6 台給學生借用的電腦"
-      }
+      },
+      "shot": "./shots/demo-kiosk.jpg"
     },
     {
       "repo": "demo-booking",
@@ -1314,7 +1320,8 @@
       "story": {
         "problem": "紙本登記看不到還剩幾組名額",
         "users": "全校老師用手機預約圖書館空堂，館員在後台管理"
-      }
+      },
+      "shot": "./shots/demo-booking.jpg"
     }
   ]
 }

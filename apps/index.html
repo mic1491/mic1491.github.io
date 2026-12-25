@@ -691,7 +691,8 @@
     .wrap { padding: 0 16px; }
     .rows { gap: 8px; }
   }
-  @media (max-width: 360px) {
+  @media (max-width: 380px) {
+    .tab .cnt { display: none; }
     .case img { flex-basis: 84px; width: 84px; }
     .small .case-body { gap: 8px; padding: 8px; }
     .small .row-acts .row-btn { padding: 10px 8px; }
@@ -777,6 +778,7 @@
     cloud: '學校與辦公室系統',
     desktop: '電腦工具',
     web: '網頁工具',
+    guide: '圖解教學',
     game: '網頁遊戲'
   };
 
@@ -810,7 +812,7 @@
 
   let allApps = [];
   // 上方分類用短名稱，手機才排得進一排
-  const TAB_LABELS = { all: '全部', cloud: '學校', desktop: '電腦', web: '網頁', game: '遊戲' };
+  const TAB_LABELS = { all: '全部', cloud: '學校', desktop: '電腦', web: '網頁', guide: '教學', game: '遊戲' };
   let activeCat = 'all';
   const phone = window.matchMedia('(max-width: 600px)');
   const expanded = new Set();
@@ -888,7 +890,7 @@
   }
 
   function renderTabs() {
-    const counts = { all: allApps.length, desktop: 0, web: 0, game: 0, cloud: 0 };
+    const counts = { all: allApps.length, desktop: 0, web: 0, guide: 0, game: 0, cloud: 0 };
     allApps.forEach(a => { if (counts[a.category] !== undefined) counts[a.category]++; });
     tabsEl.innerHTML = Object.keys(CATEGORY_LABELS).map(key => `
       <button type="button" class="tab ${activeCat === key ? 'active' : ''}" data-cat="${key}" aria-pressed="${activeCat === key}" aria-label="${CATEGORY_LABELS[key]}，${counts[key]} 個">
@@ -953,9 +955,9 @@
   const SUB = { case: '我自己設計、開發，都能打開試用', promo: '做活動、發公告用得到', cloud: '都能打開試用，內容是示範資料', it: '管很多台電腦、重灌時用' };
 
   // 找工作版：先看代表作、學校系統、資訊工具
-  const JOB = ['case', 'cloud', 'it', 'featured', 'promo', 'desktop', 'web', 'game', 'others'];
+  const JOB = ['case', 'cloud', 'guide', 'it', 'featured', 'promo', 'desktop', 'web', 'game', 'others'];
   // 後面這幾區先收成一行，點了才展開
-  const FOLD = { desktop: '降溫、電池、備份、傳檔', web: '方程式、休息提醒、升級教學', it: '電腦教室、重灌、開機碟', game: '免安裝，打開就玩' };
+  const FOLD = { desktop: '降溫、電池、備份、傳檔', guide: '舊 Mac 升級、重灌 Windows', web: '方程式、休息提醒', it: '電腦教室、重灌、開機碟', game: '免安裝，打開就玩' };
 
   function renderSection(key, heading, list, limit) {
     if (FOLD[key] && !expanded.has(key)) {
@@ -995,6 +997,7 @@
       ['promo', '活動與宣傳工具', pick('promo')],
       cat('cloud'),
       ['featured', '免費工具推薦', allApps.filter(a => a.featured)],
+      cat('guide'),
       cat('desktop'),
       cat('web'),
       ['it', '給資訊人員', pick('it')],

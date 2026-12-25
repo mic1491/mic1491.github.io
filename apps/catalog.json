@@ -45,9 +45,9 @@
     {
       "id": "guide-windows-11-ltsc",
       "displayName": "Windows 11 LTSC 安裝教學",
-      "category": "web",
+      "category": "guide",
       "emoji": "🪟",
-      "order": 13,
+      "order": 14,
       "platforms": [
         "網頁教學"
       ],
@@ -60,17 +60,15 @@
       ],
       "websiteUrl": "./guides/windows-11-ltsc/",
       "plain": "第一次重灌 Windows，看圖照著做",
-      "group": "it",
-      "groupOrder": 5,
       "thumb": "./shots/thumbs/guide-windows-11-ltsc.jpg",
       "shot": "./shots/guide-windows-11-ltsc.jpg"
     },
     {
       "id": "guide-old-mac",
       "displayName": "舊 Mac 升級 macOS 教學",
-      "category": "web",
+      "category": "guide",
       "emoji": "🧰",
-      "order": 14,
+      "order": 13,
       "platforms": [
         "網頁教學"
       ],
@@ -690,7 +688,7 @@
       "shot": "./shots/demo-project-dashboard.jpg",
       "plain": "電腦裡的專案，一頁找得到",
       "group": "it",
-      "groupOrder": 6,
+      "groupOrder": 5,
       "thumb": "./shots/thumbs/project-dashboard.jpg"
     },
     {
@@ -881,7 +879,7 @@
       ],
       "plain": "電腦重灌後的設定，勾一勾就好",
       "group": "it",
-      "groupOrder": 7
+      "groupOrder": 6
     },
     {
       "id": "ltsc-builder",

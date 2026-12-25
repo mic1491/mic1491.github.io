@@ -192,9 +192,7 @@
 
   .row-btn:hover { background: var(--blue); color: #fff; }
 
-  .feat .row { padding: 16px; background: linear-gradient(180deg, #ffffff 0%, #edf5ff 100%); border-color: #8db8ee; }
-  .feat .row .app-icon { width: 54px; height: 54px; border-radius: 14px; font-size: 28px; }
-  .feat .row h3 { font-size: 16px; }
+  .feat .row { background: linear-gradient(180deg, #ffffff 0%, #edf5ff 100%); border-color: #8db8ee; }
 
   .more {
     display: block;
@@ -294,6 +292,35 @@
   .contact-act p { margin-top: 8px; }
   .contact b { color: var(--ink); user-select: all; }
   .contact a:hover { background: var(--blue); }
+
+  .about { margin: 0 0 22px; }
+  .about p { max-width: 46em; margin: 0; font-size: 15px; line-height: 1.7; }
+  .about strong { font-size: 17px; }
+  .skills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+  .skills li { padding: 3px 10px; border-radius: 6px; background: #0c2766; color: #fff; font-size: 13px; font-weight: 600; }
+
+  /* 桌面左側樹狀選單；手機用上方那排分類 */
+  .tree { display: none; }
+
+  @media (min-width: 1000px) {
+    .wrap { max-width: 1260px; }
+    .tabs { display: none; }
+    .layout { display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 28px; padding-top: 20px; }
+    .tree { display: block; position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+    .sec { scroll-margin-top: 16px; }
+    .contact { scroll-margin-top: 16px; }
+  }
+
+  .tree summary { display: flex; align-items: center; gap: 6px; padding: 8px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; list-style: none; }
+  .tree summary::-webkit-details-marker { display: none; }
+  .tree summary::before { content: "›"; width: 10px; color: var(--muted); transition: transform 0.15s; }
+  .tree details[open] > summary::before { transform: rotate(90deg); }
+  .tree summary span { margin-left: auto; color: var(--muted); font-size: 12px; font-weight: 500; }
+  .tree ul { margin: 0 0 6px 12px; padding: 0 0 0 6px; border-left: 1px solid var(--line); list-style: none; }
+  .tree li button { display: block; width: 100%; padding: 5px 8px; border: 0; border-radius: 7px; background: none; color: #34435f; font: inherit; font-size: 13px; line-height: 1.4; text-align: left; cursor: pointer; }
+  .tree summary:hover, .tree li button:hover { background: var(--surface-soft); color: #124a9e; }
+  .tree summary:focus-visible, .tree li button:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+  .tree-link { display: block; margin-top: 4px; padding: 8px 8px 8px 24px; border-top: 1px solid var(--line); color: #124a9e; font-size: 14px; font-weight: 700; text-decoration: none; }
 
   .empty {
     grid-column: 1 / -1;
@@ -513,9 +540,10 @@
     .tab { flex: 1 1 0; min-width: 0; min-height: 44px; align-items: center; gap: 3px; padding: 6px 2px; border-radius: 12px; font-size: 14px; }
     .wrap { padding: 0 16px; }
     .rows { gap: 8px; }
-    .feat .row { padding: 11px 12px; }
-    .feat .row .app-icon { width: 42px; height: 42px; border-radius: 11px; font-size: 22px; }
-    .feat .row h3 { font-size: 15px; }
+    .about { margin: 6px 0 18px; }
+    .about p { font-size: 14px; line-height: 1.6; }
+    .about strong { font-size: 15px; }
+    .skills li { font-size: 12px; padding: 3px 8px; }
     .row-acts .row-btn { padding: 11px 10px; }
     .row-acts .row-btn:not(:only-child) { padding: 8px 10px; }
     /* 介紹改成從底部展開，不被瀏覽器工具列蓋住 */
@@ -528,9 +556,6 @@
     .dl-row small { overflow-wrap: anywhere; }
     .wrap { padding: 0 16px; }
     .rows { gap: 8px; }
-    .feat .row { padding: 11px 12px; }
-    .feat .row .app-icon { width: 42px; height: 42px; border-radius: 11px; font-size: 22px; }
-    .feat .row h3 { font-size: 15px; }
   }
 </style>
 </head>
@@ -549,6 +574,13 @@
   <div class="wrap">
     <nav class="tabs" aria-label="分類" id="tabs"></nav>
 
+    <div class="layout">
+    <nav class="tree" id="tree" aria-label="工具目錄"></nav>
+    <div>
+    <section class="about" id="about" aria-label="關於我">
+      <p><strong>我是 Matt，在學校做了 20 年資訊維護。</strong><br>電腦、網路、印表機、投影機，都是我長年在處理的事。常遇到的麻煩，我就寫成小工具放在這裡，歡迎拿去用。頭像旁邊那位是波比院長。</p>
+      <ul class="skills" aria-label="專長"><li>Mac／Windows 疑難排解</li><li>網路與設備設定</li><li>校園系統開發</li><li>自製小工具</li></ul>
+    </section>
     <main id="grid"></main>
 
     <section class="help-box" aria-label="新手下載說明">
@@ -556,7 +588,7 @@
       <div class="help-grid">
         <div class="help-item">
           <h3>🍎 Mac 電腦</h3>
-          <p>按「<b>↓ Mac</b>」。.dmg 檔點兩下，把圖示拖進「應用程式」。第一次開啟如果跳出提示，對圖示<b>按右鍵 →「打開」</b>就可以了。</p>
+          <p>按「<b>↓ Mac</b>」。.dmg 檔點兩下，把圖示拖進「應用程式」。第一次打開如果被擋下，到「<b>系統設定 → 隱私權與安全性</b>」往下捲，按「<b>強制打開</b>」。</p>
         </div>
         <div class="help-item">
           <h3>🪟 Windows 電腦</h3>
@@ -581,6 +613,9 @@
       </div>
     </section>
 
+    </div>
+    </div>
+
     <footer>
       Designed &amp; built by <strong>Matt</strong> · 所有檔案皆直接來自 <a href="https://github.com/mic1491" target="_blank" rel="noopener">GitHub (@mic1491)</a>
     </footer>
@@ -595,15 +630,15 @@
 (() => {
   const CATEGORY_LABELS = {
     all: '全部',
+    cloud: '學校系統 · GAS 專案',
     desktop: '電腦工具',
     web: '網頁工具',
-    game: '網頁遊戲',
-    cloud: '學校系統 · GAS 專案'
+    game: '網頁遊戲'
   };
 
   let allApps = [];
   // 上方分類用短名稱，手機才排得進一排
-  const TAB_LABELS = { all: '全部', desktop: '電腦', web: '網頁', game: '遊戲', cloud: '學校' };
+  const TAB_LABELS = { all: '全部', cloud: '學校', desktop: '電腦', web: '網頁', game: '遊戲' };
   let activeCat = 'all';
   const PREVIEW = 6;
   const expanded = new Set();
@@ -611,6 +646,7 @@
 
   const tabsEl = document.getElementById('tabs');
   const gridEl = document.getElementById('grid');
+  const treeEl = document.getElementById('tree');
   const syncEl = document.getElementById('syncStatus');
   const backdropEl = document.getElementById('modalBackdrop');
   const modalBoxEl = document.getElementById('modalBox');
@@ -702,7 +738,28 @@
       </section>`;
   }
 
+  // 依頁面上的順序分組，左側選單和清單共用
+  function groups() {
+    const known = Object.keys(CATEGORY_LABELS).filter(k => k !== 'all');
+    const rest = allApps.filter(a => !a.featured);
+    return [
+      ['featured', '推薦', allApps.filter(a => a.featured)],
+      ...known.map(k => [k, CATEGORY_LABELS[k], rest.filter(a => a.category === k)]),
+      ['others', '其他', rest.filter(a => !known.includes(a.category))]
+    ].filter(g => g[2].length);
+  }
+
+  function renderTree() {
+    treeEl.innerHTML = groups().map(([key, title, list], i) => `
+      <details${i < 2 ? ' open' : ''} data-key="${key}">
+        <summary>${esc(title)}<span>${list.length}</span></summary>
+        <ul>${list.map(a => `<li><button type="button" data-open="${esc(a.repo)}" aria-haspopup="dialog">${esc(a.name)}</button></li>`).join('')}</ul>
+      </details>`).join('') + '<a class="tree-link" href="#contact">聯絡我</a>';
+  }
+
   function renderGrid() {
+    // 選了分類就直接看清單，不重複顯示自介
+    document.getElementById('about').hidden = activeCat !== 'all';
     const list = allApps.filter(app => activeCat === 'all' || app.category === activeCat);
 
     if (!list.length) {
@@ -716,16 +773,7 @@
       return;
     }
 
-    const featured = list.filter(a => a.featured);
-    const rest = list.filter(a => !a.featured);
-    const known = Object.keys(CATEGORY_LABELS).filter(k => k !== 'all');
-    const parts = featured.length ? [renderSection('featured', '推薦', featured, 0)] : [];
-    known.forEach(k => {
-      const items = rest.filter(a => a.category === k);
-      if (items.length) parts.push(renderSection(k, CATEGORY_LABELS[k], items, PREVIEW));
-    });
-    const others = rest.filter(a => !known.includes(a.category));
-    if (others.length) parts.push(renderSection('others', '其他', others, PREVIEW));
+    const parts = groups().map(([key, title, items]) => renderSection(key, title, items, key === 'featured' ? 0 : PREVIEW));
     gridEl.innerHTML = parts.join('');
   }
 
@@ -735,7 +783,7 @@
     return `<div class="story">${s.problem ? `<div><b>解決：</b>${esc(s.problem)}</div>` : ''}${s.users ? `<div><b>誰在用：</b>${esc(s.users)}</div>` : ''}</div>`;
   }
 
-  function openModal(repoName) {
+  function openModal(repoName, from) {
     const app = allApps.find(a => a.repo === repoName);
     if (!app) return;
 
@@ -794,7 +842,7 @@
       </div>
     `;
 
-    lastFocus = repoName;
+    lastFocus = from || repoName;
     backdropEl.classList.add('open');
     document.body.style.overflow = 'hidden';
     modalBoxEl.scrollTop = 0;
@@ -807,7 +855,7 @@
     if (!backdropEl.classList.contains('open')) return;
     backdropEl.classList.remove('open');
     document.body.style.overflow = '';
-    const back = [...gridEl.querySelectorAll('.row-open')].find(b => b.dataset.open === lastFocus);
+    const back = lastFocus.focus ? lastFocus : [...gridEl.querySelectorAll('.row-open')].find(b => b.dataset.open === lastFocus);
     if (back) back.focus({ preventScroll: true });
   }
 
@@ -838,6 +886,25 @@
     const btn = e.target.closest('[data-open]');
     if (!btn) return;
     openModal(btn.dataset.open);
+  });
+
+  treeEl.addEventListener('click', e => {
+    const btn = e.target.closest('[data-open]');
+    if (btn) return openModal(btn.dataset.open, btn);
+    const sum = e.target.closest('summary');
+    // 打開分類時，右邊跟著捲到那一段
+    if (sum && !sum.parentNode.open) {
+      const sec = document.getElementById(`sec-${sum.parentNode.dataset.key}`);
+      if (sec) sec.scrollIntoView({ block: 'start' });
+    }
+  });
+
+  // 視窗拉寬變成左側選單時，取消手機上選的分類，避免只看到一部分
+  window.matchMedia('(min-width: 1000px)').addEventListener('change', e => {
+    if (!e.matches || activeCat === 'all') return;
+    activeCat = 'all';
+    renderTabs();
+    renderGrid();
   });
 
   backdropEl.addEventListener('click', e => {
@@ -890,6 +957,7 @@
       allApps = data.apps || [];
       syncEl.textContent = `IT 醫生診療室 · ${formatDate(data.syncedAt).slice(5).replace('-', '/')} 更新`;
       renderTabs();
+      renderTree();
       renderGrid();
       liveCheckLatestReleases(data.owner || 'mic1491');
     } catch (err) {

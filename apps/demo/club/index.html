@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>社團選課系統｜示範版</title>
+<meta name="description" content="學生線上填社團志願，系統依志願分發並公布結果。示範版，全部是假資料。">
+<style>:root{--bg:#f1f5f4;--panel:#fff;--ink:#1d2a2a;--mute:#566464;--line:#dbe4e2;--main:#0b6b5d;--soft:#e4f2ee;--good:#137a43;--mid:#8a5a00;--bad:#b3261e}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+#demoBar{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:center;align-items:center;padding:6px 14px;background:#fff8e1;color:#704500;font-size:14px;font-weight:600;border-bottom:1px solid #ecd9a5}
+#demoBar button,#demoBar a{border:0;background:none;color:#124a9e;text-decoration:underline;padding:4px;font-weight:600}
+header{background:var(--main);color:#fff}
+.in{max-width:1080px;margin:0 auto;padding:0 16px}
+header .in{padding-top:14px}
+header h1{margin:0;font-size:21px;line-height:1.35}
+header p{margin:0;font-size:14px;opacity:.92}
+nav{display:flex;gap:4px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:0 0 auto;min-height:44px;padding:6px 14px;border:0;border-radius:10px 10px 0 0;background:none;color:#fff;font-weight:600}
+nav button[aria-selected=true]{background:var(--bg);color:var(--main)}
+main.in{padding-top:16px;padding-bottom:40px}
+h2{margin:0 0 4px;font-size:19px}
+.hint{margin:0 0 12px;color:var(--mute);font-size:14.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:12px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h3{margin:0;font-size:17px;line-height:1.4}
+.sub{margin:0;color:var(--mute);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sp{justify-content:space-between}
+.btn{min-height:44px;padding:6px 16px;border:1px solid #b9cbc7;border-radius:10px;background:#fff;font-weight:600}
+.btn.main{background:var(--main);border-color:var(--main);color:#fff}
+.tag{display:inline-block;padding:1px 9px;border-radius:6px;font-size:13.5px;font-weight:700;background:#eceff1;color:#46525a;white-space:nowrap}
+.tag.good{background:#e0f3e7;color:var(--good)}.tag.mid{background:#fdf0d0;color:var(--mid)}.tag.bad{background:#fde5e2;color:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.kpi b{display:block;font-size:25px;line-height:1.3}
+.kpi span{color:var(--mute);font-size:14px}
+.bar{height:8px;border-radius:8px;background:#d8e3e0;overflow:hidden}.bar i{display:block;height:100%;background:var(--main)}
+table{width:100%;border-collapse:collapse;background:var(--panel);font-size:15px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}th{color:var(--mute);font-size:14px}
+select{min-height:44px;padding:6px 10px;border:1px solid #b9cbc7;border-radius:10px;background:#fff;max-width:100%}
+.empty{padding:26px;text-align:center;color:var(--mute);background:var(--panel);border:1px dashed #b9cbc7;border-radius:14px}
+#toast{position:fixed;z-index:9;left:50%;top:12px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:12px;background:#1d2a2a;color:#fff;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+:root{--bg:#f3f4f9;--line:#dcdfeb;--main:#3a3f9e;--soft:#e8e9f8;--mute:#575c70;--ink:#20233a}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.two .grid{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}
+.mine{position:sticky;top:12px}
+.mine ol{margin:8px 0 12px;padding:0;list-style:none}.mine li{display:flex;align-items:center;gap:6px;min-height:52px;border-bottom:1px solid var(--line)}
+.mine li span{flex:1}.mine li i{color:var(--mute);font-style:normal}
+.ic{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.club{display:flex;flex-direction:column;gap:6px}.club .btn{margin-top:4px}.club.on{border-color:var(--main);background:var(--soft)}
+.hb{display:grid;grid-template-columns:7em 1fr 4.6em;gap:10px;align-items:center;margin:9px 0;font-size:15px}
+.big{font-size:22px;margin:4px 0}
+@media(max-width:760px){.two{grid-template-columns:1fr}.mine{position:static;order:-1}.hb{grid-template-columns:5.6em 1fr 4.4em}}
+</style></head><body>
+<div id="demoBar">🧪 示範版，全部是假資料。正式系統已建置，尚未啟用<button id="reset">重設</button><a href="../../">回作品集</a></div>
+<header><div class="in"><h1>社團選課系統</h1><p>線上填志願，系統分發，直接看結果</p><nav role="tablist" aria-label="功能"></nav></div></header>
+<main class="in" id="main"></main><div id="toast" role="status"></div>
+<script>
+const C=[['吉他社','音樂教室','從基本和弦開始'],['熱舞社','韻律教室','流行舞基礎與成果發表'],['桌遊社','活動教室','策略遊戲與團隊合作'],['籃球社','體育館','基本動作與分組比賽'],['攝影社','電腦教室','手機也能拍出好照片'],['烘焙社','家政教室','餅乾、蛋糕動手做'],['程式設計社','電腦教室','做出自己的小遊戲'],['漫畫社','美術教室','角色設計與分鏡']].map((c,i)=>({id:i,name:c[0],room:c[1],text:c[2],cap:6}));
+const TABS=[['pick','填志願'],['admin','管理與分發'],['result','分發結果']],$=s=>document.querySelector(s);let S,tab='pick';
+function rnd(n){let s=n;return()=>(s=(s*16807)%2147483647)/2147483647}
+function seed(){const r=rnd(77),pool=[0,0,0,1,1,2,2,2,3,3,3,4,5,5,6,7];S={mine:[],sent:false,done:null,st:[]};
+for(let i=2;i<=40;i++){const w=[];while(w.length<3){const c=pool[r()*pool.length|0];if(!w.includes(c))w.push(c)}S.st.push({id:'D'+String(i).padStart(3,'0'),w})}}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200)}
+const all=()=>[...(S.sent?[{id:'D001',w:S.mine,me:true}]:[]),...S.st];
+// 示範規則：先看第一志願，超過名額就抽籤，沒上的再看下一個志願
+function assign(){const L=all(),out={},left=C.map(c=>c.cap);for(let k=0;k<3;k++)C.forEach(c=>{const q=L.filter(s=>!out[s.id]&&s.w[k]===c.id).map(s=>[Math.random(),s]).sort((a,b)=>a[0]-b[0]).slice(0,left[c.id]);q.forEach(x=>out[x[1].id]={c:c.id,k});left[c.id]-=q.length});S.done=out}
+const V={
+pick(){return `<div class="two"><section><h2>選 3 個社團</h2><p class="hint">按「加入志願」，再到「我的志願」調整順序。</p><div class="grid">${C.map(c=>{const k=S.mine.indexOf(c.id);return `<article class="card club ${k>=0?'on':''}"><div class="row sp"><h3>${c.name}</h3><span class="tag">名額 ${c.cap}</span></div><p class="sub">${c.text}<br>${c.room}</p><button class="btn ${k>=0?'':'main'}" data-add="${c.id}" ${S.sent||(k<0&&S.mine.length>2)?'disabled':''}>${k>=0?`第 ${k+1} 志願，取消`:'加入志願'}</button></article>`}).join('')}</div></section>
+<aside class="card mine"><h3>我的志願</h3><p class="sub">示範學生 D001</p><ol>${[0,1,2].map(i=>{const c=C[S.mine[i]];return `<li><b>${i+1}</b><span>${c?c.name:'<i>還沒選</i>'}</span>${c&&!S.sent?`<button class="ic" data-up="${i}" aria-label="${c.name}往前移" ${i?'':'disabled'}>↑</button><button class="ic" data-down="${i}" aria-label="${c.name}往後移" ${i<S.mine.length-1?'':'disabled'}>↓</button>`:''}</li>`}).join('')}</ol>${S.sent?`<p class="sub"><span class="tag good">已送出</span> ${S.done?'已經分發，不能再改。':'分發前都可以修改。'}</p>${S.done?'':'<button class="btn" data-edit style="margin-top:8px">修改志願</button>'}`:`<button class="btn main" data-send ${S.mine.length===3?'':'disabled'}>送出志願</button>`}</aside></div>`},
+admin(){const L=all(),n=C.map(c=>L.filter(s=>s.w[0]===c.id).length),m=Math.max(...n);
+return `<div class="row sp" style="margin-bottom:10px"><h2>志願統計</h2><button class="btn main" data-run>${S.done?'重新分發':'開始分發'}</button></div>
+<div class="kpis"><div class="kpi"><b>${L.length}／40</b><span>已填志願</span></div><div class="kpi"><b>${C.length}</b><span>社團</span></div><div class="kpi"><b>${C.reduce((s,c)=>s+c.cap,0)}</b><span>總名額</span></div><div class="kpi"><b>${S.done?'已分發':'未分發'}</b><span>狀態</span></div></div>
+<div class="card"><h3>第一志願人數</h3><p class="sub">每社 6 人，標「超額」的會抽籤</p>${C.map((c,i)=>`<div class="hb"><span>${c.name}</span><div class="bar"><i style="width:${n[i]/m*100}%;${n[i]>c.cap?'background:#b3261e':''}"></i></div><b>${n[i]} 人${n[i]>c.cap?'<br><span class="tag bad">超額</span>':''}</b></div>`).join('')}</div>
+<p class="hint" style="margin-top:12px">示範規則：先分第一志願，超過名額就抽籤，沒上的再看下一個志願。各校可以有自己的規則。</p>`},
+result(){if(!S.done)return `<div class="empty">還沒分發。<br><button class="btn main" data-tab="admin" style="margin-top:10px">到「管理與分發」</button></div>`;const L=all(),me=S.done.D001,un=L.filter(s=>!S.done[s.id]).length;
+return `<div class="card" style="margin-bottom:14px"><p class="sub">示範學生 D001</p>${!S.sent?'<p class="big">你還沒送出志願，這次沒有參加分發</p>':me?`<p class="big"><b>錄取 ${C[me.c].name}</b></p><p class="sub">第 ${me.k+1} 志願，上課地點：${C[me.c].room}</p>`:'<p class="big"><b>三個志願都額滿</b></p><p class="sub">等待管理員安排</p>'}</div>
+<div class="kpis">${[0,1,2].map(k=>`<div class="kpi"><b>${Object.values(S.done).filter(x=>x.k===k).length} 人</b><span>上第 ${k+1} 志願</span></div>`).join('')}<div class="kpi"><b>${un} 人</b><span>待安排</span></div></div>
+<h2>各社名單</h2><p class="hint">學號都是假的。</p><div class="grid">${C.map(c=>{const l=L.filter(s=>S.done[s.id]?.c===c.id);return `<article class="card"><div class="row sp"><h3>${c.name}</h3><span class="tag">${l.length}／${c.cap}</span></div><p class="sub">${l.map(s=>s.me?`<b>${s.id}（你）</b>`:s.id).join('、')||'沒有人'}</p></article>`}).join('')}</div>`}};
+function go(sel){$('nav').innerHTML=TABS.map(t=>`<button role="tab" data-tab="${t[0]}" aria-selected="${t[0]===tab}">${t[1]}</button>`).join('');$('#main').innerHTML=V[tab]();const e=sel&&$(sel);if(e)e.focus({preventScroll:true})}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,m=S.mine;
+if(b.id==='reset'){seed();tab='pick';go();toast('已恢復示範資料')}
+else if(d.tab){tab=d.tab;go(`nav [data-tab=${tab}]`);scrollTo(0,0)}
+else if(d.add){const c=+d.add,k=m.indexOf(c);k>=0?m.splice(k,1):m.push(c);go(`[data-add="${c}"]`)}
+else if(d.up||d.down){const i=+(d.up||d.down),j=d.up?i-1:i+1;[m[i],m[j]]=[m[j],m[i]];go(`[data-${d.up?'up':'down'}="${j}"]:not(:disabled)`)}
+else if('send' in d){S.sent=true;S.done=null;go('[data-edit]');toast('志願已送出，接著到「管理與分發」')}
+else if('edit' in d){S.sent=false;go()}
+else if('run' in d){assign();tab='result';go('nav [data-tab=result]');scrollTo(0,0);toast('分發完成')}});
+seed();go();
+</script></body></html>

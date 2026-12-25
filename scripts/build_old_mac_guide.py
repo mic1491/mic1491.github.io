@@ -54,11 +54,13 @@ def video(vid, tag, title, text):
 
 V_FULL = ("Lnr0bWswBdo", "建議先看", "完整安裝流程（一刀未剪版）")
 V_DISK = ("iPASE9KPjD4", "進桌面後看", "把開機檔安裝到內部硬碟")
+V_BOOT = ("cfpvIxjr-6w", "1 分鐘快速版", "把開機檔安裝到硬碟（新手流程）")
 
 
 def videos(m, full="", disk=""):
     return (video(*V_FULL, full or "從 OCLP 開機、進入安裝程式、選磁碟，到安裝期間多次重新啟動，整個流程看一次。選單名稱可能因 Mac 型號和 macOS 版本略有不同。")
-            + video(*V_DISK, disk or "Mac 還進得了 macOS 時用。把 OpenCore 安裝到內部磁碟的 EFI，做完才能拔掉安裝 USB 正常開機。"))
+            + video(*V_DISK, disk or "Mac 還進得了 macOS 時用。把 OpenCore 安裝到內部磁碟的 EFI，做完才能拔掉安裝 USB 正常開機。")
+            + video(*V_BOOT, "同一個步驟的短版，忘記要按哪裡時看這支。原本的系統還能開機，也可以在安裝前先做；官方文件是裝完 macOS 再做。不管哪一種，都要選內建硬碟，不要選到 USB 安裝碟。"))
 
 
 def ch_video(m):
@@ -76,8 +78,8 @@ PICK = table(["畫面階段", "要選哪一個"], [
     ["安裝中重新啟動", "macOS Installer，或有安裝標記的內部磁碟"],
     ["已經看過歡迎設定畫面", "Macintosh HD，或你的內部系統磁碟"]])
 
-AUTO_OFF = ("<h3>先關閉自動更新</h3>" + ol(
-    "剛進桌面先不要連 Wi-Fi。Root Patch 需要下載時，優先接網路線；沒有網路線，就先做完下面兩步再暫時開 Wi-Fi。",
+AUTO_OFF = (note("<strong>剛進桌面時很卡、Wi-Fi 或藍牙不能用，都可能發生。</strong>先不要重灌，做完 Root Patch 再判斷。") + "<h3>先關閉自動更新</h3>" + ol(
+    "剛進桌面先不要連 Wi-Fi。Root Patch 需要下載時，優先接網路線，或用手機的 USB 分享網路；都沒有，就先做完下面兩步再暫時開 Wi-Fi。",
     "打開「系統設定 → 一般 → 軟體更新」，按「自動更新」旁的 ⓘ。Monterey 在「系統偏好設定 → 軟體更新 → 進階」。",
     "把檢查更新、下載更新、安裝 macOS 更新、安全性回應與系統檔案全部關閉，Beta 版更新也設為關閉。")
     + figs(("wifi-off", "關閉 Wi-Fi 示意圖", "步驟 1：先關 Wi-Fi"), ("update-path", "自動更新設定的位置", "步驟 2：找到自動更新"), ("update-off", "所有自動更新開關都關閉", "步驟 3：全部關掉，按「完成」"))
@@ -286,7 +288,7 @@ def macpro():
     for i, t, b in parts:
         if i == "video":
             b = b.replace("{{VIDEO}}", video("DyhlQjaJi2k", "這台專用", "Prepping for Sequoia, 2010 Mac Pro", "Borderline Obsolete 的英文影片，14:46，沒有中文字幕。下面整理了中文準備重點。"))
-            b += "<h3>安裝流程示範</h3>" + videos(None) + note("這兩支是通用示範。顯示卡、BootROM 和 USB Hub 的接法，要照這份 Mac Pro 的說明。")
+            b += "<h3>安裝流程示範</h3>" + videos(None) + note("這三支是通用示範。顯示卡、BootROM 和 USB Hub 的接法，要照這份 Mac Pro 的說明。")
         if i == "install":
             b = see_video("邊看影片邊做") + b
         if i == "trouble":

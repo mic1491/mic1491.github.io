@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>掃區巡查評分系統｜示範版</title>
+<meta name="description" content="手機評分、拍照通知導師、班級回報改善、巡查員複查結案。示範版，全部是假資料。">
+<style>:root{--bg:#f1f5f4;--panel:#fff;--ink:#1d2a2a;--mute:#566464;--line:#dbe4e2;--main:#0b6b5d;--soft:#e4f2ee;--good:#137a43;--mid:#8a5a00;--bad:#b3261e}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+#demoBar{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:center;align-items:center;padding:6px 14px;background:#fff8e1;color:#704500;font-size:14px;font-weight:600;border-bottom:1px solid #ecd9a5}
+#demoBar button,#demoBar a{border:0;background:none;color:#124a9e;text-decoration:underline;padding:4px;font-weight:600}
+header{background:var(--main);color:#fff}
+.in{max-width:1080px;margin:0 auto;padding:0 16px}
+header .in{padding-top:14px}
+header h1{margin:0;font-size:21px;line-height:1.35}
+header p{margin:0;font-size:14px;opacity:.92}
+nav{display:flex;gap:4px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:0 0 auto;min-height:44px;padding:6px 14px;border:0;border-radius:10px 10px 0 0;background:none;color:#fff;font-weight:600}
+nav button[aria-selected=true]{background:var(--bg);color:var(--main)}
+main.in{padding-top:16px;padding-bottom:40px}
+h2{margin:0 0 4px;font-size:19px}
+.hint{margin:0 0 12px;color:var(--mute);font-size:14.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:12px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h3{margin:0;font-size:17px;line-height:1.4}
+.sub{margin:0;color:var(--mute);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sp{justify-content:space-between}
+.btn{min-height:44px;padding:6px 16px;border:1px solid #b9cbc7;border-radius:10px;background:#fff;font-weight:600}
+.btn.main{background:var(--main);border-color:var(--main);color:#fff}
+.tag{display:inline-block;padding:1px 9px;border-radius:6px;font-size:13.5px;font-weight:700;background:#eceff1;color:#46525a;white-space:nowrap}
+.tag.good{background:#e0f3e7;color:var(--good)}.tag.mid{background:#fdf0d0;color:var(--mid)}.tag.bad{background:#fde5e2;color:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.kpi b{display:block;font-size:25px;line-height:1.3}
+.kpi span{color:var(--mute);font-size:14px}
+.bar{height:8px;border-radius:8px;background:#d8e3e0;overflow:hidden}.bar i{display:block;height:100%;background:var(--main)}
+table{width:100%;border-collapse:collapse;background:var(--panel);font-size:15px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}th{color:var(--mute);font-size:14px}
+select{min-height:44px;padding:6px 10px;border:1px solid #b9cbc7;border-radius:10px;background:#fff;max-width:100%}
+.empty{padding:26px;text-align:center;color:var(--mute);background:var(--panel);border:1px dashed #b9cbc7;border-radius:14px}
+#toast{position:fixed;z-index:9;left:50%;top:12px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:12px;background:#1d2a2a;color:#fff;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.grades{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin:10px 0}
+.grades button{min-height:46px;border:1px solid #b9cbc7;border-radius:10px;background:#fff;font-weight:700;padding:4px}
+.grades .good[aria-pressed=true]{background:var(--good);border-color:var(--good);color:#fff}
+.grades .mid[aria-pressed=true]{background:#ffd978;border-color:#c98a00}
+.grades .bad[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.quick button{min-height:40px;padding:4px 12px;border:1px solid #b9cbc7;border-radius:999px;background:#fff;font-size:14.5px}
+.quick button[aria-pressed=true]{background:var(--soft);border-color:var(--main);color:var(--main);font-weight:700}
+.card.now{border-color:var(--main);box-shadow:0 0 0 2px var(--main)}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.pics figure{margin:0}.pics svg{display:block;width:100%;border-radius:10px}.pics figcaption{font-size:13.5px;color:var(--mute)}
+.steps{display:flex;gap:6px;margin:10px 0 0;padding:0;list-style:none;font-size:13.5px;font-weight:700}
+.steps li{flex:1;padding-top:5px;border-top:4px solid #d8e3e0;color:var(--mute)}.steps .on{border-color:var(--main);color:var(--main)}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;max-width:640px;margin:6px auto 18px;text-align:center}
+.podium div{background:var(--panel);border:1px solid var(--line);border-radius:14px 14px 0 0;padding:12px 6px}
+.podium b{display:block;font-size:22px}.podium .p1{padding-bottom:44px;border-top:5px solid #e0a100}.podium .p2{padding-bottom:26px;border-top:5px solid #98a5ab}.podium .p3{border-top:5px solid #b9794a}
+.podium span{font-size:14px;color:var(--mute)}
+.hb{display:grid;grid-template-columns:6.5em 1fr 3em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+</style></head><body>
+<div id="demoBar">🧪 示範版，全部是假資料，不會真的寄信<button id="reset">重設</button><a href="../../">回作品集</a></div>
+<header><div class="in"><h1>掃區巡查評分系統</h1><p>巡查、通知、改善、複查，一次走完</p>
+<nav role="tablist" aria-label="功能"></nav></div></header>
+<main class="in" id="main"></main><div id="toast" role="status"></div>
+<script>
+const AREAS=[['1F','中央走廊','701'],['1F','東側樓梯','702'],['1F','穿堂','703'],['1F','飲水機周邊','704'],['2F','中央走廊','801'],['2F','西側樓梯','802'],['2F','女廁','803'],['2F','男廁','804'],['3F','中央走廊','901'],['3F','東側樓梯','902'],['3F','專科教室外','903'],['3F','資源回收區','904']]
+  .map((a,i)=>({id:i,floor:a[0],name:a[1],cls:a[2]}));
+const G={good:['優',3],mid:['可',2],bad:['待改進',1]},QUICK=['地面有垃圾','地面未拖','窗台灰塵','垃圾桶未倒','掃具未歸位'];
+const TABS=[['score','巡查評分'],['fix','改善追蹤'],['log','歷史紀錄'],['board','整潔榮譽榜'],['boss','主管總覽']];
+const $=s=>document.querySelector(s);let S,tab='score',floor='1F',now=null,cls='';
+const PAST=[3,2,3,2,3,3,1,2,3,2,2,1, 3,3,2,2,3,2,2,3,3,3,2,2, 2,3,3,2,3,3,2,2,3,2,3,1];
+const DAYS=['週一','週二','週三'];
+function seed(){
+  S={today:{},log:[],nid:1};
+  PAST.forEach((sc,i)=>{const a=AREAS[i%12],g=sc===3?'good':sc===2?'mid':'bad';S.log.push({id:S.nid++,day:DAYS[i/12|0],area:a.id,g,note:g==='bad'?[QUICK[i%5]]:[],photo:g==='bad',st:g==='bad'?'已結案':'',age:3-(i/12|0),nag:0})});
+  const bad=S.log.filter(x=>x.g==='bad');Object.assign(bad[1],{st:'待改善',nag:0});Object.assign(bad[2],{st:'已回報'});
+  ['good','mid','good'].forEach((g,i)=>rate(i,g,[],false));
+}
+function rate(i,g,note,photo){S.today[i]=true;S.log.push({id:S.nid++,day:'今天',area:i,g,note,photo,st:g==='bad'?'待改善':'',age:0,nag:0})}
+const draft={};const D=i=>draft[i]||(draft[i]={g:'',note:[],photo:false});
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200)}
+const tagG=g=>`<span class="tag ${g}">${G[g][0]}</span>`,stC={'待改善':'bad','已回報':'mid','已結案':'good'};
+function pic(ok){return `<svg viewBox="0 0 160 100" role="img" aria-label="${ok?'改善後':'改善前'}示意圖"><rect width="160" height="100" fill="#dfe8ea"/><path d="M0 62h160v38H0z" fill="#b8c6c9"/><path d="M20 12h34v36H20zM64 12h34v36H64zM108 12h34v36h-34z" fill="#f7fbfc"/>${ok?'<path d="m62 78 10 10 24-22" fill="none" stroke="#137a43" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="m30 76 14-6 6 10-12 8zM78 82l16-4 4 10-15 4zM118 70l12 2-2 12-13-3z" fill="#a4663a"/>'}</svg>`}
+function rank(){return AREAS.map(a=>{const l=S.log.filter(x=>x.area===a.id);return{cls:a.cls,n:l.length,avg:l.reduce((s,x)=>s+G[x.g][1],0)/l.length}}).sort((a,b)=>b.avg-a.avg||a.cls-b.cls)}
+const V={
+score(){const n=Object.keys(S.today).length,fl=['1F','2F','3F'];
+return `<div class="row sp"><h2>今天已評 ${n}／12 區</h2><button class="btn main" data-qr>模擬掃 QR 碼</button></div>
+<div class="bar" style="margin:8px 0 12px"><i style="width:${n/12*100}%"></i></div>
+<div class="row" style="margin-bottom:12px">${fl.map(f=>{const r=AREAS.filter(a=>a.floor===f&&!S.today[a.id]).length;return `<button class="btn ${f===floor?'main':''}" data-floor="${f}" aria-pressed="${f===floor}">${f}・${r?`剩 ${r}`:'完成'}</button>`}).join('')}</div>
+<div class="grid">${AREAS.filter(a=>a.floor===floor).map(a=>{const d=D(a.id),done=S.today[a.id],r=done&&S.log.filter(x=>x.area===a.id&&x.day==='今天').pop();
+return `<article class="card ${now===a.id?'now':''}" id="a${a.id}"><div class="row sp"><h3>${a.name}</h3><span class="tag">${a.cls} 班</span></div>`+(done?`<p class="sub" style="margin-top:8px">${tagG(r.g)} 已送出${r.note.length?'：'+r.note.join('、'):''}</p>`:
+`<div class="grades">${Object.keys(G).map(g=>`<button class="${g}" data-g="${g}" data-a="${a.id}" aria-pressed="${d.g===g}">${G[g][0]}</button>`).join('')}</div>
+${d.g&&d.g!=='good'?`<div class="quick">${QUICK.map((q,i)=>`<button data-q="${i}" data-a="${a.id}" aria-pressed="${d.note.includes(q)}">${q}</button>`).join('')}</div>`:''}
+<div class="row"><button class="btn" data-photo="${a.id}" aria-pressed="${d.photo}">${d.photo?'✓ 已附示範照片':'📷 拍照'}</button><button class="btn main" data-send="${a.id}" ${d.g?'':'disabled'}>送出</button></div>`)+'</article>'}).join('')}</div>`},
+fix(){const l=S.log.filter(x=>x.st&&x.st!=='已結案').sort((a,b)=>b.age-a.age),o=['待改善','已回報','已結案'];
+return `<h2>待處理 ${l.length} 件</h2><p class="hint">你可以輪流扮演班級和巡查員，把一件問題走到結案。</p>`+(l.length?`<div class="grid">${l.map(x=>{const a=AREAS[x.area],late=x.st==='待改善'&&x.age>=2;
+return `<article class="card"><div class="row sp"><h3>${a.cls} 班・${a.floor} ${a.name}</h3>${late?'<span class="tag bad">逾期</span>':''}</div><p class="sub">${x.day}：${x.note.join('、')||'待改進'}${x.nag?`，已催辦 ${x.nag} 次`:''}</p>
+<ol class="steps">${o.map((s,i)=>`<li class="${i<=o.indexOf(x.st)?'on':''}">${s}</li>`).join('')}</ol>
+<div class="pics">${x.photo?`<figure>${pic(0)}<figcaption>改善前（示意）</figcaption></figure>`:''}${x.st==='已回報'?`<figure>${pic(1)}<figcaption>改善後（示意）</figcaption></figure>`:''}</div>
+<div class="row">${x.st==='待改善'?`<button class="btn main" data-report="${x.id}">班級：拍照回報</button>${late?`<button class="btn" data-nag="${x.id}">催辦</button>`:''}`:`<button class="btn main" data-close="${x.id}">巡查員：結案</button><button class="btn" data-back="${x.id}">退回</button>`}</div></article>`}).join('')}</div>`:'<div class="empty">全部結案了。到「巡查評分」評一個「待改進」，這裡就會出現。</div>')},
+log(){const l=S.log.filter(x=>!cls||AREAS[x.area].cls===cls).slice().reverse();
+return `<div class="row sp" style="margin-bottom:10px"><h2>歷史紀錄</h2><label>班級 <select id="cls"><option value="">全部</option>${AREAS.map(a=>`<option ${a.cls===cls?'selected':''}>${a.cls}</option>`).join('')}</select></label></div>
+<div class="tbl" tabindex="0" role="region" aria-label="歷史紀錄表"><table><tr><th>日期</th><th>班級</th><th>掃區</th><th>等第</th><th>備註</th><th>狀態</th></tr>${l.map(x=>{const a=AREAS[x.area];return `<tr><td>${x.day}</td><td>${a.cls}</td><td>${a.floor} ${a.name}</td><td>${tagG(x.g)}</td><td>${x.note.join('、')||'－'}</td><td>${x.st?`<span class="tag ${stC[x.st]}">${x.st}</span>`:'－'}</td></tr>`}).join('')}</table></div>`},
+board(){const r=rank(),p=(i,c)=>`<div class="${c}"><span>第 ${i+1} 名</span><b>${r[i].cls} 班</b><span>${r[i].avg.toFixed(2)} 分</span></div>`;
+return `<h2 style="text-align:center">本週整潔榮譽榜</h2><p class="hint" style="text-align:center">優 3 分、可 2 分、待改進 1 分，同分依班級排序</p><div class="podium">${p(1,'p2')}${p(0,'p1')}${p(2,'p3')}</div>
+<div class="card" style="max-width:640px;margin:auto">${r.slice(3,8).map((x,i)=>`<div class="hb"><span>${i+4}. ${x.cls} 班</span><div class="bar"><i style="width:${x.avg/3*100}%"></i></div><b>${x.avg.toFixed(2)}</b></div>`).join('')}</div>`},
+boss(){const c=s=>S.log.filter(x=>x.st===s).length,q=QUICK.map(k=>[k,S.log.filter(x=>x.note.includes(k)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),m=Math.max(1,...q.map(x=>x[1]));
+return `<h2>本週總覽</h2><p class="hint">數字會跟著你剛才的操作變動。</p><div class="kpis">${[[Math.round(Object.keys(S.today).length/12*100)+'%','今日完成率'],[c('待改善'),'待改善'],[S.log.filter(x=>x.st==='待改善'&&x.age>=2).length,'逾期未改善'],[c('已回報'),'等待複查'],[c('已結案'),'已結案']].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>
+<div class="card"><h3>常見問題</h3>${q.map(x=>`<div class="hb"><span>${x[0]}</span><div class="bar"><i style="width:${x[1]/m*100}%"></i></div><b>${x[1]} 次</b></div>`).join('')}</div>`}};
+function draw(){$('nav').innerHTML=TABS.map(t=>`<button role="tab" data-tab="${t[0]}" aria-selected="${t[0]===tab}">${t[1]}</button>`).join('');$('#main').innerHTML=V[tab]();if(tab!=='score')return;}
+function go(sel){draw();const e=sel&&$(sel);if(e)e.focus({preventScroll:true})}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,f=k=>S.log.find(x=>x.id==d[k]);
+if(b.id==='reset'){seed();for(const k in draft)delete draft[k];now=null;cls='';go();toast('已恢復示範資料')}
+else if(d.tab){tab=d.tab;go(`[data-tab=${tab}]`);$(`[data-tab=${tab}]`).scrollIntoView({block:'nearest',inline:'center'})}
+else if(d.floor){floor=d.floor;now=null;go(`[data-floor="${floor}"]`)}
+else if('qr' in d){const a=AREAS.find(a=>!S.today[a.id]);if(!a)return toast('今天 12 區都評完了');floor=a.floor;now=a.id;go(`#a${a.id} button`);$('#a'+a.id).scrollIntoView({block:'center',behavior:'smooth'});toast(`掃到「${a.floor} ${a.name}」，直接評分`)}
+else if(d.g){const x=D(d.a);x.g=d.g;if(d.g==='good')x.note=[];go(`[data-a="${d.a}"][data-g=${d.g}]`)}
+else if(d.q){const x=D(d.a),q=QUICK[d.q];x.note=x.note.includes(q)?x.note.filter(n=>n!==q):[...x.note,q];go(`[data-a="${d.a}"][data-q="${d.q}"]`)}
+else if(d.photo){const x=D(d.photo);x.photo=!x.photo;go(`[data-photo="${d.photo}"]`)}
+else if(d.send){const x=D(d.send),a=AREAS[d.send];rate(+d.send,x.g,x.note,x.photo);now=null;go(`[data-floor="${floor}"]`);toast(x.g==='bad'?`已送出，並模擬通知 ${a.cls} 班導師`:'已送出')}
+else if(d.report){f('report').st='已回報';go('[data-tab=fix]');toast('班級已回報，換巡查員複查')}
+else if(d.nag){f('nag').nag++;go(`[data-nag="${d.nag}"]`);toast('已模擬寄出催辦信給導師')}
+else if(d.close){f('close').st='已結案';go('[data-tab=fix]');toast('已結案')}
+else if(d.back){f('back').st='待改善';go('[data-tab=fix]');toast('已退回，請班級重新改善')}});
+document.addEventListener('change',e=>{if(e.target.id==='cls'){cls=e.target.value;go('#cls')}});
+seed();draw();
+</script></body></html>

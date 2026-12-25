@@ -6,7 +6,8 @@
     "shares",
     "camera-monitor-server",
     "matt-tools-box",
-    "my-vault"
+    "my-vault",
+    "macos-sequoia-guide"
   ],
   "extras": [
     {
@@ -255,7 +256,7 @@
       },
       "shot": "./shots/demo-kiosk.jpg",
       "case": "圖書館不用再手抄登記",
-      "caseOrder": 1
+      "caseOrder": 2
     },
     {
       "id": "demo-booking",
@@ -281,7 +282,7 @@
       },
       "shot": "./shots/demo-booking.jpg",
       "case": "手機就能預約空堂",
-      "caseOrder": 2
+      "caseOrder": 3
     },
     {
       "id": "demo-school-portal",
@@ -305,9 +306,7 @@
         "problem": "好幾套校務系統各有各的網址，集中到一頁直接點",
         "users": "全校師生的系統入口，由學務處維護"
       },
-      "shot": "./shots/demo-school-portal.jpg",
-      "case": "所有系統，一頁找到",
-      "caseOrder": 3
+      "shot": "./shots/demo-school-portal.jpg"
     },
     {
       "id": "disk-inspector",
@@ -509,6 +508,57 @@
       "minOS": {
         "mac": "13"
       }
+    },
+    {
+      "id": "demo-clean",
+      "displayName": "掃區巡查評分系統",
+      "category": "cloud",
+      "emoji": "🧹",
+      "order": 42,
+      "platforms": [
+        "GAS",
+        "假資料展示"
+      ],
+      "tagline": "手機掃碼評分，有問題通知導師，班級拍照回報後再複查結案。",
+      "audience": "適合要巡查掃區、統計整潔成績的學校",
+      "highlights": [
+        "掃 QR 碼直接進入該掃區，評分、備註、拍照在同一頁",
+        "每個問題都有「待改善、已回報、已結案」，逾期可以催辦",
+        "自動算出榮譽榜和主管總覽"
+      ],
+      "websiteUrl": "./demo/clean/",
+      "story": {
+        "problem": "巡查、通知、改善和複查散在各處，問題常常沒有下文",
+        "users": "巡查員、班級導師和學務處"
+      },
+      "shot": "./shots/demo-clean.jpg",
+      "case": "掃區問題，一路追到結案",
+      "caseOrder": 1
+    },
+    {
+      "id": "demo-club",
+      "displayName": "社團選課系統",
+      "category": "cloud",
+      "emoji": "🎯",
+      "order": 48,
+      "platforms": [
+        "Vercel",
+        "Firebase",
+        "假資料展示"
+      ],
+      "tagline": "尚未啟用。學生線上填志願，系統分發後直接看結果。",
+      "audience": "適合想把社團志願單改成線上填寫的學校",
+      "highlights": [
+        "學生挑社團、排志願順序，分發前都能修改",
+        "管理者看各社人數，一鍵分發",
+        "正式系統已建置，尚未啟用；展示版的分發規則是示範用"
+      ],
+      "websiteUrl": "./demo/club/",
+      "story": {
+        "problem": "紙本志願單要人工收集、統計和分發",
+        "users": "為學生和社團承辦人員設計"
+      },
+      "shot": "./shots/demo-club.jpg"
     }
   ],
   "overrides": {
@@ -677,22 +727,6 @@
         "支援 Word for Mac、Windows 與網頁版，免裝複雜環境"
       ],
       "websiteUrl": "https://mic1491.github.io/word-equation-editor-3/"
-    },
-    "macos-sequoia-guide": {
-      "displayName": "macOS Sequoia 安裝小幫手",
-      "category": "web",
-      "emoji": "🧭",
-      "order": 11,
-      "platforms": [
-        "網頁工具"
-      ],
-      "tagline": "一步一步帶你照著做的 macOS 升級操作指南。",
-      "audience": "適合想幫舊 Mac 升級系統但怕做錯的人",
-      "highlights": [
-        "圖文步驟清楚好懂，不用死背終端機指令",
-        "打開瀏覽器就能邊看邊操作"
-      ],
-      "websiteUrl": "https://mic1491.github.io/macos-sequoia-guide/"
     },
     "star-adventure": {
       "displayName": "星星大冒險",

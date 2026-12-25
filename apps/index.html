@@ -311,6 +311,7 @@
   /* 學校系統底下的小小合作接洽 */
   .coop { margin: 10px 0 0; color: #34435f; font-size: 13px; line-height: 1.5; }
   .coop a { display: inline-block; padding: 6px 0; color: #124a9e; font-weight: 700; white-space: nowrap; }
+  .role { margin: 3px 0 0; color: #d5e6fa; font-size: 14px; line-height: 1.5; }
   .brand { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.25; }
   .about { margin: 0 0 22px; }
   .about p { max-width: 46em; margin: 0; font-size: 15px; line-height: 1.7; }
@@ -596,6 +597,8 @@
     .about { margin: 6px 0 18px; }
     .about p { font-size: 14px; line-height: 1.6; }
     .brand { font-size: 19px; }
+    .role { font-size: 12px; }
+    .role span { display: none; }
     .about h1 { font-size: 22px; }
     .about .cta { margin: 12px 0; }
     /* 手機：左圖右字，三個作品一眼看完 */
@@ -635,8 +638,8 @@
     <div class="wrap hero">
       <div class="team"><img src="./icons/doctor-matt.jpg" alt="IT 醫生 Matt" width="68" height="68"><img src="./icons/doctor-bobi.jpg" alt="波比院長" width="68" height="68"></div>
       <div class="hero-text">
-        <p class="brand">Matt 的作品集</p>
-        <p class="sync-line" id="syncStatus">IT 醫生診療室</p>
+        <p class="brand">IT 醫生診療室</p>
+        <p class="role">主治醫師 Matt，院長波比<span>。專治當機、斷網、印表機鬧脾氣</span></p>
       </div>
       <a class="contact-top" href="https://line.me/R/ti/p/@542azjxw" target="_blank" rel="noopener">合作接洽</a>
     </div>
@@ -677,8 +680,8 @@
 
     <section class="help-box contact" id="contact" aria-label="聯絡我">
       <div>
-        <h2>IT 醫生診療室</h2>
-        <p>工具有問題、有建議，或電腦、網路需要幫忙，都可以加 LINE 問我。</p>
+        <h2>掛號處</h2>
+        <p>電腦、網路不舒服，工具有問題，或想幫單位做一套系統，都可以加 LINE 掛號。</p>
         <ul class="services"><li>遠端故障排除</li><li>系統配置優化</li><li>客製化建置</li><li>網路設備設定</li><li>電腦健檢維護</li></ul>
       </div>
       <div class="contact-act">
@@ -691,7 +694,7 @@
     </div>
 
     <footer>
-      Designed &amp; built by <strong>Matt</strong> · 所有檔案皆直接來自 <a href="https://github.com/mic1491" target="_blank" rel="noopener">GitHub (@mic1491)</a>
+      <span id="syncStatus"></span>Designed &amp; built by <strong>Matt</strong> · 所有檔案皆直接來自 <a href="https://github.com/mic1491" target="_blank" rel="noopener">GitHub (@mic1491)</a>
     </footer>
   </div>
 
@@ -1090,7 +1093,7 @@
       const res = await fetch('./apps.json?t=' + Date.now());
       const data = await res.json();
       allApps = data.apps || [];
-      syncEl.textContent = `IT 醫生診療室 · ${formatDate(data.syncedAt).slice(5).replace('-', '/')} 更新`;
+      syncEl.textContent = `${formatDate(data.syncedAt).slice(5).replace('-', '/')} 更新 · `;
       renderTabs();
       renderTree();
       renderGrid();

@@ -1,6 +1,6 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2026-12-25T01:47:11Z",
+  "syncedAt": "2026-12-25T01:53:59Z",
   "count": 36,
   "apps": [
     {
@@ -66,7 +66,8 @@
       "liveUrl": null,
       "liveLabel": "",
       "liveNote": "",
-      "story": null
+      "story": null,
+      "shot": null
     },
     {
       "repo": "MacPulse-Releases",
@@ -111,7 +112,8 @@
       "liveUrl": null,
       "liveLabel": "",
       "liveNote": "",
-      "story": null
+      "story": null,
+      "shot": null
     },
     {
       "repo": "homedrop",
@@ -217,7 +219,8 @@
       "liveUrl": null,
       "liveLabel": "",
       "liveNote": "",
-      "story": null
+      "story": null,
+      "shot": null
     },
     {
       "repo": "Battery-Logger-macOS",
@@ -259,7 +262,8 @@
       "liveUrl": null,
       "liveLabel": "",
       "liveNote": "",
-      "story": null
+      "story": null,
+      "shot": null
     },
     {
       "repo": "PCWatch",
@@ -295,7 +299,8 @@
       "story": {
         "problem": "不用一台台走去看，整間電腦教室的狀態和遠端控制在一頁完成",
         "users": "測試版，還沒在真的教室上線"
-      }
+      },
+      "shot": null
     },
     {
       "repo": "disk-inspector",
@@ -329,7 +334,8 @@
       "story": {
         "problem": "買 SSD、記憶卡怕被偷換料或買到擴容假卡，以前要裝好幾套工具才查得出來",
         "users": "測試版，Mac 和 Windows 都能跑，安裝檔還在準備"
-      }
+      },
+      "shot": null
     },
     {
       "repo": "ITDoctorTurboLite",
@@ -374,7 +380,8 @@
       "story": {
         "problem": "Mac 發燙、風扇吵，又不想為了降溫去改系統安全設定",
         "users": "v0.1.0，在 Intel 筆電實測過，Apple 晶片也能用"
-      }
+      },
+      "shot": null
     },
     {
       "repo": "FastSignalHunter",
@@ -409,7 +416,8 @@
       "story": {
         "problem": "Wi-Fi 慢的時候分不出是訊號、路由器還是外網的問題，一個 App 逐段查出卡在哪",
         "users": "v2.2.0，給 macOS 13 以上的 Mac，安裝檔還在準備"
-      }
+      },
+      "shot": null
     },
     {
       "repo": "word-equation-editor-3",
@@ -443,7 +451,8 @@
       "liveUrl": null,
       "liveLabel": "",
       "liveNote": "",
-      "story": null
+      "story": null,
+      "shot": null
     },
     {
       "repo": "NTFSBridge",
@@ -478,7 +487,8 @@
       "story": {
         "problem": "Mac 不能寫入 Windows 格式的外接硬碟，不用買付費軟體也能在 Finder 直接存檔",
         "users": "自用測試版，在 Mac mini M4 接 USB 碟驗證過讀寫，安裝檔還在準備"
-      }
+      },
+      "shot": null
     },
     {
       "repo": "macos-sequoia-guide",
@@ -510,7 +520,8 @@
       "liveUrl": null,
       "liveLabel": "",
       "liveNote": "",
-      "story": null
+      "story": null,
+      "shot": null
     },
     {
       "repo": "backupapp",
@@ -555,7 +566,8 @@
       "story": {
         "problem": "重要資料夾常常忘記備份，設定好之後每天會自動做",
         "users": "2.0.0 測試版，Intel 與 Apple 晶片的 Mac 共用同一個檔案；請先用小資料夾試一次"
-      }
+      },
+      "shot": null
     },
     {
       "repo": "mac-file-share",
@@ -600,7 +612,8 @@
       "story": {
         "problem": "臨時要給別人幾個檔案，不想傳雲端，也不想讓對方改到原檔",
         "users": "1.0 版，Intel 與 Apple 晶片的 Mac 共用同一個檔案；免登入模式請只在信任的網路使用"
-      }
+      },
+      "shot": null
     },
     {
       "repo": "home-photo-usb",
@@ -635,7 +648,8 @@
       "story": {
         "problem": "手機照片越來越多，想放在自己家裡，但自己架設主機的步驟太多",
         "users": "給 macOS 14 以上的 Mac 製作 USB，裝到舊款 Intel 筆電；目前只有介紹，沒有提供下載"
-      }
+      },
+      "shot": null
     },
     {
       "repo": "dog-gatekeeper",
@@ -675,7 +689,8 @@
       "releaseUrl": null,
       "repoUrl": null,
       "isNew": false,
-      "story": null
+      "story": null,
+      "shot": null
     },
     {
       "repo": "guide-windows-11-ltsc",
@@ -705,7 +720,8 @@
       "releaseUrl": null,
       "repoUrl": null,
       "isNew": false,
-      "story": null
+      "story": null,
+      "shot": null
     },
     {
       "repo": "guide-macpro51-sequoia",
@@ -735,7 +751,8 @@
       "releaseUrl": null,
       "repoUrl": null,
       "isNew": false,
-      "story": null
+      "story": null,
+      "shot": null
     },
     {
       "repo": "star-adventure",
@@ -777,7 +794,8 @@
       "liveUrl": null,
       "liveLabel": "",
       "liveNote": "",
-      "story": null
+      "story": null,
+      "shot": null
     },
     {
       "repo": "kart-racing-3d",
@@ -809,7 +827,8 @@
       "liveUrl": null,
       "liveLabel": "",
       "liveNote": "",
-      "story": null
+      "story": null,
+      "shot": null
     },
     {
       "repo": "kart-monopoly-3d",
@@ -841,7 +860,8 @@
       "liveUrl": null,
       "liveLabel": "",
       "liveNote": "",
-      "story": null
+      "story": null,
+      "shot": null
     },
     {
       "repo": "floating-isles",
@@ -873,7 +893,8 @@
       "liveUrl": null,
       "liveLabel": "",
       "liveNote": "",
-      "story": null
+      "story": null,
+      "shot": null
     },
     {
       "repo": "cozy-meadow",
@@ -905,7 +926,8 @@
       "liveUrl": null,
       "liveLabel": "",
       "liveNote": "",
-      "story": null
+      "story": null,
+      "shot": null
     },
     {
       "repo": "camper-trails",
@@ -937,7 +959,8 @@
       "liveUrl": null,
       "liveLabel": "",
       "liveNote": "",
-      "story": null
+      "story": null,
+      "shot": null
     },
     {
       "repo": "office-boss",
@@ -969,7 +992,8 @@
       "liveUrl": null,
       "liveLabel": "",
       "liveNote": "",
-      "story": null
+      "story": null,
+      "shot": null
     },
     {
       "repo": "sakurami-jrpg",
@@ -998,7 +1022,8 @@
       "releaseUrl": null,
       "repoUrl": null,
       "isNew": false,
-      "story": null
+      "story": null,
+      "shot": null
     },
     {
       "repo": "eagle-flight-game",
@@ -1027,7 +1052,8 @@
       "releaseUrl": null,
       "repoUrl": null,
       "isNew": false,
-      "story": null
+      "story": null,
+      "shot": null
     },
     {
       "repo": "seaplane-flight",
@@ -1056,7 +1082,8 @@
       "releaseUrl": null,
       "repoUrl": null,
       "isNew": false,
-      "story": null
+      "story": null,
+      "shot": null
     },
     {
       "repo": "iso-sketch-city",
@@ -1085,7 +1112,8 @@
       "releaseUrl": null,
       "repoUrl": null,
       "isNew": false,
-      "story": null
+      "story": null,
+      "shot": null
     },
     {
       "repo": "pixel-life",
@@ -1114,7 +1142,8 @@
       "releaseUrl": null,
       "repoUrl": null,
       "isNew": false,
-      "story": null
+      "story": null,
+      "shot": null
     },
     {
       "repo": "demo-school-portal",

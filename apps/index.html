@@ -372,6 +372,8 @@
   .fold .more i { font-style: normal; }
   .fold .more::after { content: "＋"; color: #124a9e; font-weight: 700; }
   .help-box.how { padding: 0 24px; margin: 26px 0 14px; }
+  .how[hidden] { display: none; }
+  [data-mode] .how + .help-box.contact { margin-top: 24px; }
   .how summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; cursor: pointer; list-style: none; }
   .how summary::-webkit-details-marker { display: none; }
   .how summary::after { content: "＋"; color: #124a9e; font-weight: 700; }
@@ -800,6 +802,7 @@
       return;
     }
     document.documentElement.dataset.mode = MODE;
+    document.querySelector('.how').hidden = true;
     const contact = document.getElementById('contact');
     contact.querySelector('p').textContent = MODE === 'job'
       ? '在找資訊維護、系統開發的人嗎？歡迎用 LINE 或 LinkedIn 聯絡我。'
@@ -909,10 +912,11 @@
   }
 
   function renderTabs() {
-    const counts = { all: allApps.length, desktop: 0, web: 0, guide: 0, game: 0, cloud: 0 };
-    allApps.forEach(a => { if (counts[a.category] !== undefined) counts[a.category]++; });
+    const shown = visible();
+    const counts = { all: shown.length, desktop: 0, web: 0, guide: 0, game: 0, cloud: 0 };
+    shown.forEach(a => { if (counts[a.category] !== undefined) counts[a.category]++; });
     const cats = MODE ? Object.keys(CATEGORY_LABELS) : ['all', 'desktop', 'web', 'game', 'guide', 'cloud'];
-    tabsEl.innerHTML = cats.map(key => `
+    tabsEl.innerHTML = cats.filter(k => counts[k]).map(key => `
       <button type="button" class="tab ${activeCat === key ? 'active' : ''}" data-cat="${key}" aria-pressed="${activeCat === key}" aria-label="${CATEGORY_LABELS[key]}，${counts[key]} 個">
         ${TAB_LABELS[key]}<span class="cnt">${counts[key]}</span>
       </button>
@@ -978,13 +982,13 @@
   // 找工作版：先看代表作、學校系統、資訊工具
   const JOB = ['case', 'cloud', 'promo', 'guide', 'it', 'featured', 'desktop', 'web', 'game', 'others'];
   const ANY = ['featured', 'desktop', 'web', 'game', 'guide', 'case', 'promo', 'cloud', 'it', 'others'];
-  // 兩個入口各自只先放這幾區，其他收在「其他作品」
-  const MAIN = { job: ['case', 'cloud', 'promo', 'guide', 'it'], client: ['case', 'promo', 'cloud', 'featured'] }[MODE];
+  // 兩個入口只放這幾區，其他作品留在一般版
+  const MAIN = { job: ['case', 'cloud', 'promo', 'guide', 'it'], client: ['case', 'promo', 'cloud'] }[MODE];
   // 一般版只有電腦工具直接攤開
   const OPEN = MAIN || ['desktop'];
   const HEAD = {
     job: { case: ['代表作', '需求、設計、開發、維護都由我負責'], it: ['維護電腦用的工具', '管很多台電腦、重灌時用'], guide: ['我寫的教學', '把複雜步驟寫到別人看得懂'] },
-    client: { case: ['這些麻煩，我解決過', '你也有類似的，可以照你的流程做'], promo: ['活動、宣傳可以這樣省時間', '都是現成示範，可以改成你要的'], cloud: ['學校、單位常用的系統', '內容是示範資料，放心按'], featured: ['先免費試用我的工具', '好用再找我'] }
+    client: { case: ['這些麻煩，我解決過', '你也有類似的，可以照你的流程做'], promo: ['活動、宣傳可以這樣省時間', '都是現成示範，可以改成你要的'], cloud: ['學校、單位常用的系統', '內容是示範資料，放心按'] }
   }[MODE] || {};
   // 後面這幾區先收成一行，點了才展開
   const FOLD = { case: '掃區巡查、圖書館借電腦、空堂預約', desktop: '降溫、電池、備份、傳檔', guide: '舊 Mac 升級、重灌 Windows', web: '方程式、休息提醒', promo: '榜單海報、相簿、照片下載', cloud: '校務入口、聯絡簿、選課', it: '電腦教室、重灌、開機碟', game: '免安裝，打開就玩' };
@@ -1036,11 +1040,14 @@
       ['it', '給資訊人員', pick('it')],
       cat('game'),
       ['others', '其他', rest.filter(a => !known.includes(a.category))]
-    ].filter(g => g[2].length).sort((a, b) => {
+    ].filter(g => g[2].length && (!MAIN || MAIN.includes(g[0]))).sort((a, b) => {
       const order = MODE === 'job' ? JOB : MODE ? [] : ANY;
       return order.indexOf(a[0]) - order.indexOf(b[0]);
     });
   }
+
+  // 這一版看得到的作品；一般版就是全部
+  const visible = () => (MAIN ? groups().flatMap(g => g[2]) : allApps);
 
   function renderTree() {
     treeEl.innerHTML = groups().map(([key, heading, list], i) => `
@@ -1053,7 +1060,7 @@
   function renderGrid() {
     // 選了分類就直接看清單，不重複顯示自介
     document.getElementById('about').hidden = activeCat !== 'all';
-    const list = allApps.filter(app => activeCat === 'all' || app.category === activeCat);
+    const list = visible().filter(app => activeCat === 'all' || app.category === activeCat);
 
     if (!list.length) {
       gridEl.innerHTML = '<div class="empty">這個分類還沒有項目。</div>';
@@ -1071,13 +1078,7 @@
     const all = groups();
     const draw = list => list.map(([key, heading, items]) => renderSection(key, heading, items, LIMIT[key] || 0));
     if (MAIN) {
-      const rest = all.filter(g => !MAIN.includes(g[0]));
-      const open = expanded.has('rest');
-      const bar = `
-      <section class="fold" id="sec-rest">
-        <button class="more" type="button" data-more="rest" aria-expanded="${open}"><b>${open ? '收合其他作品' : '其他作品'}</b><span>${rest.reduce((n, g) => n + g[2].length, 0)} 個<i>．${rest.map(g => g[1]).join('、')}</i></span></button>
-      </section>`;
-      gridEl.innerHTML = draw(MAIN.map(k => all.find(g => g[0] === k)).filter(Boolean)).join('') + bar + (open ? draw(rest).join('') : '');
+      gridEl.innerHTML = draw(MAIN.map(k => all.find(g => g[0] === k)).filter(Boolean)).join('');
       return;
     }
     const parts = draw(all);
@@ -1243,10 +1244,6 @@
     const sum = e.target.closest('summary');
     // 打開分類時，右邊跟著捲到那一段
     if (sum && !sum.parentNode.open) {
-      if (MAIN && !MAIN.includes(sum.parentNode.dataset.key) && !expanded.has('rest')) {
-        expanded.add('rest');
-        renderGrid();
-      }
       const sec = document.getElementById(`sec-${sum.parentNode.dataset.key}`);
       if (!sec) return;
       const key = sum.parentNode.dataset.key;

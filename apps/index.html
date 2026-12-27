@@ -656,7 +656,7 @@
     .about h1 { font-size: 22px; }
     .about .cta { margin: 12px 0; }
     /* 手機：左圖右字，三個作品一眼看完 */
-    .cases { gap: 8px; }
+    .cases, .cases.small { gap: 8px; grid-template-columns: minmax(0, 1fr); }
     .case { display: flex; align-items: center; }
     .case img { flex: 0 0 116px; width: 116px; aspect-ratio: auto; height: auto; min-height: 84px; align-self: stretch; }
     .small .case { flex-direction: row; align-items: stretch; }

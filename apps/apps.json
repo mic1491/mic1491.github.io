@@ -1,7 +1,7 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2026-12-27T12:48:45Z",
-  "count": 53,
+  "syncedAt": "2026-12-27T15:37:51Z",
+  "count": 54,
   "apps": [
     {
       "repo": "LightView",
@@ -2201,6 +2201,54 @@
       "after": "",
       "steps": [],
       "thumb": "./shots/thumbs/demo-gallery.jpg",
+      "usedBy": "",
+      "role": ""
+    },
+    {
+      "repo": "camping-platform",
+      "name": "露營訂位平台（原型）",
+      "emoji": "⛺",
+      "icon": null,
+      "category": "cloud",
+      "featured": false,
+      "order": 41,
+      "tagline": "露友找營地、訂營位，營主用手機上架和管空位。目前是原型，可以先試用。",
+      "audience": "適合電話、LINE 都在接訂位，想把空位記在同一本日曆的營地",
+      "highlights": [
+        "露友選日期、人數和地區，看有空位的營地，付款前先看到能退多少",
+        "營主用手機放照片、訂價格，電話和 LINE 的訂位也記在同一本日曆",
+        "營地、評價和訂單都是虛構的，登入和付款是示範畫面，不會真的訂位或扣款"
+      ],
+      "platforms": [
+        "網頁",
+        "假資料展示"
+      ],
+      "minOS": {},
+      "demo": false,
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": "https://luyingqu.netlify.app/try/camper",
+      "liveUrl": "https://luyingqu.netlify.app",
+      "liveNote": "給營主看的介紹，也能試用營主後台",
+      "liveLabel": "看介紹網頁",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false,
+      "story": {
+        "problem": "訂位散在電話和 LINE，容易重複訂到同一個營位",
+        "users": "目前是原型，還沒有合作營地，也還不能真的訂位"
+      },
+      "shot": "./shots/camping-platform.jpg",
+      "case": "",
+      "caseOrder": 0,
+      "plain": "選日期，就看到哪裡有空位",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": [],
+      "thumb": "./shots/thumbs/camping-platform.jpg",
       "usedBy": "",
       "role": ""
     },

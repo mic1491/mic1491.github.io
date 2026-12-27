@@ -230,6 +230,7 @@ def extra_apps(catalog: dict) -> list[dict]:
         "tagline": x.get("tagline", ""), "audience": x.get("audience", ""), "highlights": x.get("highlights", []),
         "platforms": x.get("platforms", []), "minOS": x.get("minOS", {}), "demo": bool(x.get("demo")), "version": None, "updatedAt": "", "downloads": x.get("downloads", []),
         "websiteUrl": x.get("websiteUrl"), "liveUrl": x.get("liveUrl"), "liveNote": x.get("liveNote", ""),
+        **({"liveLabel": x["liveLabel"]} if x.get("liveLabel") else {}),
         "releaseUrl": None, "repoUrl": None, "isNew": False, "story": x.get("story"), "shot": x.get("shot"),
         "case": x.get("case", ""), "caseOrder": x.get("caseOrder", 0), **plain_fields(x),
     } for x in catalog.get("extras", [])]

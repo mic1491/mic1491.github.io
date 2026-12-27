@@ -699,12 +699,20 @@
     .wrap { padding: 0 16px; }
     .rows { gap: 8px; }
   }
+  /* 接案版手機：小圖完整顯示不裁切，標題在逗號後換行，副標一律在下一行 */
+  @media (max-width: 600px) {
+    [data-mode="client"] .case img { flex: 0 0 108px; width: 108px; height: auto; min-height: 0; aspect-ratio: 8 / 5; align-self: center; margin: 8px 0 8px 8px; border: 1px solid var(--line); border-radius: 8px; }
+    [data-mode="client"] .case .ph { display: inline-block; text-wrap: balance; }
+    [data-mode="client"] .sec-head span { flex-basis: 100%; }
+  }
   @media (max-width: 380px) {
     .tab .cnt { display: none; }
     .case img { flex-basis: 84px; width: 84px; }
     .small .case-body { gap: 8px; padding: 8px; }
     .small .row-acts .row-btn { padding: 10px 8px; }
     .case p { overflow-wrap: anywhere; }
+    [data-mode="client"] .case img { flex-basis: 76px; width: 76px; margin-left: 6px; }
+    [data-mode="client"] .case h3 { font-size: 14px; }
   }
 </style>
 </head>
@@ -923,6 +931,9 @@
     `).join('');
   }
 
+  // 接案版：標題照逗號、頓號分段，手機換行時不會把詞拆開
+  const phrases = t => MODE === 'client' ? (t.match(/[^，、]+[，、]?/g) || [t]).map(x => `<span class="ph">${esc(x)}</span>`).join('') : esc(t);
+
   // 有畫面的用圖卡：大字講用途，小字是工具名稱
   function renderCard(app) {
     const st = stateTag(app);
@@ -931,7 +942,7 @@
       <article class="case">
         <img src="${esc(app.thumb || app.shot)}" alt="" width="480" height="300" loading="lazy">
         <div class="case-body">
-          <div><h3><button class="row-open" type="button" data-open="${esc(app.repo)}" aria-haspopup="dialog">${esc(title(app))}</button></h3><p>${esc(game ? app.tagline : app.name)}${st ? `<b class="st">${st}</b>` : ''}</p></div>
+          <div><h3><button class="row-open" type="button" data-open="${esc(app.repo)}" aria-haspopup="dialog">${phrases(title(app))}</button></h3><p>${esc(game ? app.tagline : app.name)}${st ? `<b class="st">${st}</b>` : ''}</p></div>
           <div class="row-acts">${mainAction(app)}</div>
         </div>
       </article>`;
@@ -943,7 +954,7 @@
       <article class="case hero-case">
         <img src="${esc(app.thumb || app.shot)}" alt="" width="480" height="300">
         <div class="case-body">
-          <div><h3><button class="row-open" type="button" data-open="${esc(app.repo)}" aria-haspopup="dialog">${esc(title(app))}</button></h3><p>${esc(app.name)}</p></div>
+          <div><h3><button class="row-open" type="button" data-open="${esc(app.repo)}" aria-haspopup="dialog">${phrases(title(app))}</button></h3><p>${esc(app.name)}</p></div>
           <div class="row-acts">${mainAction(app)}</div>
         </div>
         <div class="flow">

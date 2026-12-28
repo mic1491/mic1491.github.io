@@ -1,6 +1,6 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2026-12-28T05:57:33Z",
+  "syncedAt": "2026-12-28T06:28:03Z",
   "count": 54,
   "apps": [
     {
@@ -150,7 +150,7 @@
         "檔案只在自己家／公司網路傳，隱私最安心",
         "相簿時間軸、手機照片備份，重複的照片不會再存一份",
         "進階版 Pro（US$9.99 一次買斷）：多台電腦資料夾同步、外接硬碟自動備份、收件連結、分享連結加密碼等",
-        "下一版（測試中）：單一檔案 QR Code，對方掃了直接下載；一鍵更新到最新版"
+        "單一檔案 QR Code：對方掃了直接下載；新版可以一鍵更新"
       ],
       "platforms": [
         "macOS",
@@ -160,31 +160,30 @@
         "mac": "11",
         "win": "10"
       },
-      "version": "1.0.1",
-      "updatedAt": "2026-12-20",
+      "version": "1.1.0",
+      "updatedAt": "2026-12-28",
       "downloads": [
         {
-          "label": "下載 Mac 版（通用）",
+          "label": "下載 Mac 版",
           "hint": "解壓後打開即可",
           "os": "mac",
           "primary": true,
-          "file": "HomeDrop-1.0.1-macOS-Universal.zip",
-          "size": "8.9 MB",
-          "url": "https://github.com/mic1491/homedrop/releases/download/1.0.1/HomeDrop-1.0.1-macOS-Universal.zip"
+          "file": "HomeDrop-macOS.zip",
+          "size": "9.0 MB",
+          "url": "https://github.com/mic1491/homedrop/releases/download/1.1.0/HomeDrop-macOS.zip"
         },
         {
-          "label": "下載 Windows 版（0.12.0）",
-          "hint": "較舊的版本，點兩下直接開",
+          "label": "下載 Windows 版",
+          "hint": "免安裝，點兩下直接開",
           "os": "win",
           "primary": true,
           "file": "HomeDrop.exe",
-          "size": "10.8 MB",
-          "url": "https://github.com/mic1491/homedrop/releases/download/v0.12.0/HomeDrop.exe",
-          "ver": "0.12.0"
+          "size": "11.7 MB",
+          "url": "https://github.com/mic1491/homedrop/releases/download/1.1.0/HomeDrop.exe"
         }
       ],
       "websiteUrl": "https://mic1491.github.io/homedrop/",
-      "releaseUrl": "https://github.com/mic1491/homedrop/releases/tag/1.0.1",
+      "releaseUrl": "https://github.com/mic1491/homedrop/releases/tag/1.1.0",
       "repoUrl": "https://github.com/mic1491/homedrop",
       "isNew": false,
       "demo": false,

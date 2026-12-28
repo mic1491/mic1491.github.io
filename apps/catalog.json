@@ -1200,7 +1200,7 @@
         "檔案只在自己家／公司網路傳，隱私最安心",
         "相簿時間軸、手機照片備份，重複的照片不會再存一份",
         "進階版 Pro（US$9.99 一次買斷）：多台電腦資料夾同步、外接硬碟自動備份、收件連結、分享連結加密碼等",
-        "下一版（測試中）：單一檔案 QR Code，對方掃了直接下載；一鍵更新到最新版"
+        "單一檔案 QR Code：對方掃了直接下載；新版可以一鍵更新"
       ],
       "websiteUrl": "https://mic1491.github.io/homedrop/",
       "liveUrl": "https://micronaut4.gumroad.com/l/homedrop-pro",
@@ -1214,18 +1214,6 @@
         "mac": "11",
         "win": "10"
       },
-      "fallbackDownloads": [
-        {
-          "label": "下載 Windows 版（0.12.0）",
-          "hint": "較舊的版本，點兩下直接開",
-          "os": "win",
-          "primary": true,
-          "file": "HomeDrop.exe",
-          "size": "10.8 MB",
-          "url": "https://github.com/mic1491/homedrop/releases/download/v0.12.0/HomeDrop.exe",
-          "ver": "0.12.0"
-        }
-      ],
       "short": "掃 QR Code，手機電腦互傳大檔",
       "shot": "./shots/homedrop.jpg",
       "plain": "手機照片傳電腦，掃一下就好",

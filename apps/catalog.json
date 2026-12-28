@@ -427,11 +427,12 @@
       "highlights": [
         "Intel 與 Apple 晶片都適用",
         "依溫度自動切換，拔掉電源自動省電",
+        "看得到電池健康度，和睡眠時掉了多少電",
         "尚未經 Apple 公證，第一次要到「隱私權與安全性」允許打開"
       ],
       "story": {
         "problem": "Mac 發燙、風扇吵，又不想為了降溫去改系統安全設定",
-        "users": "v0.1.1，在 Intel 筆電實測過，Apple 晶片還沒實測"
+        "users": "v0.2.0，在 Intel 筆電實測過，Apple 晶片還沒實測"
       },
       "downloads": [
         {
@@ -439,9 +440,9 @@
           "hint": "解壓後拖進「應用程式」",
           "os": "mac",
           "primary": true,
-          "file": "ITDoctorTurboLite-v0.1.1.zip",
-          "size": "3.6 MB",
-          "url": "./files/ITDoctorTurboLite-v0.1.1.zip"
+          "file": "ITDoctorTurboLite-v0.2.0.zip",
+          "size": "3.7 MB",
+          "url": "./files/ITDoctorTurboLite-v0.2.0.zip"
         }
       ],
       "minOS": {
@@ -1474,11 +1475,12 @@
       "highlights": [
         "Intel 與 Apple 晶片都適用",
         "依溫度自動切換，拔掉電源自動省電",
+        "看得到電池健康度，和睡眠時掉了多少電",
         "尚未經 Apple 公證，第一次要到「隱私權與安全性」允許打開"
       ],
       "story": {
         "problem": "Mac 發燙、風扇吵，又不想為了降溫去改系統安全設定",
-        "users": "v0.1.1，在 Intel 筆電實測過，Apple 晶片還沒實測"
+        "users": "v0.2.0，在 Intel 筆電實測過，Apple 晶片還沒實測"
       },
       "minOS": {
         "mac": "13"

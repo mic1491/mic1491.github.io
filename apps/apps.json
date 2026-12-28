@@ -433,9 +433,9 @@
           "hint": "解壓後拖進「應用程式」",
           "os": "mac",
           "primary": true,
-          "file": "ITDoctorTurboLite-v0.1.0.zip",
+          "file": "ITDoctorTurboLite-v0.1.1.zip",
           "size": "3.6 MB",
-          "url": "./files/ITDoctorTurboLite-v0.1.0.zip"
+          "url": "./files/ITDoctorTurboLite-v0.1.1.zip"
         }
       ],
       "websiteUrl": null,
@@ -446,7 +446,7 @@
       "isNew": false,
       "story": {
         "problem": "Mac 發燙、風扇吵，又不想為了降溫去改系統安全設定",
-        "users": "v0.1.0，在 Intel 筆電實測過，Apple 晶片也能用"
+        "users": "v0.1.1，在 Intel 筆電實測過，Apple 晶片還沒實測"
       },
       "shot": null,
       "case": "",

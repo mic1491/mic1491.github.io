@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>HomeDrop 完全版下載</title>
+<link rel="icon" href="../icons/homedrop.png">
+<style>
+:root{color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--text:#111;--sub:#6b6b70;--blue:#0a6cff;--red:#d70015}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#fff;--sub:#a1a1a6;--red:#ff6961}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:420px;margin:auto;padding:48px 20px;text-align:center}
+img{width:76px;border-radius:18px}h1{font-size:24px;margin:14px 0 4px}p{color:var(--sub);margin:0 0 20px;font-size:15px}
+form,#ok{background:var(--card);border-radius:16px;padding:20px}
+input{width:100%;font:inherit;padding:12px 14px;border:1px solid #8885;border-radius:10px;background:none;color:inherit}
+button,.b{display:block;width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;background:var(--blue);color:#fff;font:inherit;font-weight:600;line-height:1.4;text-decoration:none;cursor:pointer}
+.b.s{background:none;color:var(--blue);border:1px solid var(--blue)}button:disabled{opacity:.6}
+#msg{color:var(--red);min-height:1.6em;margin:10px 0 0}ol{text-align:left;padding-left:22px;margin:18px 0 0;font-size:15px}
+</style>
+</head>
+<body><main>
+<img src="../icons/homedrop.png" alt=""><h1>HomeDrop 完全版</h1><p>這一頁需要密碼</p>
+<form id="f"><input id="pw" type="password" placeholder="密碼" aria-label="密碼" autocomplete="current-password" required autofocus><button id="go">解鎖</button><div id="msg" role="alert"></div></form>
+<div id="ok" hidden>
+<button id="lic">1. 下載授權檔</button>
+<a class="b s" id="mac" href="https://github.com/mic1491/homedrop/releases/latest">2. 下載 Mac 版</a>
+<a class="b s" id="win" href="https://github.com/mic1491/homedrop/releases/latest">2. 下載 Windows 版</a>
+<button class="b s" id="cp">複製授權碼</button>
+<ol><li>授權檔檔名要是 <b>homedrop-license.txt</b>，不要改名。</li><li>和 HomeDrop 放在<b>同一個資料夾</b>。</li><li>打開 HomeDrop，就會自動啟用 Pro。</li><li>沒有自動啟用時，按「複製授權碼」，到 HomeDrop 的設定 → Pro 貼上。</li></ol>
+</div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const bin = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+let license = '';
+// 下載連結和作品集共用同一份資料，出新版會自動更新
+fetch('../apps.json').then((r) => r.json()).then((d) => {
+  for (const x of d.apps.find((a) => a.repo === 'homedrop').downloads) if (x.primary && $(x.os)) $(x.os).href = x.url;
+}).catch(() => {});
+$('f').onsubmit = async (e) => {
+  e.preventDefault();
+  $('go').disabled = true; $('go').textContent = '解鎖中…'; $('msg').textContent = '';
+  try {
+    const r = await fetch('data.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error('讀不到檔案，請稍後再試');
+    const d = await r.json();
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode($('pw').value.trim().normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bin(d.salt), iterations: d.iter }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    let out;
+    try { out = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bin(d.iv) }, key, bin(d.data)); } catch { throw new Error('密碼不對'); }
+    license = new TextDecoder().decode(out);
+    $('pw').value = ''; $('f').hidden = true; $('ok').hidden = false;
+  } catch (err) { $('msg').textContent = err.message; }
+  $('go').disabled = false; $('go').textContent = '解鎖';
+};
+$('cp').onclick = () => navigator.clipboard.writeText(license).then(() => { $('cp').textContent = '已複製'; }, () => { $('cp').textContent = '無法複製，請改用下載'; });
+$('lic').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([license + '\n'], { type: 'text/plain' }));
+  a.download = 'homedrop-license.txt'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+};
+</script>
+</body></html>

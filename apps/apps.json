@@ -1,6 +1,6 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2026-12-28T05:30:42Z",
+  "syncedAt": "2026-12-28T05:34:11Z",
   "count": 54,
   "apps": [
     {
@@ -227,21 +227,21 @@
       "minOS": {
         "mac": "13"
       },
-      "version": "v0.7.4",
-      "updatedAt": "2026-12-18",
+      "version": "v0.7.6",
+      "updatedAt": "2026-12-28",
       "downloads": [
         {
           "label": "下載 Mac 版",
           "hint": "解壓後打開即可",
           "os": "mac",
           "primary": true,
-          "file": "ITDoctorTurboControl-v0.7.4.zip",
+          "file": "ITDoctorTurboControl-v0.7.6.zip",
           "size": "3.6 MB",
-          "url": "https://github.com/mic1491/ITDoctorTurboControl/releases/download/v0.7.4/ITDoctorTurboControl-v0.7.4.zip"
+          "url": "https://github.com/mic1491/ITDoctorTurboControl/releases/download/v0.7.6/ITDoctorTurboControl-v0.7.6.zip"
         }
       ],
       "websiteUrl": null,
-      "releaseUrl": "https://github.com/mic1491/ITDoctorTurboControl/releases/tag/v0.7.4",
+      "releaseUrl": "https://github.com/mic1491/ITDoctorTurboControl/releases/tag/v0.7.6",
       "repoUrl": "https://github.com/mic1491/ITDoctorTurboControl",
       "isNew": false,
       "demo": false,

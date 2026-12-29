@@ -526,6 +526,32 @@
       "plain": "舊筆電變成家裡的相簿主機"
     },
     {
+      "id": "HomeServerUSB",
+      "displayName": "家用伺服器安裝碟",
+      "category": "desktop",
+      "emoji": "🏠",
+      "icon": "./icons/homeserverusb.png",
+      "order": 11,
+      "platforms": [
+        "macOS"
+      ],
+      "tagline": "用 Mac 做一支 USB，中文選單一步步裝好，可以保留原本的系統，也能直接選 WiFi。",
+      "audience": "適合有一台舊筆電，想放照片和檔案又不想從頭學 Linux 的人",
+      "highlights": [
+        "三種裝法開機後再選：裝到外接硬碟、裝到事先空出來的空間（都保留原系統），或清空內接硬碟",
+        "一次裝好 Immich 相簿、CasaOS、網路共用資料夾和 Tailscale，可選純文字版或桌面版",
+        "會動到硬碟的步驟都要再確認一次；安裝前仍請先備份。非 Ubuntu、Immich 官方產品"
+      ],
+      "story": {
+        "problem": "想把舊筆電變成家裡的相簿和檔案主機，但 Linux 安裝和設定太多步驟",
+        "users": "v1.4.3（2026-12-29），自用測試版，已有一台 Panasonic 舊筆電裝好；目前只有介紹，沒有提供下載"
+      },
+      "minOS": {
+        "mac": "13"
+      },
+      "plain": "舊筆電變成家裡的相簿和檔案主機"
+    },
+    {
       "id": "mac-file-share",
       "displayName": "MacFileShare 區網唯讀分享",
       "category": "desktop",

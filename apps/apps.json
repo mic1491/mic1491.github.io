@@ -1,7 +1,7 @@
 {
   "owner": "mic1491",
   "syncedAt": "2026-12-29T15:14:47Z",
-  "count": 55,
+  "count": 56,
   "apps": [
     {
       "repo": "LightView",
@@ -831,6 +831,54 @@
       "case": "",
       "caseOrder": 0,
       "plain": "重要資料夾，每天自動備份",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": [],
+      "thumb": null,
+      "usedBy": "",
+      "role": ""
+    },
+    {
+      "repo": "ImmichMover",
+      "name": "Immich 搬家",
+      "emoji": "📦",
+      "icon": "./icons/immichmover.png",
+      "category": "desktop",
+      "featured": false,
+      "order": 11,
+      "tagline": "把 Immich 自架相簿的整個資料夾複製到另一顆硬碟或網路磁碟，中斷了可以接著搬，搬完自動核對。",
+      "audience": "適合自己架 Immich 相簿、想換大硬碟或搬到 NAS 的人",
+      "highlights": [
+        "只複製，不刪除也不修改原本的照片",
+        "顯示進度、速度和剩餘時間；停止或斷線後再按繼續，搬好的檔案不用重傳",
+        "搬完核對檔案數和大小，也可以逐檔比對內容；錯誤用中文說明怎麼處理。非 Immich 官方產品"
+      ],
+      "platforms": [
+        "macOS"
+      ],
+      "minOS": {
+        "mac": "13"
+      },
+      "demo": false,
+      "version": null,
+      "updatedAt": "",
+      "downloads": [],
+      "websiteUrl": null,
+      "liveUrl": null,
+      "liveNote": "",
+      "releaseUrl": null,
+      "repoUrl": null,
+      "isNew": false,
+      "story": {
+        "problem": "相簿有好幾百 GB，用 Finder 複製到一半斷掉，不知道哪些搬完了、有沒有少",
+        "users": "v1.0（2026-12-26），自用測試版；已在 Mac 內建硬碟用測試資料搬過並核對，網路磁碟和 ext4 硬碟還沒實測；目前只有介紹，沒有提供下載"
+      },
+      "shot": null,
+      "case": "",
+      "caseOrder": 0,
+      "plain": "幾百 GB 的相簿安全搬到新硬碟",
       "group": "",
       "groupOrder": 0,
       "before": "",

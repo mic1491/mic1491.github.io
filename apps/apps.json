@@ -151,7 +151,8 @@
         "相簿時間軸、手機照片備份，重複的照片不會再存一份",
         "進階版 Pro（US$9.99 一次買斷）：多台電腦資料夾同步、外接硬碟自動備份、收件連結、分享連結加密碼等",
         "單一檔案 QR Code：對方掃了直接下載；新版可以一鍵更新",
-        "可以直接打開 ISO 映像檔、預覽相機 RAW 照片，看照片能放大"
+        "可以直接打開 ISO 映像檔、預覽相機 RAW 照片，看照片能放大",
+        "Windows 版可以打開檔案分享（445），在檔案總管直接連到資料夾"
       ],
       "platforms": [
         "macOS",
@@ -161,7 +162,7 @@
         "mac": "11",
         "win": "10"
       },
-      "version": "1.2.0",
+      "version": "1.2.1",
       "updatedAt": "2026-12-29",
       "downloads": [
         {
@@ -171,7 +172,7 @@
           "primary": true,
           "file": "HomeDrop-macOS.zip",
           "size": "9.3 MB",
-          "url": "https://github.com/mic1491/homedrop/releases/download/1.2.0/HomeDrop-macOS.zip"
+          "url": "https://github.com/mic1491/homedrop/releases/download/1.2.1/HomeDrop-macOS.zip"
         },
         {
           "label": "下載 Windows 版",
@@ -179,12 +180,12 @@
           "os": "win",
           "primary": true,
           "file": "HomeDrop.exe",
-          "size": "12.2 MB",
-          "url": "https://github.com/mic1491/homedrop/releases/download/1.2.0/HomeDrop.exe"
+          "size": "12.3 MB",
+          "url": "https://github.com/mic1491/homedrop/releases/download/1.2.1/HomeDrop.exe"
         }
       ],
       "websiteUrl": "https://mic1491.github.io/homedrop/",
-      "releaseUrl": "https://github.com/mic1491/homedrop/releases/tag/1.2.0",
+      "releaseUrl": "https://github.com/mic1491/homedrop/releases/tag/1.2.1",
       "repoUrl": "https://github.com/mic1491/homedrop",
       "isNew": false,
       "demo": false,

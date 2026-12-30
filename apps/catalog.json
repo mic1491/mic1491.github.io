@@ -1183,6 +1183,29 @@
       "websiteUrl": "https://mic1491.github.io/floating-isles/fighter/",
       "thumb": "./shots/thumbs/fighter.jpg",
       "shot": "./shots/fighter.jpg"
+    },
+    {
+      "id": "MiniDock",
+      "displayName": "MiniDock 桌面 Dock",
+      "category": "desktop",
+      "emoji": "🧩",
+      "icon": "./icons/minidock.png",
+      "order": 7,
+      "platforms": [
+        "Windows"
+      ],
+      "tagline": "把 Windows 桌面換成 macOS 風格的 Dock 和頂部選單列。（測試版）",
+      "audience": "適合用 Windows，但喜歡 macOS 桌面操作方式的人",
+      "highlights": [
+        "圖示放大動畫、視窗預覽、資料夾展開，照片可以在 Dock 上輪播",
+        "頂部選單列直接切換輸入法、Wi‑Fi、音量和虛擬桌面",
+        "免安裝、不修改系統檔案；主要在模擬環境測試，Windows 實機還在確認中。非 Apple 官方產品"
+      ],
+      "story": {
+        "problem": "Windows 工作列不夠順手，想要 macOS 那樣的 Dock 和選單列",
+        "users": "v7 測試版（2026-12-30），作者自己試用中；目前只有介紹，沒有提供下載"
+      },
+      "plain": "讓 Windows 桌面有 macOS 的 Dock"
     }
   ],
   "overrides": {
@@ -1573,6 +1596,31 @@
       "minOS": {
         "mac": "26"
       }
+    },
+    "MiniDock": {
+      "displayName": "MiniDock 桌面 Dock",
+      "category": "desktop",
+      "emoji": "🧩",
+      "icon": "./icons/minidock.png",
+      "order": 7,
+      "platforms": [
+        "Windows"
+      ],
+      "tagline": "把 Windows 桌面換成 macOS 風格的 Dock 和頂部選單列。（測試版）",
+      "audience": "適合用 Windows，但喜歡 macOS 桌面操作方式的人",
+      "highlights": [
+        "圖示放大動畫、視窗預覽、桌面檔案依類型疊放，照片可以在 Dock 上輪播",
+        "頂部選單列直接切換輸入法、Wi‑Fi、音量和虛擬桌面",
+        "免安裝、不修改系統檔案；主要在模擬環境測試，Windows 實機還在確認中。非 Apple 官方產品"
+      ],
+      "story": {
+        "problem": "Windows 工作列不夠順手，想要 macOS 那樣的 Dock 和選單列",
+        "users": "v8 測試版（2026-12-30），作者自己試用中"
+      },
+      "plain": "讓 Windows 桌面有 macOS 的 Dock",
+      "shot": "./shots/minidock.jpg",
+      "thumb": "./shots/thumbs/minidock.jpg",
+      "allowPrerelease": true
     }
   }
 }

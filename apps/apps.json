@@ -1,6 +1,6 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2026-12-30T23:03:36Z",
+  "syncedAt": "2026-12-30T23:22:14Z",
   "count": 57,
   "apps": [
     {
@@ -379,11 +379,21 @@
         "Windows"
       ],
       "minOS": {},
-      "version": null,
+      "version": "v8",
       "updatedAt": "2026-12-30",
-      "downloads": [],
+      "downloads": [
+        {
+          "label": "下載 Windows 版",
+          "hint": "解壓縮後直接開",
+          "os": "win",
+          "primary": true,
+          "file": "MiniDock-windows-x64.zip",
+          "size": "59.3 MB",
+          "url": "https://github.com/mic1491/MiniDock/releases/download/v8/MiniDock-windows-x64.zip"
+        }
+      ],
       "websiteUrl": null,
-      "releaseUrl": null,
+      "releaseUrl": "https://github.com/mic1491/MiniDock/releases/tag/v8",
       "repoUrl": "https://github.com/mic1491/MiniDock",
       "isNew": false,
       "demo": false,

@@ -1,6 +1,6 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2026-12-29T23:13:09Z",
+  "syncedAt": "2026-12-30T05:24:39Z",
   "count": 56,
   "apps": [
     {
@@ -334,7 +334,7 @@
       ],
       "minOS": {},
       "version": null,
-      "updatedAt": "2026-12-29",
+      "updatedAt": "2026-12-30",
       "downloads": [],
       "websiteUrl": "./demo/pcwatch/",
       "releaseUrl": null,

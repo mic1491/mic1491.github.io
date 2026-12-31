@@ -174,7 +174,13 @@
 
   .row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; margin: 5px 0 0; color: var(--muted); font-size: 12px; }
   .row-meta b { color: var(--pink); font-weight: 600; }
-  .row-meta .new { padding: 0 7px; border-radius: 6px; background: #c81e4a; color: #fff; font-weight: 700; line-height: 18px; }
+  .new { padding: 0 7px; border-radius: 6px; background: #c81e4a; color: #fff; font-size: 12px; font-weight: 700; line-height: 18px; }
+  .news ul { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; margin: 0; padding: 6px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); list-style: none; }
+  .news li { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 40px; }
+  .news li button { min-height: 40px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; }
+  .news li button:hover { color: #124a9e; text-decoration: underline; }
+  .news li button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .news li span { color: var(--muted); font-size: 12px; white-space: nowrap; }
 
   /* 系統標籤：macOS 白底深字、Windows 藍底白字，一眼分得出來 */
   .os { padding: 0 6px; border: 1px solid #101d3a; border-radius: 6px; background: #fff; color: #101d3a; font-size: 12px; font-weight: 700; white-space: nowrap; }
@@ -209,6 +215,23 @@
   .feat .row-acts { flex-direction: row; flex-basis: 100%; }
   .feat .row-acts .row-btn { flex: 1 1 0; padding: 7px 6px; }
   .feat .row { background: linear-gradient(180deg, #ffffff 0%, #edf5ff 100%); border-color: #8db8ee; }
+
+  /* 主推卡比其他大，下載是全頁最醒目的按鈕 */
+  .feat .pick { display: grid; grid-template-columns: 54px minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: 10px 12px; padding: 16px; }
+  .pick .ph { display: inline-block; text-wrap: balance; }
+  .feat .pick .app-icon { width: 54px; height: 54px; border-radius: 14px; }
+  .feat .pick h3 { font-size: 17px; }
+  .pick-what { grid-column: 1 / -1; margin: 0; color: #34435f; font-size: 14px; line-height: 1.55; }
+  .pick-what b { display: block; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+  .feat .pick .row-acts { grid-column: 1 / -1; }
+  .feat .pick .row-btn { padding: 11px 6px; background: var(--brand); color: #fff; font-size: 14px; }
+  .feat .pick .row-btn:hover { background: var(--blue); }
+
+  .about-me { flex: 1 1 100% !important; padding-top: 14px; border-top: 1px solid var(--line); }
+  .about-me h3 { margin: 0; font-size: 15px; }
+  .contact .about-me > a { min-height: 40px; margin-top: 12px; padding: 7px 16px; border: 1px solid #1557b8; background: none; color: #124a9e; }
+  .contact .about-me > a:hover { background: var(--blue); color: #fff; }
+  .contact .about-me .certs a { min-height: 0; padding: 0; background: none; }
 
   .more {
     display: block;
@@ -318,7 +341,7 @@
   /* 一般版自介右邊空白處的露營車，只在放得下的電腦寬度出現 */
   .about .van { display: none; }
   @media (min-width: 1180px) {
-    .about:has(.van) { position: relative; }
+    .about:has(.van) { position: relative; min-height: 196px; padding-top: 22px; }
     .about .van { display: block; position: absolute; right: 0; bottom: -4px; width: min(270px, calc(100vw - 1000px)); height: auto; pointer-events: none; }
   }
   .about p { max-width: 46em; margin: 0; font-size: 15px; line-height: 1.7; }
@@ -713,6 +736,10 @@
     [data-mode="client"] .sec-head span { flex-basis: 100%; }
   }
   @media (max-width: 380px) {
+    .news ul { padding: 4px 10px; }
+    .news li { gap: 6px; }
+    .news li button { font-size: 13px; white-space: nowrap; }
+    .news li span { font-size: 11px; }
     .tab .cnt { display: none; }
     .case img { flex-basis: 84px; width: 84px; }
     .small .case-body { gap: 8px; padding: 8px; }
@@ -812,7 +839,19 @@
     if (!MODE) {
       // 一般版：給想找工具的人，程式放最前面
       document.querySelector('#about h1').innerHTML = '<span>自己做的小工具，</span><span>下載就能用</span>';
-      document.querySelector('#about h1 + p').textContent = '我是 Matt。看圖、傳檔、清空間、備份，我把自己用得到的做成工具，也做網頁遊戲和學校用的系統。電腦、網路、印表機出問題，也能處理。';
+      document.querySelector('#about h1 + p').textContent = '我是 Matt。看圖、傳檔、清空間、備份，我把自己用得到的做成工具，也做網頁遊戲和學校用的系統。';
+      document.documentElement.dataset.home = '';
+      const box = document.getElementById('about');
+      // 按鈕先給找工具的人；專長、證書、LinkedIn 移到最下面掛號處
+      const cta = box.querySelector('.cta');
+      const line = cta.querySelector('.main');
+      line.classList.remove('main');
+      line.insertAdjacentHTML('beforebegin', '<a class="main" href="#sec-featured">看免費工具 ↓</a>');
+      const me = document.createElement('div');
+      me.className = 'about-me';
+      me.innerHTML = '<h3>專長和證書</h3>';
+      me.append(box.querySelector('.skills'), box.querySelector('.certs'), cta.lastElementChild);
+      document.getElementById('contact').append(me);
       if (window.matchMedia('(min-width: 1180px)').matches) document.getElementById('about').insertAdjacentHTML('beforeend', '<img class="van" src="./icons/camper-van.svg" alt="" width="540" height="400">');
       return;
     }
@@ -975,6 +1014,20 @@
       </article>`;
   }
 
+  // 一般版主推：大卡片，一句話講清楚能做什麼
+  function renderPick(app) {
+    return `
+      <article class="row pick">
+        ${renderIcon(app)}
+        <div class="row-body">
+          <h3><button class="row-open" type="button" data-open="${esc(app.repo)}" aria-haspopup="dialog">${title(app).split(/(?<=，)/).map(x => `<span class="ph">${esc(x)}</span>`).join('')}</button></h3>
+          <p class="row-tag">${esc(app.name)}</p>
+        </div>
+        <p class="pick-what">${esc(app.tagline)}${/Pro/.test(app.liveLabel || '') ? '<b>免費版可用，另有付費 Pro</b>' : ''}</p>
+        <div class="row-acts">${mainAction(app, true)}</div>
+      </article>`;
+  }
+
   function renderRow(app, compact) {
     const meta = osTags(app);
     if (stateTag(app)) meta.push(`<span>${stateTag(app)}</span>`);
@@ -996,7 +1049,7 @@
 
   const COOP = '<p class="coop">學校或單位也想要一套？可以照你們的流程調整。 <a href="https://line.me/R/ti/p/@542azjxw" target="_blank" rel="noopener">LINE 合作接洽 ↗</a></p>';
 
-  const SUB = { case: '我自己設計、開發，都能打開試用', promo: '做活動、發公告用得到', cloud: '都能打開試用，內容是示範資料', it: '管很多台電腦、重灌時用' };
+  const SUB = { featured: '免費下載，不用註冊', desktop: '電腦太燙、要備份、硬碟怪怪的，都有工具', case: '我自己設計、開發，都能打開試用', promo: '做活動、發公告用得到', cloud: '都能打開試用，內容是示範資料', it: '管很多台電腦、重灌時用' };
 
   // 找工作版：先看代表作、學校系統、資訊工具
   const JOB = ['case', 'cloud', 'promo', 'guide', 'it', 'featured', 'desktop', 'web', 'game', 'others'];
@@ -1031,7 +1084,7 @@
     const rows = shown.filter(a => !pics.includes(a));
     const body = key === 'case'
       ? `<div class="cases heroes">${shown.map(renderHero).join('')}</div>`
-      : `${pics.length ? `<div class="cases small${pics.length === 6 ? ' six' : ''}">${pics.map(renderCard).join('')}</div>` : ''}${rows.length ? `<div class="rows">${rows.map(a => renderRow(a, key === 'featured')).join('')}</div>` : ''}`;
+      : `${pics.length ? `<div class="cases small${pics.length === 6 ? ' six' : ''}">${pics.map(renderCard).join('')}</div>` : ''}${rows.length ? `<div class="rows">${rows.map(a => key === 'featured' ? renderPick(a) : renderRow(a)).join('')}</div>` : ''}`;
     return `
       <section class="sec ${key === 'featured' ? 'feat' : ''}" id="sec-${key}">
         <div class="sec-head"><h2>${esc(heading)}</h2><span>${sub || `${list.length} 個`}</span></div>
@@ -1078,24 +1131,15 @@
       </details>`).join('') + '<a class="tree-link" href="#contact">聯絡我</a>';
   }
 
-  // 一般版最上面：最近上架或改版的 3 個，同步程式會自動更新日期
+  // 一般版主推下面一條：最近上架或改版的 3 個，同步程式會自動更新日期
   function renderNews() {
     const list = allApps.filter(a => a.news).sort((a, b) => b.news.at.localeCompare(a.news.at)).slice(0, 3);
     if (!list.length) return '';
     const day = at => new Date(at).toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric' });
     const ver = v => v ? ' ' + esc(/^v/i.test(v) ? v : 'v' + v) : '';
     return `
-      <section class="sec news" id="sec-news">
-        <div class="sec-head"><h2>最新</h2><span>剛上架或剛改版</span></div>
-        <div class="rows">${list.map(app => `
-          <article class="row">
-            ${renderIcon(app)}
-            <div class="row-body">
-              <h3><button class="row-open" type="button" data-open="${esc(app.repo)}" aria-haspopup="dialog">${esc(title(app))}</button></h3>
-              <p class="row-tag">${esc(app.name)}</p>
-              <p class="row-meta"><b class="new">NEW</b>${day(app.news.at)} ${app.news.kind === 'add' ? '上架' : '改版'}${ver(app.news.ver)}</p>
-            </div>
-          </article>`).join('')}</div>
+      <section class="sec news" id="sec-news" aria-label="最新">
+        <ul>${list.map(app => `<li><b class="new">NEW</b><button type="button" data-open="${esc(app.repo)}" aria-haspopup="dialog">${esc(app.name)}</button><span>${day(app.news.at)} ${app.news.kind === 'add' ? '上架' : '改版'}${ver(app.news.ver)}</span></li>`).join('')}</ul>
       </section>`;
   }
 
@@ -1124,7 +1168,8 @@
       return;
     }
     const parts = draw(all);
-    gridEl.innerHTML = renderNews() + parts.join('');
+    // 先看最好用的，再看最新的
+    gridEl.innerHTML = parts[0] + renderNews() + parts.slice(1).join('');
   }
 
   function renderStory(app) {

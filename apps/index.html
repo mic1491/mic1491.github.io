@@ -174,6 +174,7 @@
 
   .row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; margin: 5px 0 0; color: var(--muted); font-size: 12px; }
   .row-meta b { color: var(--pink); font-weight: 600; }
+  .row-meta .new { padding: 0 7px; border-radius: 6px; background: #c81e4a; color: #fff; font-weight: 700; line-height: 18px; }
 
   /* 系統標籤：macOS 白底深字、Windows 藍底白字，一眼分得出來 */
   .os { padding: 0 6px; border: 1px solid #101d3a; border-radius: 6px; background: #fff; color: #101d3a; font-size: 12px; font-weight: 700; white-space: nowrap; }
@@ -1068,6 +1069,27 @@
       </details>`).join('') + '<a class="tree-link" href="#contact">聯絡我</a>';
   }
 
+  // 一般版最上面：最近上架或改版的 3 個，同步程式會自動更新日期
+  function renderNews() {
+    const list = allApps.filter(a => a.news).sort((a, b) => b.news.at.localeCompare(a.news.at)).slice(0, 3);
+    if (!list.length) return '';
+    const day = at => new Date(at).toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric' });
+    const ver = v => v ? ' ' + esc(/^v/i.test(v) ? v : 'v' + v) : '';
+    return `
+      <section class="sec news" id="sec-news">
+        <div class="sec-head"><h2>最新</h2><span>剛上架或剛改版</span></div>
+        <div class="rows">${list.map(app => `
+          <article class="row">
+            ${renderIcon(app)}
+            <div class="row-body">
+              <h3><button class="row-open" type="button" data-open="${esc(app.repo)}" aria-haspopup="dialog">${esc(title(app))}</button></h3>
+              <p class="row-tag">${esc(app.name)}</p>
+              <p class="row-meta"><b class="new">NEW</b>${day(app.news.at)} ${app.news.kind === 'add' ? '上架' : '改版'}${ver(app.news.ver)}</p>
+            </div>
+          </article>`).join('')}</div>
+      </section>`;
+  }
+
   function renderGrid() {
     // 選了分類就直接看清單，不重複顯示自介
     document.getElementById('about').hidden = activeCat !== 'all';
@@ -1093,7 +1115,7 @@
       return;
     }
     const parts = draw(all);
-    gridEl.innerHTML = parts.join('');
+    gridEl.innerHTML = renderNews() + parts.join('');
   }
 
   function renderStory(app) {
@@ -1298,6 +1320,7 @@
           app.version = rel.tag_name;
           app.releaseUrl = rel.html_url;
           app.updatedAt = formatDate(rel.published_at);
+          app.news = { at: rel.published_at, kind: 'update', ver: rel.tag_name };
           // Match updated asset URLs smoothly
           const assets = rel.assets || [];
           app.downloads.forEach(d => {

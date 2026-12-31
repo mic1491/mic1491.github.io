@@ -223,6 +223,30 @@ def plain_fields(src: dict) -> dict:
     }
 
 
+# 首頁「最新」用：版本號或下載檔有變，就記下時間。只改說明文件不算改版
+def news_key(app: dict, src: dict) -> tuple[str, str]:
+    users = (app.get("story") or {}).get("users") or ""
+    found = re.search(r"v?\d+(?:\.\d+)+|v\d+", users)
+    files = sorted(d["url"] for d in app.get("downloads") or [])
+    name_ver = next((m.group() for f in files if (m := re.search(r"v?\d+(?:\.\d+)+", f.rsplit("/", 1)[-1]))), "")
+    ver = app.get("version") or (found.group() if found else "") or name_ver
+    return "|".join(x for x in [ver, src.get("newDate", ""), *files] if x), ver
+
+
+def add_news(apps: list[dict], catalog: dict, previous: list[dict], published: dict, now: str) -> None:
+    sources = {**{x["id"]: x for x in catalog.get("extras", [])}, **catalog.get("overrides", {})}
+    before = {a["repo"]: a.get("news") for a in previous}
+    for app in apps:
+        key, ver = news_key(app, sources.get(app["repo"], {}))
+        old = before.get(app["repo"])
+        if app["repo"] not in before:
+            app["news"] = {"at": now, "kind": "add", "ver": ver, "key": key}
+        elif old and (old["key"] == key or not key):
+            app["news"] = old  # 沒變；或 GitHub 暫時查不到版本，沿用舊的
+        else:
+            app["news"] = {"at": published.get(app["repo"]) or now, "kind": "update", "ver": ver, "key": key}
+
+
 def extra_apps(catalog: dict) -> list[dict]:
     return [{
         "repo": x["id"], "name": x["displayName"], "emoji": x.get("emoji", "☁️"), "icon": x.get("icon"),
@@ -247,6 +271,12 @@ def main():
     if not isinstance(repos, list):
         print("Failed to fetch repos list", file=sys.stderr)
         sys.exit(1)
+
+    try:
+        previous = json.loads(OUT_PATH.read_text(encoding="utf-8")).get("apps", [])
+    except (OSError, ValueError):
+        previous = []
+    published = {}
 
     apps = []
     for repo in repos:
@@ -274,6 +304,7 @@ def main():
             version = rel["tag_name"]
             release_url = rel.get("html_url")
             published_at = rel.get("published_at")
+            published[name] = published_at
             downloads = pick_downloads(rel.get("assets") or [], name, ov.get("platforms"))
 
         # 最新版沒有某個平台的檔案時，補上 catalog 指定的舊版；之後新版有了就自動不用
@@ -338,6 +369,8 @@ def main():
     apps.extend(x for x in extra_apps(catalog) if x["repo"] not in synced)
 
     apps.sort(key=lambda a: (a["order"], a["updatedAt"] == "", a["name"].lower()))
+
+    add_news(apps, catalog, previous, published, datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
 
     payload = {
         "owner": owner,

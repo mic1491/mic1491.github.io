@@ -76,7 +76,13 @@
       "steps": [],
       "thumb": null,
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-11-30T00:00:00Z",
+        "kind": "add",
+        "ver": "v3.6.0",
+        "key": "v3.6.0|https://github.com/mic1491/LightView/releases/download/v3.6.0/LightView-macOS-Universal.dmg|https://github.com/mic1491/LightView/releases/download/v3.6.0/LightView-macOS-x86_64.dmg|https://github.com/mic1491/LightView/releases/download/v3.6.0/LightView_Apple.exe"
+      }
     },
     {
       "repo": "MacPulse-Releases",
@@ -131,7 +137,13 @@
       "steps": [],
       "thumb": null,
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-25T15:25:18Z",
+        "kind": "update",
+        "ver": "v3.0.2",
+        "key": "v3.0.2|https://github.com/mic1491/MacPulse-Releases/releases/download/v3.0.2/MacPulse-3.0.2-Universal.dmg"
+      }
     },
     {
       "repo": "homedrop",
@@ -205,7 +217,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/homedrop.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-30T23:03:17Z",
+        "kind": "update",
+        "ver": "1.2.2",
+        "key": "1.2.2|https://github.com/mic1491/homedrop/releases/download/1.2.2/HomeDrop-macOS.zip|https://github.com/mic1491/homedrop/releases/download/1.2.2/HomeDrop.exe"
+      }
     },
     {
       "repo": "ITDoctorTurboControl",
@@ -259,7 +277,13 @@
       "steps": [],
       "thumb": null,
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-28T05:34:11Z",
+        "kind": "update",
+        "ver": "v0.7.6",
+        "key": "v0.7.6|https://github.com/mic1491/ITDoctorTurboControl/releases/download/v0.7.6/ITDoctorTurboControl-v0.7.6.zip"
+      }
     },
     {
       "repo": "Battery-Logger-macOS",
@@ -311,7 +335,13 @@
       "steps": [],
       "thumb": null,
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-10-11T00:00:00Z",
+        "kind": "add",
+        "ver": "v2.0.1",
+        "key": "v2.0.1|https://github.com/mic1491/Battery-Logger-macOS/releases/download/v2.0.1/Battery_Logger_macOS_v2.0.1.dmg"
+      }
     },
     {
       "repo": "PCWatch",
@@ -357,7 +387,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/pcwatch.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-23T00:11:37Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "MiniDock",
@@ -413,7 +449,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/minidock.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-31T00:55:42Z",
+        "kind": "update",
+        "ver": "v10",
+        "key": "v10|https://github.com/mic1491/MiniDock/releases/download/v10/MiniDock-windows-x64.zip"
+      }
     },
     {
       "repo": "disk-inspector",
@@ -460,7 +502,13 @@
       "steps": [],
       "thumb": null,
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-24T09:49:35Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "ITDoctorTurboLite",
@@ -519,7 +567,13 @@
       "steps": [],
       "thumb": null,
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-28T05:57:10Z",
+        "kind": "update",
+        "ver": "v0.2.0",
+        "key": "v0.2.0|./files/ITDoctorTurboLite-v0.2.0.zip"
+      }
     },
     {
       "repo": "FastSignalHunter",
@@ -567,7 +621,13 @@
       "steps": [],
       "thumb": null,
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-24T09:49:35Z",
+        "kind": "add",
+        "ver": "v2.2.0",
+        "key": "v2.2.0"
+      }
     },
     {
       "repo": "linux-writer",
@@ -626,7 +686,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/linux-writer.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-25T06:12:30Z",
+        "kind": "add",
+        "ver": "0.6.1",
+        "key": "0.6.1|./files/Linux-Writer-v0.6.1-Intel.zip"
+      }
     },
     {
       "repo": "word-equation-editor-3",
@@ -670,7 +736,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/word-equation-editor-3.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-23T00:11:37Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "m-windows",
@@ -729,7 +801,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/m-windows.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-25T06:12:30Z",
+        "kind": "add",
+        "ver": "",
+        "key": "./files/M-Windows-Beta.zip"
+      }
     },
     {
       "repo": "NTFSBridge",
@@ -777,7 +855,13 @@
       "steps": [],
       "thumb": null,
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-24T09:49:35Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "windows-toolkit",
@@ -836,7 +920,13 @@
       "steps": [],
       "thumb": null,
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-25T06:24:22Z",
+        "kind": "add",
+        "ver": "1.3.3",
+        "key": "1.3.3|./files/Windows-Toolkit-v1.3.3.zip"
+      }
     },
     {
       "repo": "backupapp",
@@ -894,7 +984,13 @@
       "steps": [],
       "thumb": null,
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-25T01:17:04Z",
+        "kind": "add",
+        "ver": "2.0.0",
+        "key": "2.0.0|./files/BackupApp-v2.0.0.zip"
+      }
     },
     {
       "repo": "ImmichMover",
@@ -942,7 +1038,13 @@
       "steps": [],
       "thumb": null,
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-29T15:17:13Z",
+        "kind": "add",
+        "ver": "v1.0",
+        "key": "v1.0"
+      }
     },
     {
       "repo": "ipad-sidecar-helper",
@@ -1000,7 +1102,13 @@
       "steps": [],
       "thumb": null,
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-25T06:12:30Z",
+        "kind": "add",
+        "ver": "1.2.0",
+        "key": "1.2.0|./files/iPad-Sidecar-Helper-v1.2.0.zip"
+      }
     },
     {
       "repo": "mac-file-share",
@@ -1058,7 +1166,13 @@
       "steps": [],
       "thumb": null,
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-25T00:59:49Z",
+        "kind": "add",
+        "ver": "1.0",
+        "key": "1.0|./files/MacFileShare-v1.0.zip"
+      }
     },
     {
       "repo": "ltsc-builder",
@@ -1117,7 +1231,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/ltsc-builder.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-25T06:24:22Z",
+        "kind": "update",
+        "ver": "v1.0",
+        "key": "v1.0|./files/Windows11-LTSC-ISO-Builder-v1.0.zip"
+      }
     },
     {
       "repo": "HomeServerUSB",
@@ -1165,7 +1285,13 @@
       "steps": [],
       "thumb": null,
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-29T15:14:22Z",
+        "kind": "add",
+        "ver": "v1.4.3",
+        "key": "v1.4.3"
+      }
     },
     {
       "repo": "home-photo-usb",
@@ -1213,7 +1339,13 @@
       "steps": [],
       "thumb": null,
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-25T00:55:28Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "image-resizer",
@@ -1259,7 +1391,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/image-resizer.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-25T05:44:42Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "project-dashboard",
@@ -1307,7 +1445,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/project-dashboard.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-25T05:44:42Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "dog-gatekeeper",
@@ -1360,7 +1504,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/dog-gatekeeper.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-23T02:28:35Z",
+        "kind": "add",
+        "ver": "1.0.0",
+        "key": "1.0.0|./files/dog-gatekeeper-1.0.0.zip"
+      }
     },
     {
       "repo": "guide-old-mac",
@@ -1403,7 +1553,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/guide-old-mac.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-25T02:17:53Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "guide-windows-11-ltsc",
@@ -1446,7 +1602,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/guide-windows-11-ltsc.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-25T00:40:40Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "album-index",
@@ -1493,7 +1655,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/album-index.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-25T05:44:42Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "star-adventure",
@@ -1545,7 +1713,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/star-adventure.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-11-29T00:00:00Z",
+        "kind": "add",
+        "ver": "v1.12",
+        "key": "v1.12|https://github.com/mic1491/star-adventure/releases/download/v1.12/star-adventure.zip"
+      }
     },
     {
       "repo": "kart-racing-3d",
@@ -1587,7 +1761,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/kart-racing-3d.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-23T00:11:37Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "kart-monopoly-3d",
@@ -1629,7 +1809,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/kart-monopoly-3d.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-23T00:11:37Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "floating-isles",
@@ -1671,7 +1857,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/floating-isles.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-23T00:11:37Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "cozy-meadow",
@@ -1713,7 +1905,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/cozy-meadow.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-23T00:11:37Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "camper-trails",
@@ -1755,7 +1953,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/camper-trails.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-23T00:11:37Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "office-boss",
@@ -1797,7 +2001,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/office-boss.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-23T00:11:37Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "sakurami-jrpg",
@@ -1839,7 +2049,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/sakurami-jrpg.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-23T02:28:35Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "eagle-flight-game",
@@ -1881,7 +2097,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/eagle-flight-game.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-23T02:28:35Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "seaplane-flight",
@@ -1923,7 +2145,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/seaplane-flight.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-23T02:28:35Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "iso-sketch-city",
@@ -1965,7 +2193,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/iso-sketch-city.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-23T02:28:35Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "pixel-life",
@@ -2007,7 +2241,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/pixel-life.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-23T02:28:35Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "tower-deck",
@@ -2049,7 +2289,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/tower-deck.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-25T06:12:30Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "moon-shop",
@@ -2091,7 +2337,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/moon-shop.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-25T06:12:30Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "night-survivor",
@@ -2133,7 +2385,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/night-survivor.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-25T06:12:30Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "lighthouse",
@@ -2175,7 +2433,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/lighthouse.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-25T06:12:30Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "fighter",
@@ -2217,7 +2481,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/fighter.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-25T06:12:30Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "demo-school-portal",
@@ -2264,7 +2534,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/demo-school-portal.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-23T16:08:48Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "demo-portal",
@@ -2311,7 +2587,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/demo-portal.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-23T02:16:13Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "demo-gallery",
@@ -2358,7 +2640,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/demo-gallery.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-23T02:16:13Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "camping-platform",
@@ -2406,7 +2694,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/camping-platform.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-27T15:37:25Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "demo-clean",
@@ -2458,7 +2752,13 @@
       ],
       "thumb": "./shots/thumbs/demo-clean.jpg",
       "usedBy": "行政人員使用中",
-      "role": "需求、設計、開發、維護，過程中和 AI 討論"
+      "role": "需求、設計、開發、維護，過程中和 AI 討論",
+      "news": {
+        "at": "2026-12-25T05:13:08Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "sunny-classbook",
@@ -2502,7 +2802,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/sunny-classbook.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-23T02:28:35Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "demo-kiosk",
@@ -2554,7 +2860,13 @@
       ],
       "thumb": "./shots/thumbs/demo-kiosk.jpg",
       "usedBy": "全校師生可借用",
-      "role": "需求、設計、開發、維護，過程中和 AI 討論"
+      "role": "需求、設計、開發、維護，過程中和 AI 討論",
+      "news": {
+        "at": "2026-12-23T15:58:28Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "demo-booking",
@@ -2606,7 +2918,13 @@
       ],
       "thumb": "./shots/thumbs/demo-booking.jpg",
       "usedBy": "全校老師、同仁可預約",
-      "role": "需求、設計、開發、維護，過程中和 AI 討論"
+      "role": "需求、設計、開發、維護，過程中和 AI 討論",
+      "news": {
+        "at": "2026-12-23T15:58:28Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "demo-site-mover",
@@ -2653,7 +2971,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/demo-site-mover.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-25T06:12:30Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "demo-photo-grabber",
@@ -2700,7 +3024,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/demo-photo-grabber.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-25T06:12:30Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "demo-honor-roll",
@@ -2747,7 +3077,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/demo-honor-roll.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-25T06:12:30Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     },
     {
       "repo": "demo-club",
@@ -2795,7 +3131,13 @@
       "steps": [],
       "thumb": "./shots/thumbs/demo-club.jpg",
       "usedBy": "",
-      "role": ""
+      "role": "",
+      "news": {
+        "at": "2026-12-25T05:13:08Z",
+        "kind": "add",
+        "ver": "",
+        "key": ""
+      }
     }
   ]
 }

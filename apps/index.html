@@ -338,11 +338,11 @@
   .role { margin: 3px 0 0; color: #d5e6fa; font-size: 14px; line-height: 1.5; }
   .brand { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.25; }
   .about { margin: 0 0 22px; }
-  /* 一般版自介右邊空白處的露營車，只在放得下的電腦寬度出現 */
+  /* 一般版自介右邊空白處的 IT 醫生巡迴車，只在放得下的電腦寬度出現 */
   .about .van { display: none; }
   @media (min-width: 1180px) {
     .about:has(.van) { position: relative; min-height: 196px; padding-top: 22px; }
-    .about .van { display: block; position: absolute; right: 0; bottom: -4px; width: min(270px, calc(100vw - 1000px)); height: auto; pointer-events: none; }
+    .about .van { display: block; position: absolute; right: 0; bottom: -4px; width: min(285px, calc(100vw - 985px)); height: auto; pointer-events: none; }
   }
   .about p { max-width: 46em; margin: 0; font-size: 15px; line-height: 1.7; }
   .about h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.35; }
@@ -852,7 +852,7 @@
       me.innerHTML = '<h3>專長和證書</h3>';
       me.append(box.querySelector('.skills'), box.querySelector('.certs'), cta.lastElementChild);
       document.getElementById('contact').append(me);
-      if (window.matchMedia('(min-width: 1180px)').matches) document.getElementById('about').insertAdjacentHTML('beforeend', '<img class="van" src="./icons/camper-van.svg" alt="" width="540" height="400">');
+      if (window.matchMedia('(min-width: 1180px)').matches) document.getElementById('about').insertAdjacentHTML('beforeend', '<img class="van" src="./icons/doctor-van.webp" alt="IT 醫生巡迴車，Matt 和波比在車上，歡迎大家來" width="555" height="345">');
       return;
     }
     document.documentElement.dataset.mode = MODE;

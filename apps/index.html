@@ -232,6 +232,15 @@
   .van-map h3 { margin: 0 0 8px; font-size: 15px; }
   .van-map h3 span { margin-left: 8px; color: var(--muted); font-size: 12px; font-weight: 500; }
   .van-map h3 span { white-space: nowrap; }
+  .van-map .count { margin: -2px 0 8px; color: var(--ink); font-size: 14px; font-weight: 600; }
+  .van-map .count b { color: var(--pink); font-size: 16px; font-variant-numeric: tabular-nums; }
+  .van-map .car { cursor: pointer; outline: none; }
+  .van-map .car:focus-visible image { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .van-map .say { pointer-events: none; }
+  .van-map .say rect, .van-map .say path { fill: #0c2766; }
+  .van-map .say text { fill: #fff; stroke: none; font-size: 14px; font-weight: 700; }
+  @media (prefers-reduced-motion: no-preference) { .van-map .honk { animation: van-honk 0.45s ease-out; } }
+  @keyframes van-honk { 25% { transform: translate(-3px, -8px); } 60% { transform: translate(3px, 0); } 80% { transform: translate(-2px, -3px); } }
   .van-map h3 b { color: var(--pink); font-size: 15px; }
   .van-map svg { display: block; width: 100%; height: 210px; border: 1px solid var(--line); border-radius: 12px; background: #cfe3f7; }
   .van-map .land { fill: #f3f6ee; stroke: #b9c6b4; stroke-width: 1; vector-effect: non-scaling-stroke; }
@@ -1426,6 +1435,24 @@
     }
   }
 
+  // 倒數：元旦和農曆新年輪流，過完自動換下一個（農曆日期先放到 2036 年）
+  const LUNAR = ['2027-02-06','2028-01-26','2029-02-13','2030-02-03','2031-01-23','2032-02-11','2033-01-31','2034-02-19','2035-02-08','2036-01-28'];
+  function countdown(now) {
+    const at = d => Date.parse(d + 'T00:00:00+08:00');
+    const year = new Date(now + 288e5).getUTCFullYear();
+    const list = [year, year + 1].map(y => ({ t: at(y + '-01-01'), n: `🎆 距離 ${y} 新年`, hi: `🎉 ${y} 新年快樂！`, keep: 1 }))
+      .concat(LUNAR.map(d => ({ t: at(d), n: '🧧 距離農曆新年', hi: '🧧 新年快樂，恭喜發財！', keep: 3 })));
+    const party = list.find(x => now >= x.t && now < x.t + x.keep * 864e5);
+    if (party) return party.hi;
+    const next = list.filter(x => x.t > now).sort((a, b) => a.t - b.t)[0];
+    const s = Math.ceil((next.t - now) / 1000), two = v => String(v).padStart(2, '0');
+    const d = Math.floor(s / 86400);
+    return `${next.n} <b>${d ? d + ' 天 ' : ''}${two(Math.floor(s / 3600) % 24)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}</b>`;
+  }
+
+  // 點巡迴車的小彩蛋
+  const HONK = ['叭叭！歡迎掛號', '汪！院長波比巡房中', '先重開機試試看？', '印表機又鬧脾氣了嗎？', '汪汪！記得備份喔', '今天也要多喝水～'];
+
   // 巡迴車小地圖：只到鄉鎮市區，不放詳細位置
   async function drawVanMap() {
     const at = await (await fetch('./van.json?t=' + Date.now())).json();
@@ -1438,7 +1465,7 @@
     const days = Math.round((Date.parse(today) - Date.parse(at.since)) / 864e5) + 1;
     const box = document.createElement('div');
     box.className = 'van-map';
-    box.innerHTML = `<h3>巡迴車現在停在${esc(here.c + here.n)}${days > 0 ? `<span>已常駐 <b>${days}</b> 天</span>` : ''}</h3><svg role="img" aria-label="地圖：巡迴車在${esc(here.c + here.n)}"></svg><small>界線資料：內政部</small>`;
+    box.innerHTML = `<h3>巡迴車現在停在${esc(here.c + here.n)}${days > 0 ? `<span>已常駐 <b>${days}</b> 天</span>` : ''}</h3><p class="count"></p><svg role="group" aria-label="地圖：巡迴車在${esc(here.c + here.n)}"></svg><small>點點看小車 ^^　界線資料：內政部</small>`;
     const contact = document.getElementById('contact');
     contact.insertBefore(box, contact.querySelector('.about-me'));
     const svg = box.querySelector('svg');
@@ -1450,10 +1477,29 @@
       const names = near.filter(t => t !== here && X(t.x) > 24 && X(t.x) < W - 24 && Y(t.y) > 14 && Y(t.y) < H - 6 && !(Math.abs(X(t.x) - W / 2) < 92 && Y(t.y) - H / 2 > -72 && Y(t.y) - H / 2 < 52));
       svg.innerHTML = near.map(t => `<path class="land" d="${path(t)}"/>`).join('') + `<path class="here" d="${path(here)}"/>` +
         names.map(t => `<text x="${X(t.x)}" y="${Y(t.y)}">${esc(t.n)}</text>`).join('') +
-        `<image href="./map/van.webp" x="${W / 2 - 56}" y="${H / 2 - 44}" width="112" height="64"/><text class="at" x="${W / 2}" y="${H / 2 + 44}">${esc(here.n)}</text>`;
+        `<g class="car" role="button" tabindex="0" aria-label="按巡迴車的喇叭"><image href="./map/van.webp" x="${W / 2 - 56}" y="${H / 2 - 44}" width="112" height="64"/></g><g class="say" aria-live="polite"></g><text class="at" x="${W / 2}" y="${H / 2 + 44}">${esc(here.n)}</text>`;
     };
     paint();
     new ResizeObserver(paint).observe(svg);
+
+    const count = box.querySelector('.count');
+    const tick = () => { count.innerHTML = countdown(Date.now()); };
+    tick();
+    setInterval(tick, 1000);
+
+    let turn = 0, quiet;
+    const honk = () => {
+      const car = svg.querySelector('.car'), say = svg.querySelector('.say');
+      const words = HONK[turn++ % HONK.length], w = words.length * 14 + 26, x = svg.clientWidth / 2, y = svg.clientHeight / 2 - 84;
+      say.innerHTML = `<rect x="${x - w / 2}" y="${y}" width="${w}" height="30" rx="15"/><path d="M${x - 6} ${y + 29}l6 9 6-9z"/><text x="${x}" y="${y + 20}">${words}</text>`;
+      car.classList.remove('honk');
+      void car.getBoundingClientRect();
+      car.classList.add('honk');
+      clearTimeout(quiet);
+      quiet = setTimeout(() => { const b = svg.querySelector('.say'); if (b) b.innerHTML = ''; }, 2600);
+    };
+    svg.addEventListener('click', e => { if (e.target.closest('.car')) honk(); });
+    svg.addEventListener('keydown', e => { if (e.target.closest('.car') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); honk(); } });
   }
 
   async function init() {

@@ -46,7 +46,6 @@ export async function startBreeze(img, hour) {
         vec3 m = texture2D(mask, u).rgb; vec2 p = u / PX, d = vec2(0.0);
         float gust = 0.65 + 0.35 * sin(t * 0.45) + 0.25 * sin(t * 1.1 + 2.0);
         d += m.r * gust * vec2(7.0 * sin(t * 1.5 + p.x * 0.021 + p.y * 0.013) + 2.2 * sin(t * 3.1 + p.x * 0.05), 3.6 * sin(t * 1.9 + p.x * 0.034));
-        d += m.g * gust * vec2(5.6 * sin(t * 2.0 + p.y * 0.030 + p.x * 0.012) + 1.4 * sin(t * 4.3 + p.y * 0.05), 1.6 * sin(t * 2.5 + p.x * 0.045));
         d.x += m.b * 15.0 * sin(t * 0.3 + p.y * 0.002);
         vec2 v = u - d * PX * wind; float py = 1024.0 - p.y;
         vec3 c = texture2D(pic, v).rgb; vec3 e = texture2D(env, v).rgb;

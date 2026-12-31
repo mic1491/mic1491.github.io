@@ -888,9 +888,14 @@
     const photo = document.createElement('img');
     Object.assign(photo, { src: './icons/it-clinic-camp.webp', width: 600, height: 400, loading: 'lazy', alt: 'IT 診療室露營維修站：Matt 在修電腦主機，波比在用筆電，旁邊有露營椅和手沖咖啡' });
     camp.append(photo);
-    // 微風和早晚光線先給作者預覽：網址加 ?breeze=1 才會動，再加 &hour=20 可指定幾點
-    const look = new URLSearchParams(location.search);
-    if (look.has('breeze')) photo.decode().catch(() => {}).then(() => import('./breeze.js')).then(m => m.startBreeze(photo, look.has('hour') ? Number(look.get('hour')) : null)).catch(() => {});
+    // 葉子、雲會動，天色和燈跟著台灣時間變；快捲到圖才下載，失敗就維持原圖。網址加 ?hour=20 可看指定時間
+    const hour = parseFloat(new URLSearchParams(location.search).get('hour'));
+    const near = new IntersectionObserver(seen => {
+      if (!seen.some(s => s.isIntersecting)) return;
+      near.disconnect();
+      photo.decode().then(() => import('./breeze.js')).then(m => m.startBreeze(photo, hour >= 0 && hour <= 24 ? hour : null)).catch(() => {});
+    }, { rootMargin: '200px' });
+    near.observe(camp);
     const wide = window.matchMedia('(min-width: 1180px)');
     const park = () => wide.matches ? document.getElementById('about').append(camp) : document.querySelector('.contact-act').after(camp);
     park();

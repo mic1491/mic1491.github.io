@@ -174,13 +174,7 @@
 
   .row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; margin: 5px 0 0; color: var(--muted); font-size: 12px; }
   .row-meta b { color: var(--pink); font-weight: 600; }
-  .new { padding: 0 7px; border-radius: 6px; background: #a9561b; color: #fff; font-size: 12px; font-weight: 700; line-height: 18px; }
-  .news ul { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; margin: 0; padding: 6px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); list-style: none; }
-  .news li { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 40px; }
-  .news li button { min-height: 40px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; }
-  .news li button:hover { color: #2f5684; text-decoration: underline; }
-  .news li button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-  .news li span { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .new, .row-meta .new { padding: 0 7px; border-radius: 6px; background: #a9561b; color: #fff; font-size: 12px; font-weight: 700; line-height: 18px; }
 
   /* 系統標籤：macOS 白底深字、Windows 藍底白字，一眼分得出來 */
   .os { padding: 0 6px; border: 1px solid #1f2d40; border-radius: 6px; background: #fff; color: #1f2d40; font-size: 12px; font-weight: 700; white-space: nowrap; }
@@ -772,10 +766,6 @@
     [data-mode] .sec-head span { flex-basis: 100%; }
   }
   @media (max-width: 380px) {
-    .news ul { padding: 4px 10px; }
-    .news li { gap: 6px; }
-    .news li button { font-size: 13px; white-space: nowrap; }
-    .news li span { font-size: 11px; }
     .tab .cnt { display: none; }
     .case img { flex-basis: 84px; width: 84px; }
     .small .case-body { gap: 8px; padding: 8px; }
@@ -1199,8 +1189,17 @@
     const day = at => new Date(at).toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric' });
     const ver = v => v ? ' ' + esc(/^v/i.test(v) ? v : 'v' + v) : '';
     return `
-      <section class="sec news" id="sec-news" aria-label="最新">
-        <ul>${list.map(app => `<li><b class="new">NEW</b><button type="button" data-open="${esc(app.repo)}" aria-haspopup="dialog">${esc(app.name)}</button><span>${day(app.news.at)} ${app.news.kind === 'add' ? '上架' : '改版'}${ver(app.news.ver)}</span></li>`).join('')}</ul>
+      <section class="sec news" id="sec-news">
+        <div class="sec-head"><h2>最新</h2><span>剛上架或剛改版</span></div>
+        <div class="rows">${list.map(app => `
+          <article class="row">
+            ${renderIcon(app)}
+            <div class="row-body">
+              <h3><button class="row-open" type="button" data-open="${esc(app.repo)}" aria-haspopup="dialog">${phrases(title(app))}</button></h3>
+              <p class="row-tag">${esc(app.name)}</p>
+              <p class="row-meta"><b class="new">NEW</b>${day(app.news.at)} ${app.news.kind === 'add' ? '上架' : '改版'}${ver(app.news.ver)}</p>
+            </div>
+          </article>`).join('')}</div>
       </section>`;
   }
 

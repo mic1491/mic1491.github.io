@@ -1,6 +1,6 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2026-12-30T23:53:27Z",
+  "syncedAt": "2026-12-31T00:55:42Z",
   "count": 57,
   "apps": [
     {
@@ -334,7 +334,7 @@
       ],
       "minOS": {},
       "version": null,
-      "updatedAt": "2026-12-30",
+      "updatedAt": "2026-12-31",
       "downloads": [],
       "websiteUrl": "./demo/pcwatch/",
       "releaseUrl": null,
@@ -371,16 +371,16 @@
       "short": "",
       "audience": "適合用 Windows，但喜歡 macOS 桌面操作方式的人",
       "highlights": [
-        "圖示放大動畫、視窗預覽、桌面檔案依類型疊放，照片可以在 Dock 上輪播",
-        "頂部選單列直接切換輸入法、Wi‑Fi、音量和虛擬桌面",
+        "圖示放大動畫、視窗預覽、照片輪播，大小和透明度可以調整",
+        "一鍵整理桌面，先看清單再搬，可以復原；頂部選單列直接切換輸入法、Wi‑Fi 和音量",
         "免安裝、不修改系統檔案；主要在模擬環境測試，Windows 實機還在確認中。非 Apple 官方產品"
       ],
       "platforms": [
         "Windows"
       ],
       "minOS": {},
-      "version": "v8",
-      "updatedAt": "2026-12-30",
+      "version": "v10",
+      "updatedAt": "2026-12-31",
       "downloads": [
         {
           "label": "下載 Windows 版",
@@ -388,12 +388,12 @@
           "os": "win",
           "primary": true,
           "file": "MiniDock-windows-x64.zip",
-          "size": "59.3 MB",
-          "url": "https://github.com/mic1491/MiniDock/releases/download/v8/MiniDock-windows-x64.zip"
+          "size": "59.4 MB",
+          "url": "https://github.com/mic1491/MiniDock/releases/download/v10/MiniDock-windows-x64.zip"
         }
       ],
       "websiteUrl": null,
-      "releaseUrl": "https://github.com/mic1491/MiniDock/releases/tag/v8",
+      "releaseUrl": "https://github.com/mic1491/MiniDock/releases/tag/v10",
       "repoUrl": "https://github.com/mic1491/MiniDock",
       "isNew": false,
       "demo": false,
@@ -402,7 +402,7 @@
       "liveNote": "",
       "story": {
         "problem": "Windows 工作列不夠順手，想要 macOS 那樣的 Dock 和選單列",
-        "users": "v8 測試版（2026-12-30），作者自己試用中"
+        "users": "v10 測試版（2026-12-31），作者自己試用中"
       },
       "shot": "./shots/minidock.jpg",
       "plain": "讓 Windows 桌面有 macOS 的 Dock",

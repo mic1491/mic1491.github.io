@@ -1018,7 +1018,9 @@
     if (FOLD[key] && !OPEN.includes(key)) limit = 1;
     const open = !limit || expanded.has(key) || list.length <= limit;
     const shown = open ? list : list.slice(0, limit);
-    const pics = key === 'featured' ? [] : shown.filter(a => a.thumb || a.shot);
+    let pics = key === 'featured' ? [] : shown.filter(a => a.thumb || a.shot);
+    // 整區只有一個有畫面圖時，跟其他工具用一樣的樣式，不單獨變大圖卡
+    if (list.length > 1 && list.filter(a => a.thumb || a.shot).length === 1) pics = [];
     const rows = shown.filter(a => !pics.includes(a));
     const body = key === 'case'
       ? `<div class="cases heroes">${shown.map(renderHero).join('')}</div>`

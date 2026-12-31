@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 400" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 樹和草地 -->
+  <path d="M452 330V196" stroke="#6f5a45" stroke-width="9"/>
+  <path d="M452 84l44 78h-24l36 64H396l36-64h-24z" fill="#5f9c86"/>
+  <path d="M452 84l44 78h-24l36 64h-56z" fill="#4f8a75"/>
+  <ellipse cx="272" cy="350" rx="258" ry="24" fill="#a9cfb8"/>
+  <!-- 遮陽棚和燈串 -->
+  <path d="M34 344L52 158" stroke="#40557d" stroke-width="5"/>
+  <path d="M46 158L170 122v24L46 176z" fill="#f4b04f"/>
+  <path d="M77 149l31-9v24l-31 7zM139 131l31-9v24l-31 9z" fill="#fff6e3"/>
+  <path d="M52 178q58 44 116-14" fill="none" stroke="#40557d" stroke-width="2.5"/>
+  <g fill="#ffd66b" stroke="#e39a2d" stroke-width="1.5"><circle cx="72" cy="194" r="6"/><circle cx="98" cy="203" r="6"/><circle cx="126" cy="199" r="6"/><circle cx="150" cy="184" r="6"/></g>
+  <!-- 掀頂帳 -->
+  <path d="M186 116L206 60 374 92 382 116z" fill="#f4b04f"/>
+  <path d="M232 104l8-29 46 8 2 21z" fill="#fff6e3" stroke="#d98f2b" stroke-width="3"/>
+  <path d="M198 52l184 36q8 2 6 9l-2 5L194 66q-6-2-4-8 2-7 8-6z" fill="#17356f"/>
+  <!-- 車身 -->
+  <path d="M168 132q0-18 18-18h206q18 0 28 15l34 54 40 14q16 6 16 24v75q0 14-14 14H182q-14 0-14-14z" fill="#fffdf7" stroke="#17356f" stroke-width="6"/>
+  <path d="M171 222h336v72q0 13-11 13H182q-11 0-11-13z" fill="#2f74c9"/>
+  <path d="M171 222h336v9H171z" fill="#f4b04f"/>
+  <!-- 窗戶 -->
+  <path d="M190 138h76v62h-76z" fill="#bfe0f5" stroke="#17356f" stroke-width="5"/>
+  <path d="M192 140h22q0 34-22 46zM264 140h-22q0 34 22 46z" fill="#fff" stroke="#c9d8ea" stroke-width="2"/>
+  <path d="M362 138h26q10 0 15 8l29 47q3 7-5 7h-65z" fill="#bfe0f5" stroke="#17356f" stroke-width="5"/>
+  <path d="M376 190l20-42M390 192l14-28" stroke="#fff" stroke-width="5"/>
+  <!-- 打開的側門：裡面有床和燈 -->
+  <path d="M280 134h66v166h-66z" fill="#5b4634" stroke="#17356f" stroke-width="5"/>
+  <path d="M283 137h60v60h-60z" fill="#ffe3a1"/>
+  <circle cx="313" cy="154" r="8" fill="#fff6d8" stroke="#e39a2d" stroke-width="3"/>
+  <path d="M283 232h60v32h-60z" fill="#fff"/><path d="M283 244h60v24h-60z" fill="#e5735c"/>
+  <rect x="287" y="222" width="24" height="16" rx="6" fill="#fff" stroke="#c9d8ea" stroke-width="2"/>
+  <!-- 前後燈、把手、保險桿 -->
+  <path d="M374 214h22" stroke="#17356f" stroke-width="6"/>
+  <rect x="488" y="238" width="19" height="25" rx="8" fill="#ffe08a" stroke="#17356f" stroke-width="4"/>
+  <rect x="168" y="244" width="12" height="28" rx="4" fill="#e5735c" stroke="#17356f" stroke-width="4"/>
+  <path d="M482 306h34M160 306h30" stroke="#40557d" stroke-width="11"/>
+  <!-- 輪子 -->
+  <path d="M192 308a42 42 0 0 1 84 0zM400 308a42 42 0 0 1 84 0z" fill="#17356f"/>
+  <g><circle cx="234" cy="312" r="33" fill="#26324a"/><circle cx="234" cy="312" r="16" fill="#dfe7f2" stroke="#8fa3c2" stroke-width="4"/><circle cx="442" cy="312" r="33" fill="#26324a"/><circle cx="442" cy="312" r="16" fill="#dfe7f2" stroke="#8fa3c2" stroke-width="4"/></g>
+  <!-- 露營椅和小桌 -->
+  <path d="M62 262l12 46h50M74 308l-12 38M118 308l12 38M70 346l50-38" fill="none" stroke="#40557d" stroke-width="5"/>
+  <path d="M56 252l16 0 14 50H70z" fill="#e5735c"/><path d="M70 296h54v12H70z" fill="#e5735c"/>
+  <path d="M138 312h40M146 312l-4 34M170 312l4 34" stroke="#6f5a45" stroke-width="6"/>
+  <path d="M150 294h15v15h-15zM165 298q8 0 8 5t-8 5" fill="#fff" stroke="#17356f" stroke-width="3"/>
+  <path d="M154 287q-4-5 0-10M162 287q-4-5 0-10" fill="none" stroke="#8fa3c2" stroke-width="2.5"/>
+</svg>

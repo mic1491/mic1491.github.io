@@ -315,6 +315,12 @@
   .role { margin: 3px 0 0; color: #d5e6fa; font-size: 14px; line-height: 1.5; }
   .brand { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.25; }
   .about { margin: 0 0 22px; }
+  /* 一般版自介右邊空白處的露營車，只在放得下的電腦寬度出現 */
+  .about .van { display: none; }
+  @media (min-width: 1180px) {
+    .about:has(.van) { position: relative; }
+    .about .van { display: block; position: absolute; right: 0; bottom: -4px; width: min(270px, calc(100vw - 1000px)); height: auto; pointer-events: none; }
+  }
   .about p { max-width: 46em; margin: 0; font-size: 15px; line-height: 1.7; }
   .about h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.35; }
   .about h1 span { display: inline-block; }
@@ -807,6 +813,7 @@
       // 一般版：給想找工具的人，程式放最前面
       document.querySelector('#about h1').innerHTML = '<span>自己做的小工具，</span><span>下載就能用</span>';
       document.querySelector('#about h1 + p').textContent = '我是 Matt。看圖、傳檔、清空間、備份，我把自己用得到的做成工具，也做網頁遊戲和學校用的系統。電腦、網路、印表機出問題，也能處理。';
+      if (window.matchMedia('(min-width: 1180px)').matches) document.getElementById('about').insertAdjacentHTML('beforeend', '<img class="van" src="./icons/camper-van.svg" alt="" width="540" height="400">');
       return;
     }
     document.documentElement.dataset.mode = MODE;

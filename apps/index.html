@@ -1459,6 +1459,23 @@
     return `${next.n} <b>${d ? d + ' 天 ' : ''}${two(Math.floor(s / 3600) % 24)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}</b>`;
   }
 
+  // 跨年：剩 1 分鐘開始倒數，最後 30 秒大數字，0 秒放煙火 20 秒。快到時才載入動畫。
+  // 想先看效果，網址加 ?ny=70，會假裝還有 70 秒跨年
+  function watchNewYear() {
+    const test = Number(new URLSearchParams(location.search).get('ny'));
+    const year = new Date(Date.now() - 20000 + 288e5).getUTCFullYear() + 1;
+    const at = test > 0 && test <= 120 ? Date.now() + test * 1000 : Date.parse(`${year}-01-01T00:00:00+08:00`);
+    let timer = 0;
+    const look = () => {
+      const left = at - Date.now();
+      if (left > 150000) return;
+      clearInterval(timer);
+      if (left > -19000) import('./newyear.js').then(m => m.startNewYear(at, year)).catch(() => {});
+    };
+    timer = setInterval(look, 15000);
+    look();
+  }
+
   // 點巡迴車的小彩蛋
   const HONK = ['叭叭！歡迎掛號', '汪！院長波比巡房中', '先重開機試試看？', '印表機又鬧脾氣了嗎？', '汪汪！記得備份喔', '今天也要多喝水～'];
 
@@ -1512,6 +1529,7 @@
   }
 
   async function init() {
+    watchNewYear();
     // 滑到掛號處附近才載入地圖
     const seen = new IntersectionObserver(e => {
       if (!e.some(x => x.isIntersecting)) return;

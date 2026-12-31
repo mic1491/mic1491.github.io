@@ -1615,7 +1615,7 @@
       ],
       "story": {
         "problem": "Windows 工作列不夠順手，想要 macOS 那樣的 Dock 和選單列",
-        "users": "v10 測試版（2026-12-31），作者自己試用中"
+        "users": "v11 測試版（2027-01-01），作者自己試用中"
       },
       "plain": "讓 Windows 桌面有 macOS 的 Dock",
       "shot": "./shots/minidock.jpg",

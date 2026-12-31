@@ -231,6 +231,8 @@
   .van-map { flex: 1 1 100% !important; }
   .van-map h3 { margin: 0 0 8px; font-size: 15px; }
   .van-map h3 span { margin-left: 8px; color: var(--muted); font-size: 12px; font-weight: 500; }
+  .van-map h3 span { white-space: nowrap; }
+  .van-map h3 b { color: var(--pink); font-size: 15px; }
   .van-map svg { display: block; width: 100%; height: 210px; border: 1px solid var(--line); border-radius: 12px; background: #cfe3f7; }
   .van-map .land { fill: #f3f6ee; stroke: #b9c6b4; stroke-width: 1; vector-effect: non-scaling-stroke; }
   .van-map .here { fill: #ffe3ac; stroke: #e39a2d; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
@@ -1431,9 +1433,12 @@
     const { arcs, towns } = await (await fetch('./map/tw.json')).json();
     const here = towns.find(t => t.n === at.town && (!at.county || t.c === at.county));
     if (!here) return;
+    // 從停進來那天算第 1 天，用台灣日期，過午夜就加 1
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' });
+    const days = Math.round((Date.parse(today) - Date.parse(at.since)) / 864e5) + 1;
     const box = document.createElement('div');
     box.className = 'van-map';
-    box.innerHTML = `<h3>巡迴車現在停在${esc(here.c + here.n)}<span>${esc((at.updated || '').slice(5).replace('-', '/'))} 更新</span></h3><svg role="img" aria-label="地圖：巡迴車在${esc(here.c + here.n)}"></svg><small>界線資料：內政部</small>`;
+    box.innerHTML = `<h3>巡迴車現在停在${esc(here.c + here.n)}${days > 0 ? `<span>已常駐 <b>${days}</b> 天</span>` : ''}</h3><svg role="img" aria-label="地圖：巡迴車在${esc(here.c + here.n)}"></svg><small>界線資料：內政部</small>`;
     const contact = document.getElementById('contact');
     contact.insertBefore(box, contact.querySelector('.about-me'));
     const svg = box.querySelector('svg');

@@ -363,8 +363,9 @@
   .brand { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.25; }
   .about { margin: 0 0 22px; }
   /* 一般版自介右邊的露營維修站，寬 1180 以上才放這裡 */
-  .van { border-radius: 16px; }
-  .contact .van { flex: 1 1 100%; display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; }
+  .van { overflow: hidden; border-radius: 16px; }
+  .van img { display: block; width: 100%; height: auto; }
+  .contact .van { position: relative; flex: 1 1 100%; display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; }
   @media (min-width: 1180px) {
     .about { position: relative; }
     [data-home] .about { min-height: 262px; padding-top: 44px; }
@@ -882,8 +883,14 @@
 
   function applyMode() {
     // 露營維修站：電腦放自介右邊，手機和較窄的畫面放掛號處
-    const camp = document.createElement('img');
-    Object.assign(camp, { className: 'van', src: './icons/it-clinic-camp.webp', width: 600, height: 400, loading: 'lazy', alt: 'IT 診療室露營維修站：Matt 在修電腦主機，波比在用筆電，旁邊有露營椅和手沖咖啡' });
+    const camp = document.createElement('div');
+    camp.className = 'van';
+    const photo = document.createElement('img');
+    Object.assign(photo, { src: './icons/it-clinic-camp.webp', width: 600, height: 400, loading: 'lazy', alt: 'IT 診療室露營維修站：Matt 在修電腦主機，波比在用筆電，旁邊有露營椅和手沖咖啡' });
+    camp.append(photo);
+    // 微風和早晚光線先給作者預覽：網址加 ?breeze=1 才會動，再加 &hour=20 可指定幾點
+    const look = new URLSearchParams(location.search);
+    if (look.has('breeze')) photo.decode().catch(() => {}).then(() => import('./breeze.js')).then(m => m.startBreeze(photo, look.has('hour') ? Number(look.get('hour')) : null)).catch(() => {});
     const wide = window.matchMedia('(min-width: 1180px)');
     const park = () => wide.matches ? document.getElementById('about').append(camp) : document.querySelector('.contact-act').after(camp);
     park();

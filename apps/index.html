@@ -227,6 +227,19 @@
   .feat .pick .row-btn { padding: 11px 6px; background: var(--brand); color: #fff; font-size: 14px; }
   .feat .pick .row-btn:hover { background: var(--blue); }
 
+  /* 巡迴車小地圖：apps/van.json 填了鄉鎮才會出現 */
+  .van-map { flex: 1 1 100% !important; }
+  .van-map h3 { margin: 0 0 8px; font-size: 15px; }
+  .van-map h3 span { margin-left: 8px; color: var(--muted); font-size: 12px; font-weight: 500; }
+  .van-map svg { display: block; width: 100%; height: 210px; border: 1px solid var(--line); border-radius: 12px; background: #cfe3f7; }
+  .van-map .land { fill: #f3f6ee; stroke: #b9c6b4; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .van-map .here { fill: #ffe3ac; stroke: #e39a2d; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .van-map text { fill: #4a5b7a; font-size: 12px; font-weight: 600; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+  .van-map .at { fill: #0c2766; font-size: 15px; font-weight: 800; }
+  .van-map small { color: var(--muted); font-size: 11px; }
+  @media (prefers-reduced-motion: no-preference) { .van-map image { animation: van-bob 1.6s ease-in-out infinite alternate; } }
+  @keyframes van-bob { to { transform: translateY(-3px); } }
+
   .about-me { flex: 1 1 100% !important; padding-top: 14px; border-top: 1px solid var(--line); }
   .about-me h3 { margin: 0; font-size: 15px; }
   .contact .about-me > a { min-height: 40px; margin-top: 12px; padding: 7px 16px; border: 1px solid #1557b8; background: none; color: #124a9e; }
@@ -1411,7 +1424,41 @@
     }
   }
 
+  // 巡迴車小地圖：只到鄉鎮市區，不放詳細位置
+  async function drawVanMap() {
+    const at = await (await fetch('./van.json?t=' + Date.now())).json();
+    if (!at.town) return;
+    const { arcs, towns } = await (await fetch('./map/tw.json')).json();
+    const here = towns.find(t => t.n === at.town && (!at.county || t.c === at.county));
+    if (!here) return;
+    const box = document.createElement('div');
+    box.className = 'van-map';
+    box.innerHTML = `<h3>巡迴車現在停在${esc(here.c + here.n)}<span>${esc((at.updated || '').slice(5).replace('-', '/'))} 更新</span></h3><svg role="img" aria-label="地圖：巡迴車在${esc(here.c + here.n)}"></svg><small>界線資料：內政部</small>`;
+    const contact = document.getElementById('contact');
+    contact.insertBefore(box, contact.querySelector('.about-me'));
+    const svg = box.querySelector('svg');
+    const paint = () => {
+      const W = svg.clientWidth, H = svg.clientHeight, z = 0.75; // 每 0.1 公里幾個像素
+      const X = x => (x - here.x) * z + W / 2, Y = y => (y - here.y) * z + H / 2 + 26;
+      const path = t => t.a.map(p => p.map(r => 'M' + r.flatMap(i => i < 0 ? arcs[~i].slice().reverse() : arcs[i]).map(q => X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1)).join('L') + 'Z').join('')).join('');
+      const near = towns.filter(t => Math.abs(X(t.x) - W / 2) < W / 2 + 160 && Math.abs(Y(t.y) - H / 2) < H / 2 + 160);
+      const names = near.filter(t => t !== here && X(t.x) > 24 && X(t.x) < W - 24 && Y(t.y) > 14 && Y(t.y) < H - 6 && !(Math.abs(X(t.x) - W / 2) < 92 && Y(t.y) - H / 2 > -72 && Y(t.y) - H / 2 < 52));
+      svg.innerHTML = near.map(t => `<path class="land" d="${path(t)}"/>`).join('') + `<path class="here" d="${path(here)}"/>` +
+        names.map(t => `<text x="${X(t.x)}" y="${Y(t.y)}">${esc(t.n)}</text>`).join('') +
+        `<image href="./map/van.webp" x="${W / 2 - 56}" y="${H / 2 - 44}" width="112" height="64"/><text class="at" x="${W / 2}" y="${H / 2 + 44}">${esc(here.n)}</text>`;
+    };
+    paint();
+    new ResizeObserver(paint).observe(svg);
+  }
+
   async function init() {
+    // 滑到掛號處附近才載入地圖
+    const seen = new IntersectionObserver(e => {
+      if (!e.some(x => x.isIntersecting)) return;
+      seen.disconnect();
+      drawVanMap().catch(() => {});
+    }, { rootMargin: '600px' });
+    seen.observe(document.getElementById('contact'));
     try {
       const res = await fetch('./apps.json?t=' + Date.now());
       const data = await res.json();

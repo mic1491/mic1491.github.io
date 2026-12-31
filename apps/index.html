@@ -341,9 +341,17 @@
   /* 一般版自介右邊空白處的 IT 醫生巡迴車，只在放得下的電腦寬度出現 */
   .about .van { display: none; }
   @media (min-width: 1180px) {
-    .about:has(.van) { position: relative; min-height: 196px; padding-top: 22px; }
+    .about { position: relative; }
+    [data-home] .about { min-height: 196px; padding-top: 22px; }
     .about .van { display: block; position: absolute; right: 0; bottom: -4px; width: min(285px, calc(100vw - 985px)); height: auto; pointer-events: none; }
   }
+  @media (min-width: 1180px) {
+    [data-mode] .about .van { bottom: auto; top: -6px; }
+    [data-mode="client"] .about .cta { margin-bottom: 34px; }
+  }
+  /* 求職、接案版：代表作的試用是最醒目的按鈕 */
+  [data-mode] .hero-case .row-btn { background: var(--brand); color: #fff; }
+  [data-mode] .hero-case .row-btn:hover { background: var(--blue); }
   .about p { max-width: 46em; margin: 0; font-size: 15px; line-height: 1.7; }
   .about h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.35; }
   .about h1 span { display: inline-block; }
@@ -729,11 +737,11 @@
     .wrap { padding: 0 16px; }
     .rows { gap: 8px; }
   }
-  /* 接案版手機：小圖完整顯示不裁切，標題在逗號後換行，副標一律在下一行 */
+  /* 求職、接案版手機：小圖完整顯示不裁切，標題在逗號後換行，副標一律在下一行 */
   @media (max-width: 600px) {
-    [data-mode="client"] .case img { flex: 0 0 108px; width: 108px; height: auto; min-height: 0; aspect-ratio: 8 / 5; align-self: center; margin: 8px 0 8px 8px; border: 1px solid var(--line); border-radius: 8px; }
-    [data-mode="client"] .case .ph { display: inline-block; text-wrap: balance; }
-    [data-mode="client"] .sec-head span { flex-basis: 100%; }
+    [data-mode] .case img { flex: 0 0 108px; width: 108px; height: auto; min-height: 0; aspect-ratio: 8 / 5; align-self: center; margin: 8px 0 8px 8px; border: 1px solid var(--line); border-radius: 8px; }
+    [data-mode] .case .ph { display: inline-block; text-wrap: balance; }
+    [data-mode] .sec-head span { flex-basis: 100%; }
   }
   @media (max-width: 380px) {
     .news ul { padding: 4px 10px; }
@@ -745,8 +753,8 @@
     .small .case-body { gap: 8px; padding: 8px; }
     .small .row-acts .row-btn { padding: 10px 8px; }
     .case p { overflow-wrap: anywhere; }
-    [data-mode="client"] .case img { flex-basis: 76px; width: 76px; margin-left: 6px; }
-    [data-mode="client"] .case h3 { font-size: 14px; }
+    [data-mode] .case img { flex-basis: 76px; width: 76px; margin-left: 6px; }
+    [data-mode] .case h3 { font-size: 14px; }
   }
 </style>
 </head>
@@ -835,24 +843,30 @@
   // 同一頁兩個入口：?for=job 給找工作、?for=client 給接案；沒帶就是一般版
   const MODE = { job: 'job', client: 'client' }[new URLSearchParams(location.search).get('for')] || '';
   const LINE = 'https://line.me/R/ti/p/@542azjxw';
+  // 專長、證書、LinkedIn 移到最下面掛號處，讓工具和示範先出現
+  function moveAboutMe() {
+    const box = document.getElementById('about');
+    const me = document.createElement('div');
+    me.className = 'about-me';
+    me.innerHTML = '<h3>專長和證書</h3>';
+    me.append(box.querySelector('.skills'), box.querySelector('.certs'), box.querySelector('.cta').lastElementChild);
+    document.getElementById('contact').append(me);
+  }
+
   function applyMode() {
+    if (window.matchMedia('(min-width: 1180px)').matches) document.getElementById('about').insertAdjacentHTML('beforeend', '<img class="van" src="./icons/doctor-van.webp" alt="IT 醫生巡迴車，Matt 和波比在車上，歡迎大家來" width="555" height="345">');
     if (!MODE) {
       // 一般版：給想找工具的人，程式放最前面
       document.querySelector('#about h1').innerHTML = '<span>自己做的小工具，</span><span>下載就能用</span>';
       document.querySelector('#about h1 + p').textContent = '我是 Matt。看圖、傳檔、清空間、備份，我把自己用得到的做成工具，也做網頁遊戲和學校用的系統。';
       document.documentElement.dataset.home = '';
       const box = document.getElementById('about');
-      // 按鈕先給找工具的人；專長、證書、LinkedIn 移到最下面掛號處
+      // 按鈕先給找工具的人
       const cta = box.querySelector('.cta');
       const line = cta.querySelector('.main');
       line.classList.remove('main');
       line.insertAdjacentHTML('beforebegin', '<a class="main" href="#sec-featured">看免費工具 ↓</a>');
-      const me = document.createElement('div');
-      me.className = 'about-me';
-      me.innerHTML = '<h3>專長和證書</h3>';
-      me.append(box.querySelector('.skills'), box.querySelector('.certs'), cta.lastElementChild);
-      document.getElementById('contact').append(me);
-      if (window.matchMedia('(min-width: 1180px)').matches) document.getElementById('about').insertAdjacentHTML('beforeend', '<img class="van" src="./icons/doctor-van.webp" alt="IT 醫生巡迴車，Matt 和波比在車上，歡迎大家來" width="555" height="345">');
+      moveAboutMe();
       return;
     }
     document.documentElement.dataset.mode = MODE;
@@ -884,6 +898,8 @@
         <h2>怎麼合作</h2><div class="flow in-modal"><ol><li>LINE 說需求</li><li>看示範版</li><li>談範圍費用</li><li>製作試用</li></ol></div></div>`;
       cta.querySelector('.main').textContent = 'LINE 說說你的需求';
       cta.after(lead);
+      moveAboutMe();
+      cta.insertAdjacentHTML('beforeend', '<a href="#sec-case">先看示範 ↓</a>');
     }
   }
 
@@ -978,8 +994,8 @@
     `).join('');
   }
 
-  // 接案版：標題照逗號、頓號分段，手機換行時不會把詞拆開
-  const phrases = t => MODE === 'client' ? (t.match(/[^，、]+[，、]?/g) || [t]).map(x => `<span class="ph">${esc(x)}</span>`).join('') : esc(t);
+  // 求職、接案版：標題照逗號、頓號分段，手機換行時不會把詞拆開
+  const phrases = t => MODE ? (t.match(/[^，、]+[，、]?/g) || [t]).map(x => `<span class="ph">${esc(x)}</span>`).join('') : esc(t);
 
   // 有畫面的用圖卡：大字講用途，小字是工具名稱
   function renderCard(app) {

@@ -1,6 +1,6 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2027-01-01T14:39:33Z",
+  "syncedAt": "2027-01-01T14:56:37Z",
   "count": 58,
   "apps": [
     {
@@ -416,7 +416,7 @@
         "Windows"
       ],
       "minOS": {},
-      "version": "v20",
+      "version": "v21",
       "updatedAt": "2027-01-01",
       "downloads": [
         {
@@ -426,11 +426,11 @@
           "primary": true,
           "file": "MiniDock-windows-x64.zip",
           "size": "57.8 MB",
-          "url": "https://github.com/mic1491/MiniDock/releases/download/v20/MiniDock-windows-x64.zip"
+          "url": "https://github.com/mic1491/MiniDock/releases/download/v21/MiniDock-windows-x64.zip"
         }
       ],
       "websiteUrl": null,
-      "releaseUrl": "https://github.com/mic1491/MiniDock/releases/tag/v20",
+      "releaseUrl": "https://github.com/mic1491/MiniDock/releases/tag/v21",
       "repoUrl": "https://github.com/mic1491/MiniDock",
       "isNew": false,
       "demo": false,
@@ -452,10 +452,10 @@
       "usedBy": "",
       "role": "",
       "news": {
-        "at": "2027-01-01T14:05:47Z",
+        "at": "2027-01-01T14:54:21Z",
         "kind": "update",
-        "ver": "v20",
-        "key": "v20|https://github.com/mic1491/MiniDock/releases/download/v20/MiniDock-windows-x64.zip"
+        "ver": "v21",
+        "key": "v21|https://github.com/mic1491/MiniDock/releases/download/v21/MiniDock-windows-x64.zip"
       }
     },
     {
@@ -3156,7 +3156,7 @@
         "Windows"
       ],
       "minOS": {},
-      "version": "v1.3.1",
+      "version": "v1.4.0",
       "updatedAt": "2027-01-01",
       "downloads": [
         {
@@ -3165,12 +3165,12 @@
           "os": "win",
           "primary": true,
           "file": "WinOptSuite-win-x64-light.exe",
-          "size": "969 KB",
-          "url": "https://github.com/mic1491/WinOptSuite/releases/download/v1.3.1/WinOptSuite-win-x64-light.exe"
+          "size": "997 KB",
+          "url": "https://github.com/mic1491/WinOptSuite/releases/download/v1.4.0/WinOptSuite-win-x64-light.exe"
         }
       ],
       "websiteUrl": null,
-      "releaseUrl": "https://github.com/mic1491/WinOptSuite/releases/tag/v1.3.1",
+      "releaseUrl": "https://github.com/mic1491/WinOptSuite/releases/tag/v1.4.0",
       "repoUrl": "https://github.com/mic1491/WinOptSuite",
       "isNew": true,
       "demo": false,
@@ -3189,10 +3189,10 @@
       "usedBy": "",
       "role": "",
       "news": {
-        "at": "2027-01-01T14:35:43Z",
+        "at": "2027-01-01T14:47:33Z",
         "kind": "update",
-        "ver": "v1.3.1",
-        "key": "v1.3.1|https://github.com/mic1491/WinOptSuite/releases/download/v1.3.1/WinOptSuite-win-x64-light.exe"
+        "ver": "v1.4.0",
+        "key": "v1.4.0|https://github.com/mic1491/WinOptSuite/releases/download/v1.4.0/WinOptSuite-win-x64-light.exe"
       }
     }
   ]

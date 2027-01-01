@@ -1,6 +1,6 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2027-01-01T15:25:01Z",
+  "syncedAt": "2027-01-01T15:25:35Z",
   "count": 58,
   "apps": [
     {
@@ -448,7 +448,7 @@
       "liveNote": "",
       "story": {
         "problem": "Windows 工作列不夠順手，想要 macOS 那樣的 Dock 和選單列",
-        "users": "v21 測試版（2027-01-01），作者自己試用中"
+        "users": "v22 測試版（2027-01-01），作者自己試用中"
       },
       "shot": "./shots/minidock.jpg",
       "plain": "讓 Windows 桌面有 macOS 的 Dock",

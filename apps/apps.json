@@ -1,6 +1,6 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2027-01-01T13:39:09Z",
+  "syncedAt": "2027-01-01T14:03:30Z",
   "count": 58,
   "apps": [
     {
@@ -439,7 +439,7 @@
       "liveNote": "",
       "story": {
         "problem": "Windows 工作列不夠順手，想要 macOS 那樣的 Dock 和選單列",
-        "users": "v19 測試版（2027-01-01），作者自己試用中"
+        "users": "v20 測試版（2027-01-01），作者自己試用中"
       },
       "shot": "./shots/minidock.jpg",
       "plain": "讓 Windows 桌面有 macOS 的 Dock",
@@ -3156,7 +3156,7 @@
         "Windows"
       ],
       "minOS": {},
-      "version": "v1.0.0",
+      "version": "v1.1.0",
       "updatedAt": "2027-01-01",
       "downloads": [
         {
@@ -3165,12 +3165,12 @@
           "os": "win",
           "primary": true,
           "file": "WinOptSuite-win-x64-light.exe",
-          "size": "854 KB",
-          "url": "https://github.com/mic1491/WinOptSuite/releases/download/v1.0.0/WinOptSuite-win-x64-light.exe"
+          "size": "869 KB",
+          "url": "https://github.com/mic1491/WinOptSuite/releases/download/v1.1.0/WinOptSuite-win-x64-light.exe"
         }
       ],
       "websiteUrl": null,
-      "releaseUrl": "https://github.com/mic1491/WinOptSuite/releases/tag/v1.0.0",
+      "releaseUrl": "https://github.com/mic1491/WinOptSuite/releases/tag/v1.1.0",
       "repoUrl": "https://github.com/mic1491/WinOptSuite",
       "isNew": true,
       "demo": false,
@@ -3189,10 +3189,10 @@
       "usedBy": "",
       "role": "",
       "news": {
-        "at": "2027-01-01T05:47:44Z",
-        "kind": "add",
-        "ver": "v1.0.0",
-        "key": "v1.0.0|https://github.com/mic1491/WinOptSuite/releases/download/v1.0.0/WinOptSuite-win-x64-light.exe"
+        "at": "2027-01-01T13:44:03Z",
+        "kind": "update",
+        "ver": "v1.1.0",
+        "key": "v1.1.0|https://github.com/mic1491/WinOptSuite/releases/download/v1.1.0/WinOptSuite-win-x64-light.exe"
       }
     }
   ]

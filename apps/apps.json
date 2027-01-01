@@ -1,7 +1,7 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2026-12-31T23:14:33Z",
-  "count": 57,
+  "syncedAt": "2027-01-01T05:47:44Z",
+  "count": 58,
   "apps": [
     {
       "repo": "LightView",
@@ -3137,6 +3137,61 @@
         "kind": "add",
         "ver": "",
         "key": ""
+      }
+    },
+    {
+      "repo": "WinOptSuite",
+      "name": "WinOptSuite",
+      "emoji": "📦",
+      "icon": null,
+      "category": "desktop",
+      "featured": false,
+      "order": 100,
+      "tagline": "Windows 10/11 hardware-aware optimizer & system-tray RAM monitor (zh-TW / ja-JP / en-US)",
+      "short": "",
+      "audience": "",
+      "highlights": [],
+      "platforms": [
+        "Windows"
+      ],
+      "minOS": {},
+      "version": "v1.0.0",
+      "updatedAt": "2027-01-01",
+      "downloads": [
+        {
+          "label": "下載 Windows 版",
+          "hint": "免安裝，點兩下直接開",
+          "os": "win",
+          "primary": true,
+          "file": "WinOptSuite-win-x64-light.exe",
+          "size": "854 KB",
+          "url": "https://github.com/mic1491/WinOptSuite/releases/download/v1.0.0/WinOptSuite-win-x64-light.exe"
+        }
+      ],
+      "websiteUrl": null,
+      "releaseUrl": "https://github.com/mic1491/WinOptSuite/releases/tag/v1.0.0",
+      "repoUrl": "https://github.com/mic1491/WinOptSuite",
+      "isNew": true,
+      "demo": false,
+      "liveUrl": null,
+      "liveLabel": "",
+      "liveNote": "",
+      "story": null,
+      "shot": null,
+      "plain": "",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": [],
+      "thumb": null,
+      "usedBy": "",
+      "role": "",
+      "news": {
+        "at": "2027-01-01T05:47:44Z",
+        "kind": "add",
+        "ver": "v1.0.0",
+        "key": "v1.0.0|https://github.com/mic1491/WinOptSuite/releases/download/v1.0.0/WinOptSuite-win-x64-light.exe"
       }
     }
   ]

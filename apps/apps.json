@@ -1,6 +1,6 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2027-01-01T11:38:13Z",
+  "syncedAt": "2027-01-01T12:10:26Z",
   "count": 58,
   "apps": [
     {
@@ -415,7 +415,7 @@
         "Windows"
       ],
       "minOS": {},
-      "version": "v16",
+      "version": "v17",
       "updatedAt": "2027-01-01",
       "downloads": [
         {
@@ -425,11 +425,11 @@
           "primary": true,
           "file": "MiniDock-windows-x64.zip",
           "size": "57.8 MB",
-          "url": "https://github.com/mic1491/MiniDock/releases/download/v16/MiniDock-windows-x64.zip"
+          "url": "https://github.com/mic1491/MiniDock/releases/download/v17/MiniDock-windows-x64.zip"
         }
       ],
       "websiteUrl": null,
-      "releaseUrl": "https://github.com/mic1491/MiniDock/releases/tag/v16",
+      "releaseUrl": "https://github.com/mic1491/MiniDock/releases/tag/v17",
       "repoUrl": "https://github.com/mic1491/MiniDock",
       "isNew": false,
       "demo": false,
@@ -451,10 +451,10 @@
       "usedBy": "",
       "role": "",
       "news": {
-        "at": "2027-01-01T10:50:42Z",
+        "at": "2027-01-01T12:09:51Z",
         "kind": "update",
-        "ver": "v16",
-        "key": "v16|https://github.com/mic1491/MiniDock/releases/download/v16/MiniDock-windows-x64.zip"
+        "ver": "v17",
+        "key": "v17|https://github.com/mic1491/MiniDock/releases/download/v17/MiniDock-windows-x64.zip"
       }
     },
     {

@@ -1,6 +1,6 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2027-01-01T08:10:11Z",
+  "syncedAt": "2027-01-01T08:25:24Z",
   "count": 58,
   "apps": [
     {
@@ -415,7 +415,7 @@
         "Windows"
       ],
       "minOS": {},
-      "version": "v12",
+      "version": "v13",
       "updatedAt": "2027-01-01",
       "downloads": [
         {
@@ -424,12 +424,12 @@
           "os": "win",
           "primary": true,
           "file": "MiniDock-windows-x64.zip",
-          "size": "59.4 MB",
-          "url": "https://github.com/mic1491/MiniDock/releases/download/v12/MiniDock-windows-x64.zip"
+          "size": "57.8 MB",
+          "url": "https://github.com/mic1491/MiniDock/releases/download/v13/MiniDock-windows-x64.zip"
         }
       ],
       "websiteUrl": null,
-      "releaseUrl": "https://github.com/mic1491/MiniDock/releases/tag/v12",
+      "releaseUrl": "https://github.com/mic1491/MiniDock/releases/tag/v13",
       "repoUrl": "https://github.com/mic1491/MiniDock",
       "isNew": false,
       "demo": false,
@@ -451,10 +451,10 @@
       "usedBy": "",
       "role": "",
       "news": {
-        "at": "2027-01-01T07:33:29Z",
+        "at": "2027-01-01T08:24:29Z",
         "kind": "update",
-        "ver": "v12",
-        "key": "v12|https://github.com/mic1491/MiniDock/releases/download/v12/MiniDock-windows-x64.zip"
+        "ver": "v13",
+        "key": "v13|https://github.com/mic1491/MiniDock/releases/download/v13/MiniDock-windows-x64.zip"
       }
     },
     {

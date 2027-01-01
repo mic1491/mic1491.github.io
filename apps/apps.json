@@ -1,6 +1,6 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2027-01-01T14:56:37Z",
+  "syncedAt": "2027-01-01T15:08:16Z",
   "count": 58,
   "apps": [
     {
@@ -56,6 +56,15 @@
           "file": "LightView_Apple.exe",
           "size": "452 KB",
           "url": "https://github.com/mic1491/LightView/releases/download/v3.6.0/LightView_Apple.exe"
+        },
+        {
+          "label": "Windows 輕量版",
+          "hint": "需已安裝 .NET 8，檔案最小",
+          "os": "win",
+          "primary": false,
+          "file": "LightView.exe",
+          "size": "452 KB",
+          "url": "https://github.com/mic1491/LightView/releases/download/v3.6.0/LightView.exe"
         }
       ],
       "websiteUrl": null,
@@ -78,10 +87,10 @@
       "usedBy": "",
       "role": "",
       "news": {
-        "at": "2026-11-30T00:00:00Z",
-        "kind": "add",
+        "at": "2026-11-30T08:06:46Z",
+        "kind": "update",
         "ver": "v3.6.0",
-        "key": "v3.6.0|https://github.com/mic1491/LightView/releases/download/v3.6.0/LightView-macOS-Universal.dmg|https://github.com/mic1491/LightView/releases/download/v3.6.0/LightView-macOS-x86_64.dmg|https://github.com/mic1491/LightView/releases/download/v3.6.0/LightView_Apple.exe"
+        "key": "v3.6.0|https://github.com/mic1491/LightView/releases/download/v3.6.0/LightView-macOS-Universal.dmg|https://github.com/mic1491/LightView/releases/download/v3.6.0/LightView-macOS-x86_64.dmg|https://github.com/mic1491/LightView/releases/download/v3.6.0/LightView.exe|https://github.com/mic1491/LightView/releases/download/v3.6.0/LightView_Apple.exe"
       }
     },
     {
@@ -509,6 +518,78 @@
         "kind": "add",
         "ver": "",
         "key": ""
+      }
+    },
+    {
+      "repo": "WinOptSuite",
+      "name": "WinOptSuite Windows 優化與健檢管家",
+      "emoji": "⚡",
+      "icon": "./icons/winoptsuite.png",
+      "category": "desktop",
+      "featured": false,
+      "order": 8,
+      "tagline": "幫 Windows 10／11 自動依硬體優化、即時監控 CPU／RAM／SSD 壽命，還內建 IT 診療室全套維護工具。",
+      "short": "Windows 硬體優化、監控與 IT 健檢",
+      "audience": "適合覺得 Windows 越用越慢、想看硬碟健康度，或常幫親友重灌與健檢電腦的人",
+      "highlights": [
+        "自動辨識 8GB 筆電／桌機／SSD／HDD／Intel 大小核與 AMD 多核，分流優化並嚴格保護印表機、讀卡機與藍牙",
+        "右下角系統匣零黑窗常駐顯示 CPU% 與 RAM%，支援手動／排程／門檻清理、深色模式、健康預警與全螢幕遊戲專注模式",
+        "純淨免驅動即時監控（不載入 WinRing0，零防毒誤報）：看 CPU／GPU 狀態、SSD 剩餘壽命與溫度、筆電電池健康度",
+        "內建 IT 診療室：一鍵 HTML 健檢報告、驅動備份與還原、桌面／文件／圖片安全轉移至 D 槽、winget 裝機更新、C 槽大檔瘦身與程式內自動更新"
+      ],
+      "platforms": [
+        "Windows"
+      ],
+      "minOS": {},
+      "version": "v1.5.0",
+      "updatedAt": "2027-01-01",
+      "downloads": [
+        {
+          "label": "下載 Windows 版",
+          "hint": "免安裝，點兩下直接開",
+          "os": "win",
+          "primary": true,
+          "file": "WinOptSuite-win-x64-standalone.exe",
+          "size": "155.2 MB",
+          "url": "https://github.com/mic1491/WinOptSuite/releases/download/v1.5.0/WinOptSuite-win-x64-standalone.exe"
+        },
+        {
+          "label": "Windows 輕量版",
+          "hint": "需已安裝 .NET 8，檔案最小",
+          "os": "win",
+          "primary": false,
+          "file": "WinOptSuite-win-x64-light.exe",
+          "size": "1.1 MB",
+          "url": "https://github.com/mic1491/WinOptSuite/releases/download/v1.5.0/WinOptSuite-win-x64-light.exe"
+        }
+      ],
+      "websiteUrl": null,
+      "releaseUrl": "https://github.com/mic1491/WinOptSuite/releases/tag/v1.5.0",
+      "repoUrl": "https://github.com/mic1491/WinOptSuite",
+      "isNew": false,
+      "demo": false,
+      "liveUrl": null,
+      "liveLabel": "",
+      "liveNote": "",
+      "story": {
+        "problem": "網路上很多 Windows 優化腳本會誤關印表機或亂動 CPU 核心，也缺一套能同時做監控、備份驅動與轉移資料的原生工具",
+        "users": "v1.5.0（2027-01-01），支援繁中／日／英即時切換，免安裝下載即可使用"
+      },
+      "shot": null,
+      "plain": "讓 Windows 更順、看 SSD 壽命、還能備份驅動和資料",
+      "group": "",
+      "groupOrder": 0,
+      "before": "",
+      "after": "",
+      "steps": [],
+      "thumb": null,
+      "usedBy": "",
+      "role": "",
+      "news": {
+        "at": "2027-01-01T15:05:42Z",
+        "kind": "update",
+        "ver": "v1.5.0",
+        "key": "v1.5.0|https://github.com/mic1491/WinOptSuite/releases/download/v1.5.0/WinOptSuite-win-x64-light.exe|https://github.com/mic1491/WinOptSuite/releases/download/v1.5.0/WinOptSuite-win-x64-standalone.exe"
       }
     },
     {
@@ -3138,61 +3219,6 @@
         "kind": "add",
         "ver": "",
         "key": ""
-      }
-    },
-    {
-      "repo": "WinOptSuite",
-      "name": "WinOptSuite",
-      "emoji": "📦",
-      "icon": null,
-      "category": "desktop",
-      "featured": false,
-      "order": 100,
-      "tagline": "Windows 10/11 hardware-aware optimizer, driverless live monitor & CPU/RAM tray tool (zh-TW / ja-JP / en-US) — by Matt@it診療室",
-      "short": "",
-      "audience": "",
-      "highlights": [],
-      "platforms": [
-        "Windows"
-      ],
-      "minOS": {},
-      "version": "v1.4.0",
-      "updatedAt": "2027-01-01",
-      "downloads": [
-        {
-          "label": "下載 Windows 版",
-          "hint": "免安裝，點兩下直接開",
-          "os": "win",
-          "primary": true,
-          "file": "WinOptSuite-win-x64-light.exe",
-          "size": "997 KB",
-          "url": "https://github.com/mic1491/WinOptSuite/releases/download/v1.4.0/WinOptSuite-win-x64-light.exe"
-        }
-      ],
-      "websiteUrl": null,
-      "releaseUrl": "https://github.com/mic1491/WinOptSuite/releases/tag/v1.4.0",
-      "repoUrl": "https://github.com/mic1491/WinOptSuite",
-      "isNew": true,
-      "demo": false,
-      "liveUrl": null,
-      "liveLabel": "",
-      "liveNote": "",
-      "story": null,
-      "shot": null,
-      "plain": "",
-      "group": "",
-      "groupOrder": 0,
-      "before": "",
-      "after": "",
-      "steps": [],
-      "thumb": null,
-      "usedBy": "",
-      "role": "",
-      "news": {
-        "at": "2027-01-01T14:47:33Z",
-        "kind": "update",
-        "ver": "v1.4.0",
-        "key": "v1.4.0|https://github.com/mic1491/WinOptSuite/releases/download/v1.4.0/WinOptSuite-win-x64-light.exe"
       }
     }
   ]

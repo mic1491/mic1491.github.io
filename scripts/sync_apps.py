@@ -88,7 +88,10 @@ def pick_downloads(assets: list[dict], repo_name: str, default_platforms: list[s
     mac_any_zip = next((a for a in assets if a["name"].lower().endswith(".zip") and "macos" in a["name"].lower()), None)
     win_exe = next((a for a in assets if a["name"].lower().endswith(".exe") and "apple" in a["name"].lower()), None)
     if not win_exe:
+        win_exe = next((a for a in assets if a["name"].lower().endswith(".exe") and "standalone" in a["name"].lower()), None)
+    if not win_exe:
         win_exe = next((a for a in assets if a["name"].lower().endswith(".exe")), None)
+    win_light_exe = next((a for a in assets if a["name"].lower().endswith(".exe") and "light" in a["name"].lower() and a != win_exe), None)
     win_msi = next((a for a in assets if a["name"].lower().endswith(".msi")), None)
     any_zip = next((a for a in assets if a["name"].lower().endswith(".zip") and "sha" not in a["name"].lower()), None)
 
@@ -164,6 +167,16 @@ def pick_downloads(assets: list[dict], repo_name: str, default_platforms: list[s
             "size": size_str(win_exe.get("size", 0)),
             "url": win_exe["browser_download_url"],
         })
+        if win_light_exe:
+            downloads.append({
+                "label": "Windows 輕量版",
+                "hint": "需已安裝 .NET 8，檔案最小",
+                "os": "win",
+                "primary": False,
+                "file": win_light_exe["name"],
+                "size": size_str(win_light_exe.get("size", 0)),
+                "url": win_light_exe["browser_download_url"],
+            })
     elif win_msi:
         downloads.append({
             "label": "下載 Windows 版",

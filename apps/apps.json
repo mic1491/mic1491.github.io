@@ -1,6 +1,6 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2027-01-02T01:42:42Z",
+  "syncedAt": "2027-01-02T01:50:51Z",
   "count": 58,
   "apps": [
     {
@@ -425,8 +425,8 @@
         "Windows"
       ],
       "minOS": {},
-      "version": "v22",
-      "updatedAt": "2027-01-01",
+      "version": "v23",
+      "updatedAt": "2027-01-02",
       "downloads": [
         {
           "label": "下載 Windows 版",
@@ -435,11 +435,11 @@
           "primary": true,
           "file": "MiniDock-windows-x64.zip",
           "size": "57.8 MB",
-          "url": "https://github.com/mic1491/MiniDock/releases/download/v22/MiniDock-windows-x64.zip"
+          "url": "https://github.com/mic1491/MiniDock/releases/download/v23/MiniDock-windows-x64.zip"
         }
       ],
       "websiteUrl": null,
-      "releaseUrl": "https://github.com/mic1491/MiniDock/releases/tag/v22",
+      "releaseUrl": "https://github.com/mic1491/MiniDock/releases/tag/v23",
       "repoUrl": "https://github.com/mic1491/MiniDock",
       "isNew": false,
       "demo": false,
@@ -461,10 +461,10 @@
       "usedBy": "",
       "role": "",
       "news": {
-        "at": "2027-01-01T15:28:02Z",
+        "at": "2027-01-02T01:49:53Z",
         "kind": "update",
-        "ver": "v22",
-        "key": "v22|https://github.com/mic1491/MiniDock/releases/download/v22/MiniDock-windows-x64.zip"
+        "ver": "v23",
+        "key": "v23|https://github.com/mic1491/MiniDock/releases/download/v23/MiniDock-windows-x64.zip"
       }
     },
     {

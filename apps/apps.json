@@ -1,6 +1,6 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2027-01-02T13:34:10Z",
+  "syncedAt": "2027-01-02T16:34:45Z",
   "count": 58,
   "apps": [
     {
@@ -541,7 +541,7 @@
         "Windows"
       ],
       "minOS": {},
-      "version": "v3.1.0",
+      "version": "v3.1.1",
       "updatedAt": "2027-01-02",
       "downloads": [
         {
@@ -551,11 +551,11 @@
           "primary": true,
           "file": "WinOptSuite-win-x64-standalone.exe",
           "size": "984 KB",
-          "url": "https://github.com/mic1491/WinOptSuite/releases/download/v3.1.0/WinOptSuite-win-x64-standalone.exe"
+          "url": "https://github.com/mic1491/WinOptSuite/releases/download/v3.1.1/WinOptSuite-win-x64-standalone.exe"
         }
       ],
       "websiteUrl": null,
-      "releaseUrl": "https://github.com/mic1491/WinOptSuite/releases/tag/v3.1.0",
+      "releaseUrl": "https://github.com/mic1491/WinOptSuite/releases/tag/v3.1.1",
       "repoUrl": "https://github.com/mic1491/WinOptSuite",
       "isNew": false,
       "demo": false,
@@ -564,7 +564,7 @@
       "liveNote": "",
       "story": {
         "problem": "網路上很多 Windows 優化腳本會誤關印表機或亂動 CPU 核心，也缺一套介面清爽、能同時做電競 FPS／低延遲、監控、備份驅動與轉移資料的原生工具",
-        "users": "v3.1.0（2027-01-02，液態玻璃美學＋實用度大躍進：全站卡片化與向量圖示、自繪進度條與 iOS 開關、系統健康總分 0–100、優化前後量化對照、進階項目即時狀態偵測、長任務可中止、網路堆疊重置、Winget 三大預設包與遠端診斷 ZIP 打包；原生 .NET 4.8 單檔約 984 KB 秒開），支援繁中／日／英即時切換，免安裝下載即可使用"
+        "users": "v3.1.1（2027-01-02，液態玻璃美學＋實用度大躍進：全站卡片化與向量圖示、自繪發光健康狀態圓點與進度條、iOS 滑動開關、系統健康總分 0–100、優化前後量化對照、進階項目即時狀態偵測、長任務可中止、網路堆疊重置、Winget 三大預設包與遠端診斷 ZIP 打包；原生 .NET 4.8 單檔約 985 KB 秒開），支援繁中／日／英即時切換，免安裝下載即可使用"
       },
       "shot": null,
       "plain": "讓 Windows 更順、看 SSD 壽命、還能備份驅動和資料",
@@ -577,10 +577,10 @@
       "usedBy": "",
       "role": "",
       "news": {
-        "at": "2027-01-02T13:33:08Z",
+        "at": "2027-01-02T16:34:10Z",
         "kind": "update",
-        "ver": "v3.1.0",
-        "key": "v3.1.0|https://github.com/mic1491/WinOptSuite/releases/download/v3.1.0/WinOptSuite-win-x64-standalone.exe"
+        "ver": "v3.1.1",
+        "key": "v3.1.1|https://github.com/mic1491/WinOptSuite/releases/download/v3.1.1/WinOptSuite-win-x64-standalone.exe"
       }
     },
     {

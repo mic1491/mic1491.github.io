@@ -1,6 +1,6 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2027-01-02T02:42:14Z",
+  "syncedAt": "2027-01-02T04:54:02Z",
   "count": 58,
   "apps": [
     {
@@ -374,7 +374,7 @@
       ],
       "minOS": {},
       "version": null,
-      "updatedAt": "2027-01-01",
+      "updatedAt": "2027-01-02",
       "downloads": [],
       "websiteUrl": "./demo/pcwatch/",
       "releaseUrl": null,
@@ -425,7 +425,7 @@
         "Windows"
       ],
       "minOS": {},
-      "version": "v23",
+      "version": "v24",
       "updatedAt": "2027-01-02",
       "downloads": [
         {
@@ -435,11 +435,11 @@
           "primary": true,
           "file": "MiniDock-windows-x64.zip",
           "size": "57.8 MB",
-          "url": "https://github.com/mic1491/MiniDock/releases/download/v23/MiniDock-windows-x64.zip"
+          "url": "https://github.com/mic1491/MiniDock/releases/download/v24/MiniDock-windows-x64.zip"
         }
       ],
       "websiteUrl": null,
-      "releaseUrl": "https://github.com/mic1491/MiniDock/releases/tag/v23",
+      "releaseUrl": "https://github.com/mic1491/MiniDock/releases/tag/v24",
       "repoUrl": "https://github.com/mic1491/MiniDock",
       "isNew": false,
       "demo": false,
@@ -461,10 +461,10 @@
       "usedBy": "",
       "role": "",
       "news": {
-        "at": "2027-01-02T01:49:53Z",
+        "at": "2027-01-02T04:52:58Z",
         "kind": "update",
-        "ver": "v23",
-        "key": "v23|https://github.com/mic1491/MiniDock/releases/download/v23/MiniDock-windows-x64.zip"
+        "ver": "v24",
+        "key": "v24|https://github.com/mic1491/MiniDock/releases/download/v24/MiniDock-windows-x64.zip"
       }
     },
     {

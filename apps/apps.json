@@ -1,6 +1,6 @@
 {
   "owner": "mic1491",
-  "syncedAt": "2027-01-02T13:13:11Z",
+  "syncedAt": "2027-01-02T13:33:49Z",
   "count": 58,
   "apps": [
     {
@@ -532,16 +532,16 @@
       "short": "Windows 硬體優化、監控與 IT 健檢",
       "audience": "適合覺得 Windows 越用越慢、想看硬碟健康度，或常幫親友重灌與健檢電腦的人",
       "highlights": [
-        "全新 v3.0 液態玻璃極簡介面（Windows 11 原生 DWM Acrylic 毛玻璃＋透明玻璃左側選單與按鈕），大標題呈現、細節收進「ⓘ 詳細說明」彈窗，支援淺色／深色與繁中／日／英切換",
-        "四大模式（8GB 筆電／桌機效能／電競 FPS 低延遲／安全版）：自動依硬體推薦並支援進階項目即時關鍵字搜尋與分類篩選，嚴格保護印表機、讀卡機與藍牙",
-        "顯卡與電競 FPS ＋ 網路降 Ping 優化：GPU MSI 中斷、HAGS、Flip Model、MMCSS 排程、PCIe 不省電、TCP／Nagle、GPU 著色器快取清理，以及筆電強制休眠治癒 S0 耗電發燙",
-        "純淨免驅動監控（零 WinRing0）＋ IT 診療室：CPU／RAM 系統匣常駐、SSD 壽命、HTML 健檢與 SleepStudy 睡眠報告、BSOD 診斷、驅動備份還原、桌面／文件／圖片轉移與自動更新"
+        "旗艦 v3.1 液態玻璃美學介面：全面淘汰傳統框線，改為圓角玻璃卡片、Windows 原生向量圖示、60-30-10 按鈕色彩階級、自繪膠囊進度條與 iOS 圓角滑動開關，總覽執行日誌可收合",
+        "系統健康總分（0–100）＋ 優化前後量化對照表：一鍵點開扣分細節與修復建議；進階項目新增「目前狀態」即時偵測（已套用／未套用／部分套用）與關鍵字篩選",
+        "四大硬體智慧模式（8GB 筆電／桌機效能／電競 FPS 低延遲／安全版）＋ 網路堆疊一鍵重置與筆電強制休眠，嚴格保護印表機、讀卡機與藍牙，全部 100% 可還原",
+        "IT 診療室全套工具：一鍵打包遠端診斷 ZIP（含健檢報告、30 天 BSOD 紀錄、崩潰日誌）、Winget 辦公／電競／開發預設包、長任務即時進度條與強制中止、驅動與資料夾備份轉移"
       ],
       "platforms": [
         "Windows"
       ],
       "minOS": {},
-      "version": "v3.0.1",
+      "version": "v3.1.0",
       "updatedAt": "2027-01-02",
       "downloads": [
         {
@@ -550,12 +550,12 @@
           "os": "win",
           "primary": true,
           "file": "WinOptSuite-win-x64-standalone.exe",
-          "size": "943 KB",
-          "url": "https://github.com/mic1491/WinOptSuite/releases/download/v3.0.1/WinOptSuite-win-x64-standalone.exe"
+          "size": "984 KB",
+          "url": "https://github.com/mic1491/WinOptSuite/releases/download/v3.1.0/WinOptSuite-win-x64-standalone.exe"
         }
       ],
       "websiteUrl": null,
-      "releaseUrl": "https://github.com/mic1491/WinOptSuite/releases/tag/v3.0.1",
+      "releaseUrl": "https://github.com/mic1491/WinOptSuite/releases/tag/v3.1.0",
       "repoUrl": "https://github.com/mic1491/WinOptSuite",
       "isNew": false,
       "demo": false,
@@ -564,7 +564,7 @@
       "liveNote": "",
       "story": {
         "problem": "網路上很多 Windows 優化腳本會誤關印表機或亂動 CPU 核心，也缺一套介面清爽、能同時做電競 FPS／低延遲、監控、備份驅動與轉移資料的原生工具",
-        "users": "v3.0.1（2027-01-02，Liquid Glass 液態玻璃極簡介面＋透明玻璃左側選單與「ⓘ 詳細說明」彈窗；修正透明按鈕底色、繁中／日文 powercfg 與系統事件還原解析、Big5 亂碼、深色模式對比與崩潰日誌；原生 .NET 4.8 單檔不到 1 MB 秒開），支援繁中／日／英即時切換，免安裝下載即可使用"
+        "users": "v3.1.0（2027-01-02，液態玻璃美學＋實用度大躍進：全站卡片化與向量圖示、自繪進度條與 iOS 開關、系統健康總分 0–100、優化前後量化對照、進階項目即時狀態偵測、長任務可中止、網路堆疊重置、Winget 三大預設包與遠端診斷 ZIP 打包；原生 .NET 4.8 單檔約 984 KB 秒開），支援繁中／日／英即時切換，免安裝下載即可使用"
       },
       "shot": null,
       "plain": "讓 Windows 更順、看 SSD 壽命、還能備份驅動和資料",
@@ -577,10 +577,10 @@
       "usedBy": "",
       "role": "",
       "news": {
-        "at": "2027-01-02T13:10:48Z",
+        "at": "2027-01-02T13:33:08Z",
         "kind": "update",
-        "ver": "v3.0.1",
-        "key": "v3.0.1|https://github.com/mic1491/WinOptSuite/releases/download/v3.0.1/WinOptSuite-win-x64-standalone.exe"
+        "ver": "v3.1.0",
+        "key": "v3.1.0|https://github.com/mic1491/WinOptSuite/releases/download/v3.1.0/WinOptSuite-win-x64-standalone.exe"
       }
     },
     {
